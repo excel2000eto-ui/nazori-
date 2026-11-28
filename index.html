@@ -61,6 +61,11 @@
   #tabs button.on { background:rgba(255,255,255,.12); color:var(--fg); font-weight:600; }
   #tip { position:absolute; left:10px; right:10px; top:calc(60px + env(safe-area-inset-top)); display:none; pointer-events:none; text-align:center;
     background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:13px; }
+  #crop { position:fixed; inset:0; z-index:10; background:#0c0d10; display:none; flex-direction:column;
+    padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  #crop.on { display:flex; }
+  #cropTip { text-align:center; font-size:13px; color:var(--sub); padding:6px 0; min-height:3.4em; }
+  #cropC { flex:1; min-height:0; width:100%; touch-action:none; }
   #file { display:none; }
 </style>
 </head>
@@ -107,6 +112,7 @@
         <button data-mode="line">線だけ(黒)</button>
         <button data-mode="linew">線だけ(白)</button>
       </div>
+      <div class="btns"><button id="cropBtn" disabled>絵を切り取る</button><button id="cropUndo" disabled>切り取りを戻す</button></div>
       <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
       <p class="note">「線だけ」は写真から輪かくを取り出します。白い紙には黒、暗い紙には白が見やすくなります。</p>
     </div>
@@ -124,6 +130,14 @@
     <button id="fold" style="flex:0 0 52px" aria-label="操作らんを閉じる">▼</button>
   </div>
 </div>
+<div id="crop">
+  <div id="cropTip"></div>
+  <canvas id="cropC"></canvas>
+  <div class="btns" id="shapes">
+    <button data-shape="rect">四角</button><button data-shape="oval">丸</button><button data-shape="free">自由に囲む</button>
+  </div>
+  <div class="btns"><button id="cropNo">やめる</button><button id="cropOk" class="on">この形で切り取る</button></div>
+</div>
 <input id="file" type="file" accept="image/*">
 
 <script>
@@ -137,6 +151,7 @@ let corners = [];                            // 画面上の紙の四すみ（�
 let Hinv = null;                             // 画面の位置を紙の上の位置に直すための係数
 const MAX_SIDE = 1200;                       // 取り込む絵の長い辺の上限（処理を軽くするため）
 const st = { x:0, y:0, s:1, r:0, tx:0, ty:0, op:0.5, flip:false, mode:'photo', amt:60, lock:false, hide:false, pin:false };
+let orig = null;                             // 読み込んだままの絵（切り取り前）
 let src = null;                              // 元の絵（縮小済み）を持つ画布
 let gray = null;                             // 明るさだけにした配列（線の取り出し用）
 
@@ -167,6 +182,8 @@ function render() {
   for (const id of ['size', 'rot', 'flip', 'reset']) $(id).disabled = st.lock || !src;
   $('tx').disabled = $('ty').disabled = st.lock || !src || st.pin;
   $('amt').disabled = !(st.mode === 'line' || st.mode === 'linew');
+  $('cropBtn').disabled = st.lock || !orig;
+  $('cropUndo').disabled = st.lock || !orig || src === orig;
 }
 
 const plane = () => st.pin ? { w: PW, h: PH } : { w: stage.clientWidth, h: stage.clientHeight };
@@ -270,6 +287,7 @@ async function loadImage(file) {
     src.width = Math.max(1, Math.round(img.naturalWidth * k));
     src.height = Math.max(1, Math.round(img.naturalHeight * k));
     src.getContext('2d').drawImage(img, 0, 0, src.width, src.height);
+    orig = src;
     gray = null;
     pic.width = src.width; pic.height = src.height;
     pic.style.display = 'block'; hint.style.display = 'none';
@@ -287,9 +305,10 @@ function getGray() {                          // 明るさを求め、細かい�
   if (gray) return gray;
   const w = src.width, h = src.height;
   const d = src.getContext('2d').getImageData(0, 0, w, h).data;
-  const g = new Float32Array(w * h);
+  const g = new Float32Array(w * h), al = new Uint8Array(w * h);
   for (let i = 0, p = 0; i < g.length; i++, p += 4) {
     const a = d[p + 3] / 255;                  // すき通った部分は白として扱う
+    al[i] = d[p + 3];
     g[i] = (0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]) * a + 255 * (1 - a);
   }
   const b = new Float32Array(g);
@@ -297,7 +316,7 @@ function getGray() {                          // 明るさを求め、細かい�
     const i = y * w + x;
     b[i] = (g[i - w - 1] + g[i - w] + g[i - w + 1] + g[i - 1] + g[i] + g[i + 1] + g[i + w - 1] + g[i + w] + g[i + w + 1]) / 9;
   }
-  return (gray = { raw: g, soft: b });
+  return (gray = { raw: g, soft: b, al });
 }
 
 function draw() {
@@ -310,10 +329,13 @@ function draw() {
     const g = getGray().raw, a = src.getContext('2d').getImageData(0, 0, w, h).data;
     for (let i = 0, p = 0; i < g.length; i++, p += 4) { o[p] = o[p + 1] = o[p + 2] = g[i]; o[p + 3] = a[p + 3]; }
   } else {                                     // 明るさの変わり目（輪かく）だけを線として残す
-    const g = getGray().soft, c = st.mode === 'line' ? 0 : 255;
+    const g = getGray().soft, al = getGray().al, c = st.mode === 'line' ? 0 : 255, w2 = 2 * w;
     const t = 10 + (100 - st.amt) * 1.6;       // 線の量が多いほど、弱い変わり目も線にする
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
       const i = y * w + x;
+      // 切り取った形のふち（すき通った所との境目）は、絵の線ではないので線にしない
+      if (!al[i] || al[i - 2] === 0 || al[i + 2] === 0 || al[i - w2] === 0 || al[i + w2] === 0 ||
+          al[i - w2 - 2] === 0 || al[i - w2 + 2] === 0 || al[i + w2 - 2] === 0 || al[i + w2 + 2] === 0) continue;
       const gx = g[i - w + 1] + 2 * g[i + 1] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - 1] - g[i + w - 1];
       const gy = g[i + w - 1] + 2 * g[i + w] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - w] - g[i - w + 1];
       const m = Math.sqrt(gx * gx + gy * gy);
@@ -322,6 +344,154 @@ function draw() {
   }
   ctx.putImageData(out, 0, 0);
 }
+
+/* ---------- 絵の切り取り ---------- */
+const cropC = $('cropC'), cc = cropC.getContext('2d');
+let cs = null;                               // 切り取り画面の状態（形・四角のわく・自由に囲んだ線）
+
+function setSrc(c) {
+  src = c; gray = null;
+  pic.width = c.width; pic.height = c.height;
+  fitSize(); draw(); render();
+}
+
+function openCrop() {
+  if (!orig) return;
+  cs = { shape: 'rect', r: [0, 0, orig.width, orig.height], path: [], drag: null, drawing: false };
+  $('crop').classList.add('on');
+  layoutCrop();
+}
+function closeCrop() { cs = null; $('crop').classList.remove('on'); }
+
+function layoutCrop() {                       // 絵が画面に収まる倍率と置き場所を決める
+  if (!cs) return;
+  const w = cropC.clientWidth, h = cropC.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+  cropC.width = Math.round(w * d); cropC.height = Math.round(h * d);
+  cs.d = d;
+  cs.k = Math.min((w - 44) / orig.width, (h - 44) / orig.height);
+  cs.ox = (w - orig.width * cs.k) / 2; cs.oy = (h - orig.height * cs.k) / 2;
+  paintCrop();
+}
+
+function shapePath(ctx) {                     // 選んだ形の輪かくを描く（絵の上の位置で）
+  if (cs.shape === 'free') {
+    if (cs.path.length < 3) return false;
+    ctx.moveTo(cs.path[0][0], cs.path[0][1]);
+    for (let i = 1; i < cs.path.length; i++) ctx.lineTo(cs.path[i][0], cs.path[i][1]);
+    ctx.closePath();
+    return true;
+  }
+  const [x0, y0, x1, y1] = cs.r;
+  if (cs.shape === 'oval') ctx.ellipse((x0 + x1) / 2, (y0 + y1) / 2, Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, 0, 0, Math.PI * 2);
+  else ctx.rect(x0, y0, x1 - x0, y1 - y0);
+  return true;
+}
+
+function paintCrop() {
+  const { d, k, ox, oy } = cs, acc = '#f2b63c';
+  cc.setTransform(d, 0, 0, d, 0, 0);
+  cc.clearRect(0, 0, cropC.width, cropC.height);
+  cc.save();
+  cc.translate(ox, oy); cc.scale(k, k);
+  cc.drawImage(orig, 0, 0);
+  cc.lineWidth = 2 / k; cc.strokeStyle = acc; cc.lineJoin = 'round';
+  if (cs.drawing) {                            // 囲んでいる途中は、なぞった線だけを見せる
+    cc.beginPath();
+    cs.path.forEach((p, i) => i ? cc.lineTo(p[0], p[1]) : cc.moveTo(p[0], p[1]));
+    cc.stroke();
+  } else {
+    cc.beginPath(); cc.rect(0, 0, orig.width, orig.height);
+    if (shapePath(cc)) {                       // 形の外側を暗くして、残る部分を分かりやすくする
+      cc.fillStyle = 'rgba(0,0,0,.68)'; cc.fill('evenodd');
+      cc.beginPath(); shapePath(cc); cc.stroke();
+    }
+    if (cs.shape !== 'free') {
+      const [x0, y0, x1, y1] = cs.r;
+      cc.fillStyle = acc;
+      for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) { cc.beginPath(); cc.arc(x, y, 9 / k, 0, Math.PI * 2); cc.fill(); }
+    }
+  }
+  cc.restore();
+  const need = cs.shape === 'free' && (cs.drawing || cs.path.length < 3);
+  $('cropOk').disabled = need;
+  $('cropTip').textContent = cs.shape === 'free'
+    ? (cs.path.length < 3 || cs.drawing ? '残したい部分を、指でぐるっと囲んでください。' : '囲み直すときは、もう一度なぞってください。')
+    : '角の丸を動かすと大きさが変わります。わくの中を動かすと、わくごと移動します。';
+  for (const b of $('shapes').children) b.classList.toggle('on', b.dataset.shape === cs.shape);
+}
+
+function cropPoint(e) {                       // 指の位置を、絵の上の位置に直す
+  const b = cropC.getBoundingClientRect();
+  return [clamp((e.clientX - b.left - cs.ox) / cs.k, 0, orig.width), clamp((e.clientY - b.top - cs.oy) / cs.k, 0, orig.height)];
+}
+cropC.addEventListener('pointerdown', (e) => {
+  if (!cs || cs.drag) return;
+  cropC.setPointerCapture(e.pointerId);
+  const p = cropPoint(e);
+  if (cs.shape === 'free') { cs.path = [p]; cs.drawing = true; cs.drag = { id: e.pointerId, type: 'f' }; paintCrop(); return; }
+  const r = cs.r, near = 30 / cs.k;
+  let best = null, bd = near;
+  for (const [ix, iy] of [[0, 1], [2, 1], [2, 3], [0, 3]]) {
+    const dist = Math.hypot(r[ix] - p[0], r[iy] - p[1]);
+    if (dist < bd) { bd = dist; best = [ix, iy]; }
+  }
+  if (best) cs.drag = { id: e.pointerId, type: 'c', ix: best[0], iy: best[1] };
+  else if (p[0] > r[0] && p[0] < r[2] && p[1] > r[1] && p[1] < r[3]) cs.drag = { id: e.pointerId, type: 'm', last: p };
+});
+cropC.addEventListener('pointermove', (e) => {
+  if (!cs || !cs.drag || cs.drag.id !== e.pointerId) return;
+  const p = cropPoint(e), g = cs.drag, r = cs.r;
+  if (g.type === 'f') {
+    const l = cs.path[cs.path.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2 / cs.k) cs.path.push(p);
+  } else if (g.type === 'c') {
+    r[g.ix] = p[0]; r[g.iy] = p[1];
+  } else {
+    const dx = clamp(p[0] - g.last[0], -r[0], orig.width - r[2]), dy = clamp(p[1] - g.last[1], -r[1], orig.height - r[3]);
+    r[0] += dx; r[2] += dx; r[1] += dy; r[3] += dy; g.last = p;
+  }
+  paintCrop();
+});
+const cropEnd = (e) => {
+  if (!cs || !cs.drag || cs.drag.id !== e.pointerId) return;
+  cs.drag = null; cs.drawing = false;
+  if (cs.path.length < 3) cs.path = [];
+  const r = cs.r, min = Math.min(12, orig.width, orig.height);   // わくが裏返ったり、つぶれたりしないよう整える
+  let x0 = Math.min(r[0], r[2]), x1 = Math.max(r[0], r[2]), y0 = Math.min(r[1], r[3]), y1 = Math.max(r[1], r[3]);
+  if (x1 - x0 < min) { x0 = clamp(x0, 0, orig.width - min); x1 = x0 + min; }
+  if (y1 - y0 < min) { y0 = clamp(y0, 0, orig.height - min); y1 = y0 + min; }
+  cs.r = [x0, y0, x1, y1];
+  paintCrop();
+};
+cropC.addEventListener('pointerup', cropEnd);
+cropC.addEventListener('pointercancel', cropEnd);
+
+function applyCrop() {
+  let x0, y0, x1, y1;
+  if (cs.shape === 'free') {
+    const xs = cs.path.map((p) => p[0]), ys = cs.path.map((p) => p[1]);
+    x0 = Math.min(...xs); x1 = Math.max(...xs); y0 = Math.min(...ys); y1 = Math.max(...ys);
+  } else [x0, y0, x1, y1] = cs.r;
+  x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.ceil(x1); y1 = Math.ceil(y1);
+  if (x1 - x0 < 4 || y1 - y0 < 4) { $('cropTip').textContent = '囲んだ部分が小さすぎます。もう少し大きく囲んでください。'; return; }
+  const c = document.createElement('canvas');
+  c.width = x1 - x0; c.height = y1 - y0;
+  const ctx = c.getContext('2d');
+  ctx.translate(-x0, -y0);
+  if (cs.shape !== 'rect') { ctx.beginPath(); shapePath(ctx); ctx.clip(); }   // 形の外側はすき通らせる
+  ctx.drawImage(orig, 0, 0);
+  closeCrop();
+  setSrc(c);
+}
+$('cropBtn').onclick = openCrop;
+$('cropUndo').onclick = () => setSrc(orig);
+$('cropNo').onclick = closeCrop;
+$('cropOk').onclick = applyCrop;
+$('shapes').onclick = (e) => {
+  const sh = e.target.dataset.shape; if (!sh || !cs) return;
+  cs.shape = sh; cs.drag = null; cs.drawing = false;
+  paintCrop();
+};
 
 /* ---------- 指での操作 ---------- */
 const pts = new Map();
@@ -411,7 +581,7 @@ function setFold(closed) {
 }
 window.addEventListener('resize', () => {       // 画面の向きや大きさが変わったら、四すみが画面の外に残らないようにする
   corners = corners.map(([x, y]) => [clamp(x, 0, stage.clientWidth), clamp(y, 0, stage.clientHeight)]);
-  updatePaper(); fitSize();
+  updatePaper(); fitSize(); layoutCrop();
 });
 
 /* ---------- カメラ ---------- */
