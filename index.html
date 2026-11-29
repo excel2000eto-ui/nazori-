@@ -15,7 +15,7 @@
   body { position:fixed; inset:0; }
   #stage { position:absolute; inset:0; overflow:hidden; touch-action:none; background:#22252b; }
   #paper { position:absolute; inset:0; perspective:900px; }
-  #paper.pin { inset:auto; left:0; top:0; perspective:none; transform-origin:0 0; overflow:hidden; box-shadow:inset 0 0 0 5px var(--acc); }
+  #paper.pin { inset:auto; left:0; top:0; perspective:none; transform-origin:0 0; box-shadow:inset 0 0 0 var(--edge, 4px) var(--acc); }
   #paper.pin.quiet { box-shadow:none; }
   .h { position:absolute; width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; display:none; touch-action:none;
     border:3px solid var(--acc); background:rgba(242,182,60,.18); box-shadow:0 0 0 1px rgba(0,0,0,.6); }
@@ -84,7 +84,7 @@
   <button id="hide" disabled>絵をかくす</button>
 </div>
 
-<div id="tip">丸を、映っている紙の四すみに合わせます。終わったら「固定する」を押します。</div>
+<div id="tip">丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。</div>
 
 <div id="bottom">
   <div id="panel">
@@ -93,11 +93,7 @@
       <p class="note">うすくすると紙と手がよく見え、濃くすると絵がよく見えます。</p>
     </div>
     <div class="pane" data-pane="pos">
-      <div class="btns"><button id="pin" disabled>紙の四すみに合わせる</button></div>
-      <div class="row"><label for="shape">紙の形</label><select id="shape" disabled>
-        <option value="1.4142">A4・B5など（たて）</option><option value="0.7071">A4・B5など（よこ）</option>
-        <option value="1.48">はがき（たて）</option><option value="0.6757">はがき（よこ）</option>
-        <option value="1">正方形</option></select></div>
+      <div class="btns"><button id="pin" disabled>絵の四すみを動かして合わせる</button></div>
       <div class="row"><label for="size">大きさ</label><input id="size" type="range" min="-100" max="100" value="0"><output id="sizeV"></output></div>
       <div class="row"><label for="rot">回転</label><input id="rot" type="range" min="-180" max="180" step="0.5" value="0"><output id="rotV"></output></div>
       <div class="row"><label for="tx">前後の傾き</label><input id="tx" type="range" min="-60" max="60" value="0"><output id="txV"></output></div>
@@ -145,29 +141,27 @@
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), cam = $('cam'), pic = $('pic'), hint = $('hint'), paper = $('paper');
 const handles = [...document.querySelectorAll('.h')];
-const PW = 1000;                             // 紙の面の横幅（内部の目盛り）。たては紙の形で決まる
-let PH = PW * 1.4142;
-let corners = [];                            // 画面上の紙の四すみ（左上・右上・右下・左下）
-let Hinv = null;                             // 画面の位置を紙の上の位置に直すための係数
+let corners = [];                            // 画面上の絵の四すみ（左上・右上・右下・左下）
 const MAX_SIDE = 1200;                       // 取り込む絵の長い辺の上限（処理を軽くするため）
 const st = { x:0, y:0, s:1, r:0, tx:0, ty:0, op:0.5, flip:false, mode:'photo', amt:60, lock:false, hide:false, pin:false };
 let orig = null;                             // 読み込んだままの絵（切り取り前）
+let sr = [0, 0, 0, 0];                       // 今の絵が、切り取り前の絵のどの範囲にあたるか
 let src = null;                              // 元の絵（縮小済み）を持つ画布
 let gray = null;                             // 明るさだけにした配列（線の取り出し用）
 
 /* ---------- 絵の表示 ---------- */
 function render() {
-  const tilt = st.pin ? '' : `rotateX(${st.tx}deg) rotateY(${st.ty}deg) `;
-  pic.style.transform = `translate(-50%,-50%) translate(${st.x}px,${st.y}px) rotate(${st.r}deg) ` +
-    tilt + `scale(${st.flip ? -st.s : st.s},${st.s})`;
+  pic.style.transform = st.pin
+    ? `translate(-50%,-50%) scale(${st.flip ? -1 : 1},1)`          // 四すみ合わせの間は、わくの変形だけで形が決まる
+    : `translate(-50%,-50%) translate(${st.x}px,${st.y}px) rotate(${st.r}deg) ` +
+      `rotateX(${st.tx}deg) rotateY(${st.ty}deg) scale(${st.flip ? -st.s : st.s},${st.s})`;
   const showH = st.pin && !st.lock && !st.hide;
   paper.classList.toggle('quiet', !showH);
   for (const h of handles) h.style.display = showH ? 'block' : 'none';
   $('tip').style.display = showH ? 'block' : 'none';
   $('pin').classList.toggle('on', st.pin);  $('pin').disabled = st.lock || !src;
-  $('shape').disabled = st.lock || !st.pin;
   $('posNote').textContent = st.pin
-    ? '紙に合わせている間、絵は紙の面にそって動き、紙の外は表示されません。'
+    ? '丸を動かすと絵の形が変わります。指1本で全体の移動、指2本で全体の大きさと回転ができます。'
     : '絵は指1本で移動、指2本で大きさと回転を変えられます。';
   pic.style.opacity = st.hide ? 0 : st.op;
   $('op').value = Math.round(st.op * 100);            $('opV').textContent = Math.round(st.op * 100) + '%';
@@ -179,24 +173,26 @@ function render() {
   $('flip').classList.toggle('on', st.flip);
   $('lock').classList.toggle('on', st.lock);  $('lock').textContent = st.lock ? '固定中' : '固定する';
   $('hide').classList.toggle('on', st.hide);  $('hide').textContent = st.hide ? '絵を出す' : '絵をかくす';
-  for (const id of ['size', 'rot', 'flip', 'reset']) $(id).disabled = st.lock || !src;
-  $('tx').disabled = $('ty').disabled = st.lock || !src || st.pin;
+  for (const id of ['flip', 'reset']) $(id).disabled = st.lock || !src;
+  for (const id of ['size', 'rot', 'tx', 'ty']) $(id).disabled = st.lock || !src || st.pin;
   $('amt').disabled = !(st.mode === 'line' || st.mode === 'linew');
   $('cropBtn').disabled = st.lock || !orig;
   $('cropUndo').disabled = st.lock || !orig || src === orig;
 }
 
-const plane = () => st.pin ? { w: PW, h: PH } : { w: stage.clientWidth, h: stage.clientHeight };
-
-function fitSize() {                          // 大きさ100%のとき、画面の7割（紙に合わせたときは紙の9割）に収める
-  if (!src) return;
-  const pl = plane(), m = st.pin ? 0.9 : 0.7;
-  const k = Math.min(pl.w * m / src.width, pl.h * m / src.height);
-  pic.style.width = src.width * k + 'px';
-  pic.style.height = src.height * k + 'px';
+function baseSize() {                         // 大きさ100%のとき、画面の7割に収まる寸法
+  const k = Math.min(stage.clientWidth * 0.7 / src.width, stage.clientHeight * 0.7 / src.height);
+  return [src.width * k, src.height * k];
 }
 
-/* ---------- 紙の四すみに合わせる ---------- */
+function fitSize() {
+  if (!src) return;
+  const [w, h] = st.pin ? [src.width, src.height] : baseSize();
+  pic.style.width = w + 'px';
+  pic.style.height = h + 'px';
+}
+
+/* ---------- 絵の四すみを動かして合わせる ---------- */
 function solve(A, b) {                        // 連立方程式を解く（8個の未知数）
   const n = b.length;
   for (let i = 0; i < n; i++) {
@@ -219,45 +215,47 @@ function solve(A, b) {                        // 連立方程式を解く（8個
   return x;
 }
 
-function updatePaper() {                      // 長方形の紙を、画面上の四すみの形に写す変形を求めて当てはめる
-  if (!st.pin) { paper.classList.remove('pin'); paper.style.cssText = ''; Hinv = null; return; }
-  const from = [[0, 0], [PW, 0], [PW, PH], [0, PH]], A = [], b = [];
+function homog(from, to) {                    // 4つの点を別の4つの点へ写す変形の係数を求める
+  const A = [], b = [];
   for (let i = 0; i < 4; i++) {
-    const [x, y] = from[i], [X, Y] = corners[i];
+    const [x, y] = from[i], [X, Y] = to[i];
     A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X);
     A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y);
   }
-  const h = solve(A, b);
+  return solve(A, b);
+}
+const rectPts = ([x0, y0, x1, y1]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+function updatePaper() {                      // 絵の長方形を、画面上の四すみの形に写して表示する
+  if (!st.pin || !src) { paper.classList.remove('pin'); paper.style.cssText = ''; return; }
   handles.forEach((el, i) => { el.style.left = corners[i][0] + 'px'; el.style.top = corners[i][1] + 'px'; });
+  const h = homog(rectPts([0, 0, src.width, src.height]), corners);
   if (!h) return;                             // 四すみが一直線に並ぶなど、形が作れないときは前の形のままにする
-  const [a, b2, c, d, e, f, g, i2] = h;
+  const [a, b, c, d, e, f, g, i] = h;
   paper.classList.add('pin');
-  paper.style.width = PW + 'px'; paper.style.height = PH + 'px';
-  paper.style.transform = `matrix3d(${a},${d},0,${g}, ${b2},${e},0,${i2}, 0,0,1,0, ${c},${f},0,1)`;
-  const det = a * (e - f * i2) - b2 * (d - f * g) + c * (d * i2 - e * g);
-  Hinv = [(e - f * i2) / det, (c * i2 - b2) / det, (b2 * f - c * e) / det,
-          (f * g - d) / det, (a - c * g) / det, (c * d - a * f) / det,
-          (d * i2 - e * g) / det, (b2 * g - a * i2) / det, (a * e - b2 * d) / det];
+  paper.style.width = src.width + 'px'; paper.style.height = src.height + 'px';
+  paper.style.transform = `matrix3d(${a},${d},0,${g}, ${b},${e},0,${i}, 0,0,1,0, ${c},${f},0,1)`;
+  // わくの線が、絵の大きさによらず画面上でほぼ同じ太さに見えるようにする
+  const shown = Math.hypot(corners[1][0] - corners[0][0], corners[1][1] - corners[0][1]) || 1;
+  paper.style.setProperty('--edge', Math.max(1, 1.5 * src.width / shown) + 'px');
+}
+
+function cornersFromState() {                 // 今の位置・大きさ・回転・傾きのとき、絵の四すみが画面のどこに来るかを求める
+  const [bw, bh] = baseSize(), w = bw * st.s / 2, h = bh * st.s / 2, D = 900, rad = Math.PI / 180;
+  const cy = Math.cos(st.ty * rad), sy = Math.sin(st.ty * rad), cx = Math.cos(st.tx * rad), sx = Math.sin(st.tx * rad);
+  const cr = Math.cos(st.r * rad), sn = Math.sin(st.r * rad);
+  return [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => {
+    const x1 = x * cy, z1 = -x * sy;                       // 左右の傾き
+    const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;    // 前後の傾き
+    const X = x1 * cr - y2 * sn + st.x, Y = x1 * sn + y2 * cr + st.y, k = D / (D - z2);   // 回転・移動・遠近
+    return [stage.clientWidth / 2 + X * k, stage.clientHeight / 2 + Y * k];
+  });
 }
 
 function setPin(on) {
   st.pin = on; pts.clear();
-  Object.assign(st, { x:0, y:0, s:1, r:0 });
-  if (on && corners.length !== 4) defaultCorners();
-  if (on) setFold(true);                       // 紙が見えるように操作らんを閉じる
+  if (on) { corners = cornersFromState(); setFold(true); }   // 今見えている形のまま、四すみに丸を付ける
   updatePaper(); fitSize(); render();
-}
-
-function defaultCorners() {                   // 最初は、画面の中ほどに紙の形の枠を置く
-  const W = stage.clientWidth, H = stage.clientHeight;
-  const w = Math.min(W * 0.76, H * 0.5 / (PH / PW)), h = w * PH / PW, cx = W / 2, cy = H * 0.42;
-  corners = [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]];
-}
-
-function toPlane(X, Y) {                      // 画面上の指の位置を、絵が乗っている面の中心からの位置に直す
-  if (!st.pin || !Hinv) return [X - stage.clientWidth / 2, Y - stage.clientHeight / 2];
-  const m = Hinv, w = m[6] * X + m[7] * Y + m[8];
-  return [(m[0] * X + m[1] * Y + m[2]) / w - PW / 2, (m[3] * X + m[4] * Y + m[5]) / w - PH / 2];
 }
 
 handles.forEach((el, i) => {
@@ -287,13 +285,14 @@ async function loadImage(file) {
     src.width = Math.max(1, Math.round(img.naturalWidth * k));
     src.height = Math.max(1, Math.round(img.naturalHeight * k));
     src.getContext('2d').drawImage(img, 0, 0, src.width, src.height);
-    orig = src;
+    orig = src; sr = [0, 0, src.width, src.height];
     gray = null;
     pic.width = src.width; pic.height = src.height;
     pic.style.display = 'block'; hint.style.display = 'none';
     $('lock').disabled = $('hide').disabled = false;
     Object.assign(st, { x:0, y:0, s:1, r:0, flip:false, lock:false, hide:false });
-    fitSize(); draw(); render();
+    if (st.pin) corners = cornersFromState();
+    updatePaper(); fitSize(); draw(); render();
   } catch (e) {
     alert('この写真は読み込めませんでした。別の写真で試してください。');
   } finally {
@@ -349,10 +348,18 @@ function draw() {
 const cropC = $('cropC'), cc = cropC.getContext('2d');
 let cs = null;                               // 切り取り画面の状態（形・四角のわく・自由に囲んだ線）
 
-function setSrc(c) {
-  src = c; gray = null;
+function setSrc(c, rect) {
+  if (st.pin) {                                // 絵は今の見え方のまま動かさず、丸だけを新しい絵の四すみへ付け直す
+    const h = homog(rectPts(sr), corners);
+    src = c;
+    corners = h ? rectPts(rect).map(([x, y]) => {
+      const w = h[6] * x + h[7] * y + 1;
+      return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w];
+    }) : cornersFromState();
+  }
+  src = c; sr = rect; gray = null;
   pic.width = c.width; pic.height = c.height;
-  fitSize(); draw(); render();
+  updatePaper(); fitSize(); draw(); render();
 }
 
 function openCrop() {
@@ -481,10 +488,10 @@ function applyCrop() {
   if (cs.shape !== 'rect') { ctx.beginPath(); shapePath(ctx); ctx.clip(); }   // 形の外側はすき通らせる
   ctx.drawImage(orig, 0, 0);
   closeCrop();
-  setSrc(c);
+  setSrc(c, [x0, y0, x1, y1]);
 }
 $('cropBtn').onclick = openCrop;
-$('cropUndo').onclick = () => setSrc(orig);
+$('cropUndo').onclick = () => setSrc(orig, [0, 0, orig.width, orig.height]);
 $('cropNo').onclick = closeCrop;
 $('cropOk').onclick = applyCrop;
 $('shapes').onclick = (e) => {
@@ -507,29 +514,35 @@ stage.addEventListener('pointerdown', (e) => {
 stage.addEventListener('pointermove', (e) => {
   const p = pts.get(e.pointerId);
   if (!p) return;
-  const [px, py] = toPlane(p.x, p.y), [nx, ny] = toPlane(e.clientX, e.clientY);
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const px = p.x - W / 2, py = p.y - H / 2, nx = e.clientX - W / 2, ny = e.clientY - H / 2;
+  // 動かす対象：ふだんは絵の中心1点、四すみ合わせの間は四すみの4点（画面の中心からの位置）
+  let P = st.pin ? corners.map(([x, y]) => [x - W / 2, y - H / 2]) : [[st.x, st.y]];
   if (pts.size === 1) {
-    st.x += nx - px; st.y += ny - py;
+    P = P.map(([x, y]) => [x + nx - px, y + ny - py]);
   } else {
     let o; for (const [id, v] of pts) if (id !== e.pointerId) o = v;      // 動いていない方の指
-    const [qx, qy] = toPlane(o.x, o.y);
+    const qx = o.x - W / 2, qy = o.y - H / 2;
     const pmx = (px + qx) / 2, pmy = (py + qy) / 2;                        // 前の2本指の真ん中
     const nmx = (nx + qx) / 2, nmy = (ny + qy) / 2;                        // 今の2本指の真ん中
     const pd = Math.hypot(px - qx, py - qy), nd = Math.hypot(nx - qx, ny - qy);
     if (pd > 1 && nd > 1) {
-      const ns = clamp(st.s * nd / pd, 0.1, 8), k = ns / st.s;
-      const da = Math.atan2(ny - qy, nx - qx) - Math.atan2(py - qy, px - qx);
-      const vx = (st.x - pmx) * k, vy = (st.y - pmy) * k, cos = Math.cos(da), sin = Math.sin(da);
-      st.x = nmx + vx * cos - vy * sin;        // 指の真ん中を軸にして、拡大と回転を同時に行う
-      st.y = nmy + vx * sin + vy * cos;
-      st.s = ns; st.r = wrap(st.r + da * 180 / Math.PI);
+      const k = st.pin ? nd / pd : clamp(st.s * nd / pd, 0.1, 8) / st.s;
+      const da = Math.atan2(ny - qy, nx - qx) - Math.atan2(py - qy, px - qx), cos = Math.cos(da), sin = Math.sin(da);
+      P = P.map(([x, y]) => {                  // 指の真ん中を軸にして、拡大と回転を同時に行う
+        const vx = (x - pmx) * k, vy = (y - pmy) * k;
+        return [nmx + vx * cos - vy * sin, nmy + vx * sin + vy * cos];
+      });
+      if (!st.pin) { st.s *= k; st.r = wrap(st.r + da * 180 / Math.PI); }
     }
   }
   p.x = e.clientX; p.y = e.clientY;
-  // 絵が面の外へ完全に出て、戻せなくなることを防ぐ
-  const pl = plane();
-  st.x = clamp(st.x, -pl.w * 0.8, pl.w * 0.8);
-  st.y = clamp(st.y, -pl.h * 0.8, pl.h * 0.8);
+  // 絵が画面の外へ完全に出て、戻せなくなることを防ぐ（中心が画面の8割より外へ出ないようにする）
+  const mx = P.reduce((a, q) => a + q[0], 0) / P.length, my = P.reduce((a, q) => a + q[1], 0) / P.length;
+  const dx = clamp(mx, -W * 0.8, W * 0.8) - mx, dy = clamp(my, -H * 0.8, H * 0.8) - my;
+  P = P.map(([x, y]) => [x + dx, y + dy]);
+  if (st.pin) { corners = P.map(([x, y]) => [x + W / 2, y + H / 2]); updatePaper(); }
+  else { st.x = P[0][0]; st.y = P[0][1]; }
   render();
 });
 const drop = (e) => pts.delete(e.pointerId);
@@ -549,8 +562,11 @@ $('tx').oninput = (e) => { st.tx = +e.target.value; render(); };
 $('ty').oninput = (e) => { st.ty = +e.target.value; render(); };
 $('flip').onclick = () => { st.flip = !st.flip; render(); };
 $('pin').onclick = () => setPin(!st.pin);
-$('shape').onchange = (e) => { PH = PW * +e.target.value; updatePaper(); fitSize(); render(); };
-$('reset').onclick = () => { Object.assign(st, { x:0, y:0, s:1, r:0, tx:0, ty:0, flip:false }); render(); };
+$('reset').onclick = () => {
+  Object.assign(st, { x:0, y:0, s:1, r:0, tx:0, ty:0, flip:false });
+  if (st.pin) { corners = cornersFromState(); updatePaper(); }   // 四すみも、ゆがみのない元の形に戻す
+  render();
+};
 let drawQueued = false;
 $('amt').oninput = (e) => {
   st.amt = +e.target.value; render();
