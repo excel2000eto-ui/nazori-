@@ -67,6 +67,27 @@
   #crop.on { display:flex; }
   #cropTip { text-align:center; font-size:13px; color:var(--sub); padding:6px 0; min-height:3.4em; }
   #cropC { flex:1; min-height:0; width:100%; touch-action:none; }
+  #mix { position:fixed; inset:0; z-index:10; background:#0c0d10; display:none; flex-direction:column;
+    padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  #mix.on { display:flex; }
+  #mixTip { text-align:center; font-size:13px; color:var(--sub); padding:4px 0 6px; }
+  #mixC { flex:1; min-height:120px; width:100%; touch-action:none; border-radius:8px; background:#1a1c20; }
+  #mixP { max-height:46vh; overflow-y:auto; touch-action:pan-y; padding-top:8px; }
+  .sw2 { display:flex; gap:8px; }
+  .sw2 > div { flex:1; text-align:center; font-size:12px; color:var(--sub); }
+  .sw2 i { display:block; height:56px; border-radius:10px; border:1px solid var(--line); margin-bottom:2px; }
+  .recT { font-size:13px; margin:8px 0 4px; }
+  .recT b { font-size:15px; }
+  .bar { display:flex; height:46px; border-radius:10px; overflow:hidden; border:1px solid var(--line); }
+  .bar > div { min-width:24px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; }
+  .bar.small { height:26px; } .bar.small > div { font-size:12px; min-width:16px; }
+  .leg { display:flex; flex-wrap:wrap; gap:4px 12px; margin:6px 0 2px; font-size:13px; }
+  .leg span { display:inline-flex; align-items:center; gap:5px; }
+  .leg i, .chip i { width:16px; height:16px; border-radius:50%; border:1px solid rgba(255,255,255,.35); display:inline-block; flex:none; }
+  #pal { display:none; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  #pal.on { display:flex; }
+  .chip { display:inline-flex; align-items:center; gap:6px; min-height:38px; padding:0 10px; border-radius:19px; font-size:13px; }
+  .chip.off { opacity:.4; }
   #file { display:none; }
 </style>
 </head>
@@ -113,6 +134,10 @@
       <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
       <p class="note">「線だけ」は写真から輪かくを取り出します。白い紙には黒、暗い紙には白が見やすくなります。</p>
     </div>
+    <div class="pane" data-pane="col">
+      <div class="btns"><button id="mixBtn" disabled>写真の色を調べる</button></div>
+      <p class="note">写真の好きな場所の色を取り出し、どの絵の具をどのくらいの割合で混ぜるとその色に近づくかを、色の帯で示します。</p>
+    </div>
     <div class="pane" data-pane="cam">
       <div class="btns"><button id="face">内側カメラに切り替え</button><button id="torch" disabled>ライト</button></div>
       <div class="row"><label for="zoom">カメラ拡大</label><input id="zoom" type="range" min="1" max="2" step="0.1" value="1" disabled><output id="zoomV"></output></div>
@@ -121,8 +146,9 @@
   </div>
   <div id="tabs">
     <button data-tab="op" class="on">濃さ</button>
-    <button data-tab="pos">位置・角度</button>
-    <button data-tab="mode">絵の種類</button>
+    <button data-tab="pos">位置</button>
+    <button data-tab="mode">絵</button>
+    <button data-tab="col">色</button>
     <button data-tab="cam">カメラ</button>
     <button id="fold" style="flex:0 0 52px" aria-label="操作らんを閉じる">▼</button>
   </div>
@@ -135,11 +161,23 @@
   </div>
   <div class="btns"><button id="cropNo">やめる</button><button id="cropOk" class="on">この形で切り取る</button></div>
 </div>
+<div id="mix">
+  <div id="mixTip">写真をさわって、調べたい色の場所を選びます。指2本で拡大と移動ができます。</div>
+  <canvas id="mixC"></canvas>
+  <div id="mixP">
+    <div id="pal"></div>
+    <div class="sw2"><div><i id="swT"></i>写真の色</div><div><i id="swM"></i><span id="swMl">混ぜた色（目安）</span></div></div>
+    <div id="rec"></div>
+    <p class="note">絵の具の色はメーカーや種類で違うため、配分は目安です。量の多い色を先に出し、量の少ない色を少しずつ足して、写真の色と見比べてください。</p>
+  </div>
+  <div class="btns"><button id="mixPal">絵の具を選ぶ</button><button id="mixFit">全体を表示</button><button id="mixX">とじる</button></div>
+</div>
 <input id="file" type="file" accept="image/*">
 
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const stage = $('stage'), cam = $('cam'), pic = $('pic'), hint = $('hint'), paper = $('paper');
 const handles = [...document.querySelectorAll('.h')];
 let corners = [];                            // 画面上の絵の四すみ（左上・右上・右下・左下）
@@ -178,6 +216,7 @@ function render() {
   for (const id of ['size', 'rot', 'tx', 'ty']) $(id).disabled = st.lock || !src || st.pin;
   $('amt').disabled = !(st.mode === 'line' || st.mode === 'linew');
   $('cropBtn').disabled = st.lock || !orig;
+  $('mixBtn').disabled = !orig;
   $('cropUndo').disabled = st.lock || !orig || src === orig;
 }
 
@@ -501,9 +540,264 @@ $('shapes').onclick = (e) => {
   paintCrop();
 };
 
+/* ---------- 色を調べて、絵の具の混ぜ方を出す ---------- */
+// 絵の具の色は想定の値（実物を測った値ではない）。名前と色は一般的な絵の具セットを参考に決めた。
+const PAINTS = [['白', '#f5f5f0'], ['レモン黄', '#f5e13c'], ['黄', '#f7c416'], ['黄土', '#c8962e'], ['朱', '#e2502b'], ['赤', '#c8202f'],
+  ['深い赤', '#8e1838'], ['茶', '#6b3a22'], ['黄緑', '#7db83a'], ['緑', '#0e7a5f'], ['明るい青', '#1f8fc8'], ['青', '#2440a8'],
+  ['むらさき', '#5b2d82'], ['黒', '#1c1c1e']].map(([name, hex]) => {
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  // sc は光を散らす強さ。白は光をよく散らすので、ほかの色に負けにくい（値は想定。白を1、ほかを0.25とした）
+  const sc = name === '白' ? 1 : 0.25;
+  // ab は光を吸う強さ。混ぜた色は、吸う強さと散らす強さをそれぞれ量の割合で足し合わせて求める
+  const ab = rgb.map((c) => { const r = clamp(lin(c), 0.015, 0.98); return sc * (1 - r) * (1 - r) / (2 * r); });
+  return { name, hex, rgb, ab, sc };
+});
+function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }     // 画面の色の値を、光の量に直す
+function unlin(v) { return Math.round(255 * clamp(v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055, 0, 1)); }
+function toLab(r, g, b) {                     // 光の量から、人の目の感じ方に近い色の表し方に直す（色の近さを比べるため）
+  const f = (t) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function mixColor(ids, w) {                   // 絵の具 ids を割合 w で混ぜたときの色（光の量で返す）
+  const out = [0, 0, 0];
+  for (let c = 0; c < 3; c++) {
+    let k = 0, sc = 0;
+    for (let i = 0; i < ids.length; i++) { k += w[i] * PAINTS[ids[i]].ab[c]; sc += w[i] * PAINTS[ids[i]].sc; }
+    const ks = k / sc;
+    out[c] = 1 + ks - Math.sqrt(ks * ks + 2 * ks);
+  }
+  return out;
+}
+let owned = PAINTS.map(() => true);           // 手持ちの絵の具（使うものだけを計算に入れる）
+try { const o = JSON.parse(localStorage.getItem('nazori.paints')); if (Array.isArray(o) && o.length === PAINTS.length) owned = o.map(Boolean); } catch (e) { /* 保存が使えない場合は全色で始める */ }
+
+// ねらう色 rgb（0〜255）に近づく混ぜ方を、手持ちの絵の具1〜3色の組み合わせからさがす
+function findRecipes(rgb) {
+  const T = toLab(lin(rgb[0]), lin(rgb[1]), lin(rgb[2])), A = [];
+  owned.forEach((v, i) => { if (v) A.push(i); });
+  const de = (ids, w) => { const m = mixColor(ids, w), L = toLab(m[0], m[1], m[2]); return Math.hypot(L[0] - T[0], L[1] - T[1], L[2] - T[2]); };
+  // 割合の候補。うすい色は「白にごく少量の色」で作るので、少ない割合ほど細かく刻む
+  const LAD = [1 / 256, 1 / 128, 1 / 64, 1 / 32, 1 / 16, 1 / 8, 3 / 16, 1 / 4, 3 / 8, 1 / 2, 5 / 8, 3 / 4, 7 / 8, 15 / 16, 31 / 32, 63 / 64, 127 / 128, 255 / 256];
+  const found = [];
+  for (let a = 0; a < A.length; a++) {
+    found.push({ ids: [A[a]], w: [1], de: de([A[a]], [1]) });
+    for (let b = a + 1; b < A.length; b++) {
+      let bd = 1e9, bw = null;
+      for (const v of LAD) { const w = [v, 1 - v], d = de([A[a], A[b]], w); if (d < bd) { bd = d; bw = w; } }
+      found.push({ ids: [A[a], A[b]], w: bw, de: bd });
+      for (let c = b + 1; c < A.length; c++) {
+        const ids = [A[a], A[b], A[c]];
+        let td = 1e9, tw = null;
+        for (const u of LAD) for (const v of LAD) {
+          if (u + v > 0.997) break;
+          const w = [u, v, 1 - u - v], d = de(ids, w);
+          if (d < td) { td = d; tw = w; }
+        }
+        found.push({ ids, w: tw, de: td });
+      }
+    }
+  }
+  const costOf = (r) => r.de + 0.8 * (r.ids.length - 1);       // 同じくらい近いなら、色数の少ない混ぜ方を選ぶ
+  found.sort((p, q) => costOf(p) - costOf(q));
+  const U = 1024;
+  for (const r of found.slice(0, 8)) {
+    // 上位の候補は、割合を細かく調整する（ある絵の具を少し減らし、別の絵の具を少し増やして、近づくなら採用する）
+    const n = r.ids.length, u = r.w.map((v) => Math.max(1, Math.round(v * U)));
+    let d = de(r.ids, u.map((v) => v / U));
+    for (const step of [64, 32, 16, 8, 4, 2, 1]) {
+      let better = true;
+      while (better) {
+        better = false;
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+          if (i === j || u[i] <= step) continue;
+          u[i] -= step; u[j] += step;
+          const d2 = de(r.ids, u.map((v) => v / U));
+          if (d2 < d - 1e-6) { d = d2; better = true; } else { u[i] += step; u[j] -= step; }
+        }
+      }
+    }
+    const sum = u.reduce((x, y) => x + y, 0);
+    r.w = u.map((v) => v / sum); r.de = d; r.fine = true;
+  }
+  const top = found.slice(0, 8).sort((p, q) => costOf(p) - costOf(q)).slice(0, 3);
+  return top.map((r) => {
+    const n = r.ids.length;
+    // 実際に量りやすい「何対何」の小さな整数に直す（数が大きくなりすぎない中で、いちばん近いもの）
+    let best = null;
+    for (let tot = n; tot <= (n === 1 ? 1 : 60); tot++) {
+      const p = r.w.map((v) => Math.max(1, Math.round(v * tot)));
+      let sum = p.reduce((a, b) => a + b, 0), guard = 0;
+      while (sum !== tot && guard++ < 200) { const k = p.indexOf(Math.max(...p)); p[k] += sum < tot ? 1 : -1; sum += sum < tot ? 1 : -1; }
+      if (p.some((v) => v < 1)) continue;
+      const d2 = de(r.ids, p.map((v) => v / tot)), cost = d2 + 0.04 * tot;
+      if (!best || cost < best.cost) best = { p, d: d2, cost, tot };
+    }
+    const gcd = (a, b) => b ? gcd(b, a % b) : a, gg = best.p.reduce(gcd), parts = best.p.map((v) => v / gg), tot = best.tot / gg;
+    const m = mixColor(r.ids, parts.map((v) => v / tot));
+    const order = r.ids.map((id, i) => [id, parts[i]]).sort((a, b) => b[1] - a[1]);     // 量の多い順に並べる
+    return { ids: order.map((o) => o[0]), parts: order.map((o) => o[1]), tot, rgb: m.map(unlin), de: best.d };
+  });
+}
+
+const mixC = $('mixC'), mc = mixC.getContext('2d');
+let mx = null;                               // 色を調べる画面の状態（拡大率・位置・調べている点）
+const css = (rgb) => `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+const ink = (rgb) => 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] > 140 ? '#111' : '#fff';   // その色の上で読みやすい文字の色
+
+function openMix() {
+  if (!orig) return;
+  mx = { k: 1, ox: 0, oy: 0, sx: orig.width / 2, sy: orig.height / 2, pts: new Map(), drag: false, hold: null, rgb: [0, 0, 0] };
+  $('mix').classList.add('on');
+  drawPal(); layoutMix(true); pickAt(mx.sx, mx.sy);
+  setTimeout(() => { if (mx && !mx.touched) layoutMix(true); }, 400);   // 混ぜ方の表示で写真のらんがせまくなったあと、全体が入るように合わせ直す
+}
+function layoutMix(fit) {                     // 画面の大きさに合わせる。fit のときは写真全体が入る倍率にする
+  if (!mx) return;
+  const w = mixC.clientWidth, h = mixC.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+  mixC.width = Math.round(w * d); mixC.height = Math.round(h * d); mx.d = d;
+  mx.k0 = Math.min((w - 16) / orig.width, (h - 16) / orig.height);
+  if (fit || !mx.fitted) { mx.fitted = true; mx.k = mx.k0; mx.ox = (w - orig.width * mx.k) / 2; mx.oy = (h - orig.height * mx.k) / 2; }
+  paintMix();
+}
+function paintMix() {
+  const { d, k, ox, oy } = mx, w = mixC.width / d, h = mixC.height / d;
+  mc.setTransform(d, 0, 0, d, 0, 0);
+  mc.clearRect(0, 0, w, h);
+  mc.imageSmoothingEnabled = k < 3;            // 大きく拡大したときは、点の1つ1つをくっきり見せる
+  mc.drawImage(orig, ox, oy, orig.width * k, orig.height * k);
+  const px = ox + mx.sx * k, py = oy + mx.sy * k;
+  mc.lineWidth = 3; mc.strokeStyle = '#000'; mc.beginPath(); mc.arc(px, py, 11, 0, 7); mc.stroke();   // 調べている場所の目印
+  mc.lineWidth = 1.5; mc.strokeStyle = '#fff'; mc.beginPath(); mc.arc(px, py, 11, 0, 7); mc.stroke();
+  if (mx.drag) {                               // 指でかくれる場所を、少し上に大きく映す
+    const R = 46, lx = clamp(px, R + 4, w - R - 4), ly = py > R * 2 + 40 ? py - R - 36 : py + R + 36, z = Math.max(k * 3, 6), r = R / z;
+    mc.save(); mc.beginPath(); mc.arc(lx, ly, R, 0, 7); mc.clip();
+    mc.fillStyle = '#1a1c20'; mc.fillRect(lx - R, ly - R, 2 * R, 2 * R);
+    mc.imageSmoothingEnabled = false;
+    mc.drawImage(orig, mx.sx - r, mx.sy - r, 2 * r, 2 * r, lx - R, ly - R, 2 * R, 2 * R);
+    mc.restore();
+    mc.lineWidth = 5; mc.strokeStyle = css(mx.rgb); mc.beginPath(); mc.arc(lx, ly, R, 0, 7); mc.stroke();
+    mc.lineWidth = 1; mc.strokeStyle = '#fff'; mc.beginPath(); mc.arc(lx, ly, R + 3, 0, 7); mc.stroke();
+    mc.strokeStyle = '#fff'; mc.beginPath(); mc.moveTo(lx - 7, ly); mc.lineTo(lx + 7, ly); mc.moveTo(lx, ly - 7); mc.lineTo(lx, ly + 7); mc.stroke();
+  }
+}
+
+let mixQueued = false;
+function pickAt(ix, iy) {                     // 写真のその場所の色を取り出す（まわり5点四方の平均。細かいざらつきをならすため）
+  mx.sx = clamp(ix, 0, orig.width - 1); mx.sy = clamp(iy, 0, orig.height - 1);
+  const x0 = clamp(Math.round(mx.sx) - 2, 0, Math.max(0, orig.width - 5)), y0 = clamp(Math.round(mx.sy) - 2, 0, Math.max(0, orig.height - 5));
+  const dd = orig.getContext('2d').getImageData(x0, y0, Math.min(5, orig.width), Math.min(5, orig.height)).data;
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < dd.length; i += 4) if (dd[i + 3] > 128) { r += dd[i]; g += dd[i + 1]; b += dd[i + 2]; n++; }
+  if (n) mx.rgb = [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+  $('swT').style.background = css(mx.rgb);
+  paintMix();
+  if (!mixQueued) { mixQueued = true; setTimeout(() => { mixQueued = false; if (mx) showRecipes(); }, 120); }   // 計算は少し間をあけて行う
+}
+
+function recipeBar(r, small) {                // 混ぜ方を、絵の具の色で塗り分けた帯にする（帯の長さが量の割合）
+  const bar = document.createElement('div');
+  bar.className = small ? 'bar small' : 'bar';
+  r.ids.forEach((id, i) => {
+    const seg = document.createElement('div'), p = PAINTS[id];
+    seg.style.flex = r.parts[i] + ' 1 0'; seg.style.background = p.hex; seg.style.color = ink(p.rgb);
+    seg.textContent = r.parts[i];
+    bar.appendChild(seg);
+  });
+  return bar;
+}
+function recipeLegend(r) {
+  const leg = document.createElement('div');
+  leg.className = 'leg';
+  r.ids.forEach((id, i) => {
+    const s = document.createElement('span'), dot = document.createElement('i');
+    dot.style.background = PAINTS[id].hex;
+    s.appendChild(dot);
+    const pc = 100 * r.parts[i] / r.tot;
+    s.appendChild(document.createTextNode(`${PAINTS[id].name} ${r.parts[i]}（${pc < 3 ? 'ごく少量・' : ''}${pc < 1 ? pc.toFixed(1) : Math.round(pc)}%）`));
+    leg.appendChild(s);
+  });
+  return leg;
+}
+function showRecipes() {
+  const box = $('rec');
+  box.textContent = '';
+  if (owned.filter(Boolean).length < 1) { box.textContent = '手持ちの絵の具が1つも選ばれていません。'; $('swM').style.background = 'none'; return; }
+  const rs = findRecipes(mx.rgb), top = rs[0];
+  $('swM').style.background = css(top.rgb);
+  $('swMl').textContent = '混ぜた色（目安）：' + (top.de < 3 ? 'ほぼ同じ' : top.de < 8 ? '近い' : top.de < 15 ? '少し違う' : '手持ちでは遠い');
+  const t = document.createElement('div');
+  t.className = 'recT';
+  t.innerHTML = top.ids.length === 1 ? '<b>混ぜずに、そのまま使う</b>' : '<b>混ぜる割合</b>（数字は量の比）';
+  box.appendChild(t); box.appendChild(recipeBar(top)); box.appendChild(recipeLegend(top));
+  if (rs.length > 1) {
+    const a = document.createElement('div');
+    a.className = 'recT'; a.textContent = '別の混ぜ方';
+    box.appendChild(a);
+    for (const r of rs.slice(1)) { box.appendChild(recipeBar(r, true)); box.appendChild(recipeLegend(r)); }
+  }
+}
+
+function drawPal() {                          // 手持ちの絵の具を選ぶらん
+  const pal = $('pal');
+  pal.textContent = '';
+  PAINTS.forEach((p, i) => {
+    const b = document.createElement('button'), dot = document.createElement('i');
+    b.className = owned[i] ? 'chip' : 'chip off';
+    dot.style.background = p.hex;
+    b.appendChild(dot); b.appendChild(document.createTextNode(p.name));
+    b.onclick = () => {
+      owned[i] = !owned[i];
+      try { localStorage.setItem('nazori.paints', JSON.stringify(owned)); } catch (e) { /* 保存できなくても動作は続ける */ }
+      drawPal(); showRecipes();
+    };
+    pal.appendChild(b);
+  });
+}
+
+const mixPt = (e) => { const b = mixC.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+mixC.addEventListener('pointerdown', (e) => {
+  if (!mx || mx.pts.size >= 2) return;
+  mixC.setPointerCapture(e.pointerId);
+  const p = mixPt(e);
+  mx.pts.set(e.pointerId, p); mx.touched = true;
+  if (mx.pts.size === 1) { mx.hold = [mx.sx, mx.sy]; mx.drag = true; pickAt((p[0] - mx.ox) / mx.k, (p[1] - mx.oy) / mx.k); }
+  else { mx.drag = false; pickAt(mx.hold[0], mx.hold[1]); }      // 2本目の指が来たら拡大の操作とみなし、調べる場所は元に戻す
+});
+mixC.addEventListener('pointermove', (e) => {
+  if (!mx || !mx.pts.has(e.pointerId)) return;
+  const p = mx.pts.get(e.pointerId), n = mixPt(e);
+  if (mx.pts.size === 1) {
+    if (mx.drag) pickAt((n[0] - mx.ox) / mx.k, (n[1] - mx.oy) / mx.k);
+  } else {
+    let q; for (const [id, v] of mx.pts) if (id !== e.pointerId) q = v;
+    const pd = Math.hypot(p[0] - q[0], p[1] - q[1]), nd = Math.hypot(n[0] - q[0], n[1] - q[1]);
+    const pm = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], nm = [(n[0] + q[0]) / 2, (n[1] + q[1]) / 2];
+    if (pd > 1 && nd > 1) {
+      const k2 = clamp(mx.k * nd / pd, mx.k0 * 0.8, 60), f = k2 / mx.k;
+      mx.ox = nm[0] - (pm[0] - mx.ox) * f; mx.oy = nm[1] - (pm[1] - mx.oy) * f; mx.k = k2;     // 指の真ん中を軸に拡大し、指の動きに合わせて移動する
+      const w = mixC.clientWidth, h = mixC.clientHeight;                                       // 写真が画面の外へ完全に出ないようにする
+      mx.ox = clamp(mx.ox, 40 - orig.width * mx.k, w - 40); mx.oy = clamp(mx.oy, 40 - orig.height * mx.k, h - 40);
+    }
+    paintMix();
+  }
+  p[0] = n[0]; p[1] = n[1];
+});
+const mixEnd = (e) => {
+  if (!mx || !mx.pts.delete(e.pointerId)) return;
+  if (mx.pts.size === 0) { mx.drag = false; paintMix(); }
+};
+mixC.addEventListener('pointerup', mixEnd);
+mixC.addEventListener('pointercancel', mixEnd);
+// 下の説明らんの高さが変わると写真のらんの大きさも変わるので、そのたびに描き直す
+if (window.ResizeObserver) new ResizeObserver(() => layoutMix()).observe(mixC);
+$('mixBtn').onclick = openMix;
+$('mixX').onclick = () => { mx = null; $('mix').classList.remove('on'); };
+$('mixFit').onclick = () => layoutMix(true);
+$('mixPal').onclick = () => { $('pal').classList.toggle('on'); $('mixPal').classList.toggle('on'); layoutMix(); };
+
 /* ---------- 指での操作 ---------- */
 const pts = new Map();
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const wrap = (deg) => ((deg + 180) % 360 + 360) % 360 - 180;
 
 stage.addEventListener('pointerdown', (e) => {
@@ -598,7 +892,7 @@ function setFold(closed) {
 }
 window.addEventListener('resize', () => {       // 画面の向きや大きさが変わったら、四すみが画面の外に残らないようにする
   corners = corners.map(([x, y]) => [clamp(x, 0, stage.clientWidth), clamp(y, 0, stage.clientHeight)]);
-  updatePaper(); fitSize(); layoutCrop();
+  updatePaper(); fitSize(); layoutCrop(); layoutMix();
 });
 
 /* ---------- カメラ ---------- */
