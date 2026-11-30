@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#14161a">
 <title>なぞり描き練習</title>
 <style>
-  :root { --trk:#5ac8fa; --bg:#14161a; --panel:rgba(20,22,26,.86); --fg:#f2f2f0; --sub:#a8adb5; --line:rgba(255,255,255,.14); --acc:#f2b63c; --accfg:#1b1500; }
+  :root { --bg:#14161a; --panel:rgba(20,22,26,.86); --fg:#f2f2f0; --sub:#a8adb5; --line:rgba(255,255,255,.14); --acc:#f2b63c; --accfg:#1b1500; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#000; color:var(--fg);
     font:15px/1.5 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; -webkit-user-select:none; user-select:none; }
@@ -20,13 +20,6 @@
   .h { position:absolute; width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; display:none; touch-action:none;
     border:3px solid var(--acc); background:rgba(242,182,60,.18); box-shadow:0 0 0 1px rgba(0,0,0,.6); }
   .h::after { content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:var(--acc); }
-  .ph { position:absolute; width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; display:none; touch-action:none;
-    border:3px solid var(--trk); background:rgba(90,200,250,.18); box-shadow:0 0 0 1px rgba(0,0,0,.6); }
-  .ph::after { content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:var(--trk); }
-  #pq { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; }
-  #pq polygon { fill:none; stroke:var(--trk); stroke-width:1.5; }
-  #trkS { display:none; width:12px; height:12px; border-radius:50%; margin:0 auto; background:#3ddc84; box-shadow:0 0 0 2px rgba(0,0,0,.5); }
-  #trkS.on { display:block; } #trkS.lost { background:#ff5a4f; }
   select { font:inherit; color:var(--fg); background:rgba(255,255,255,.1); border:1px solid var(--line); border-radius:10px; min-height:44px; padding:0 8px; flex:1; min-width:0; }
   select:disabled { opacity:.4; }
   #cam { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -48,7 +41,7 @@
   #top button { background:var(--panel); }
   #top button.on { background:var(--acc); }
   #top .gap { flex:1; pointer-events:none; }
-  #tip button { pointer-events:auto; display:block; margin:6px auto 2px; background:var(--trk); color:#00222e; border-color:var(--trk); font-weight:600; }
+
   #pick { font-weight:600; }
 
   #bottom { position:absolute; left:0; right:0; bottom:0; background:var(--panel); border-top:1px solid var(--line);
@@ -82,19 +75,17 @@
   <video id="cam" playsinline muted autoplay></video>
   <div id="paper"><canvas id="pic"></canvas></div>
   <div class="h"></div><div class="h"></div><div class="h"></div><div class="h"></div>
-  <svg id="pq"><polygon points=""></polygon></svg>
-  <div class="ph"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div>
   <div id="hint"><b>なぞりたい絵を入れてください</b><span>左上の「写真を選ぶ」を押します。<br>スマホは台などに固定し、画面ごしに紙を見ながら描きます。</span></div>
 </div>
 
 <div id="top">
   <button id="pick">写真を選ぶ</button>
-  <span class="gap"><i id="trkS"></i></span>
+  <span class="gap"></span>
   <button id="lock" disabled>固定する</button>
   <button id="hide" disabled>絵をかくす</button>
 </div>
 
-<div id="tip"><span id="tipT"></span><button id="trkGo">この位置で追いかけを始める</button></div>
+<div id="tip">丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。</div>
 
 <div id="bottom">
   <div id="panel">
@@ -122,12 +113,6 @@
       <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
       <p class="note">「線だけ」は写真から輪かくを取り出します。白い紙には黒、暗い紙には白が見やすくなります。</p>
     </div>
-    <div class="pane" data-pane="trk">
-      <div class="btns"><button id="trkAuto">紙を自動で読み取る</button><button id="trkManual">手で四すみを指定</button></div>
-      <div class="btns"><button id="trkStop" disabled>追いかけをやめる</button></div>
-      <p class="note" id="trkMsg"></p>
-      <p class="note">紙を読み取ると、スマホや紙が動いても、絵が紙に付いて動きます。紙と背景の色か明るさに差があり、紙のふちが映っていることが条件です。</p>
-    </div>
     <div class="pane" data-pane="cam">
       <div class="btns"><button id="face">内側カメラに切り替え</button><button id="torch" disabled>ライト</button></div>
       <div class="row"><label for="zoom">カメラ拡大</label><input id="zoom" type="range" min="1" max="2" step="0.1" value="1" disabled><output id="zoomV"></output></div>
@@ -136,9 +121,8 @@
   </div>
   <div id="tabs">
     <button data-tab="op" class="on">濃さ</button>
-    <button data-tab="pos">位置</button>
-    <button data-tab="mode">絵</button>
-    <button data-tab="trk">紙</button>
+    <button data-tab="pos">位置・角度</button>
+    <button data-tab="mode">絵の種類</button>
     <button data-tab="cam">カメラ</button>
     <button id="fold" style="flex:0 0 52px" aria-label="操作らんを閉じる">▼</button>
   </div>
@@ -157,7 +141,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), cam = $('cam'), pic = $('pic'), hint = $('hint'), paper = $('paper');
-const handles = [...document.querySelectorAll('.h')], pHandles = [...document.querySelectorAll('.ph')];
+const handles = [...document.querySelectorAll('.h')];
 let corners = [];                            // 画面上の絵の四すみ（左上・右上・右下・左下）
 const MAX_SIDE = 1200;                       // 取り込む絵の長い辺の上限（処理を軽くするため）
 const st = { x:0, y:0, s:1, r:0, tx:0, ty:0, op:0.5, flip:false, mode:'photo', amt:60, lock:false, hide:false, pin:false };
@@ -172,25 +156,11 @@ function render() {
     ? `translate(-50%,-50%) scale(${st.flip ? -1 : 1},1)`          // 四すみ合わせの間は、わくの変形だけで形が決まる
     : `translate(-50%,-50%) translate(${st.x}px,${st.y}px) rotate(${st.r}deg) ` +
       `rotateX(${st.tx}deg) rotateY(${st.ty}deg) scale(${st.flip ? -st.s : st.s},${st.s})`;
-  const showH = st.pin && !st.lock && !st.hide && !trk.setting;
+  const showH = st.pin && !st.lock && !st.hide;
   paper.classList.toggle('quiet', !showH);
   for (const h of handles) h.style.display = showH ? 'block' : 'none';
-  $('tip').style.display = showH || trk.setting ? 'block' : 'none';
-  $('tipT').textContent = trk.setting
-    ? (trk.err || '水色の丸を、映っている紙の四すみに合わせてください。')
-    : '丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。';
-  $('trkGo').style.display = trk.setting ? '' : 'none';
-  for (const h of pHandles) h.style.display = trk.setting ? 'block' : 'none';
-  $('pq').style.display = trk.setting || (trk.on && !st.lock) ? 'block' : 'none';
-  const lost = trk.on && trk.lost > LOST_AT;
-  $('trkS').className = trk.on ? (lost ? 'on lost' : 'on') : '';
-  $('trkStop').disabled = !(trk.on || trk.setting);
-  $('trkAuto').classList.toggle('on', trk.on);
-  $('trkMsg').textContent = trk.on
-    ? (lost ? '紙を見失っています。紙の4つのふちが映るようにしてください。見つかれば自動で再開します。'
-            : '紙を追いかけています（画面上の緑の点が目印です）。赤い点は見失った合図です。')
-    : (trk.msg || 'まだ紙を読み取っていません。');
-  $('pin').classList.toggle('on', st.pin);  $('pin').disabled = st.lock || !src || trk.on;
+  $('tip').style.display = showH ? 'block' : 'none';
+  $('pin').classList.toggle('on', st.pin);  $('pin').disabled = st.lock || !src;
   $('posNote').textContent = st.pin
     ? '丸を動かすと絵の形が変わります。指1本で全体の移動、指2本で全体の大きさと回転ができます。'
     : '絵は指1本で移動、指2本で大きさと回転を変えられます。';
@@ -286,7 +256,7 @@ function cornersFromState() {                 // 今の位置・大きさ・回�
 function setPin(on) {
   st.pin = on; pts.clear();
   if (on) { corners = cornersFromState(); setFold(true); }   // 今見えている形のまま、四すみに丸を付ける
-  updatePaper(); fitSize(); commitCorners(); render();
+  updatePaper(); fitSize(); render();
 }
 
 handles.forEach((el, i) => {
@@ -298,485 +268,7 @@ handles.forEach((el, i) => {
   el.addEventListener('pointermove', (e) => {
     if (!off) return;
     corners[i] = [clamp(e.clientX + off[0], 0, stage.clientWidth), clamp(e.clientY + off[1], 0, stage.clientHeight)];
-    updatePaper(); commitCorners();
-  });
-  const end = () => { off = null; };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-});
-
-/* ---------- 紙を追いかける ---------- */
-// 考え方：紙の4本のふち（紙と背景の明るさの境目）を毎回さがし、4本の線が交わる点を四すみとする。
-// 腕や筆がふちの一部をかくしても、見えている部分だけで線を引き直すので、位置を保てる。
-const UNIT = [[0, 0], [1, 0], [1, 1], [0, 1]];
-const LOST_AT = 15;                           // これより長く見つからなければ「見失い」と表示する（コマ数）
-const ap = (h, [x, y]) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
-const trk = { on: false, setting: false, lost: 0, raw: null, q: null, vel: null, pm: null, miss: [0, 0, 0, 0],
-              H: null, Hi: null, U: null, hand: [], msg: '', err: '' };
-let fr = null;                               // 調べる1コマ分の映像（小さくしたもの）
-const proc = document.createElement('canvas'), pctx = proc.getContext('2d', { willReadFrequently: true });
-
-function grab() {                             // カメラの映像を、画面に見えているのと同じ範囲で小さく写し取る
-  const vw = cam.videoWidth, vh = cam.videoHeight, W = stage.clientWidth, H = stage.clientHeight;
-  if (!vw || !vh) return false;
-  const f = 512 / Math.max(W, H), pw = Math.round(W * f), ph = Math.round(H * f);
-  if (proc.width !== pw || proc.height !== ph) { proc.width = pw; proc.height = ph; }
-  const sc = Math.max(W / vw, H / vh), sw = W / sc, sh = H / sc;
-  if (cam.classList.contains('mirror')) pctx.setTransform(-1, 0, 0, 1, pw, 0); else pctx.setTransform(1, 0, 0, 1, 0, 0);
-  pctx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, pw, ph);
-  fr = { d: pctx.getImageData(0, 0, pw, ph).data, w: pw, h: ph, k: W / pw };
-  return true;
-}
-
-function lum(x, y) {                          // ある位置の明るさ（点と点の間はなめらかにつなぐ）
-  const d = fr.d, w4 = fr.w * 4, x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
-  let i = y0 * w4 + x0 * 4;
-  const a = d[i] + 2 * d[i + 1] + d[i + 2], b = d[i + 4] + 2 * d[i + 5] + d[i + 6];
-  i += w4;
-  const c = d[i] + 2 * d[i + 1] + d[i + 2], e = d[i + 4] + 2 * d[i + 5] + d[i + 6];
-  return ((a + (b - a) * fx) * (1 - fy) + (c + (e - c) * fx) * fy) / 4;
-}
-
-// 紙らしさ：ある位置の色が、覚えた紙の色からどれだけ離れているか（1未満なら紙の色）。
-// 明るさだけでなく色合いも比べる。白い紙と、明るさの近いうす緑の書類などを見分けるためである。
-let sL = 0, sR = 0, sB = 0;                    // 直前に調べた位置の明るさと色合い（赤み・青み）
-function paperD(x, y, pm) {
-  const d = fr.d, w4 = fr.w * 4, x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
-  const i = y0 * w4 + x0 * 4, j = i + w4, a = (1 - fx) * (1 - fy), b = fx * (1 - fy), c = (1 - fx) * fy, e = fx * fy;
-  const r = d[i] * a + d[i + 4] * b + d[j] * c + d[j + 4] * e;
-  const g = d[i + 1] * a + d[i + 5] * b + d[j + 1] * c + d[j + 5] * e;
-  const bl = d[i + 2] * a + d[i + 6] * b + d[j + 2] * c + d[j + 6] * e;
-  const L = (r + 2 * g + bl) / 4;
-  sL = L;
-  if (L < 6) { sR = sB = 0; return 9; }
-  sR = (r - g) / L; sB = (bl - g) / L;
-  if (!pm) return 0;
-  return Math.max(Math.abs(sR - pm.cr) / pm.bc, Math.abs(sB - pm.cb) / pm.bc, Math.abs(L / pm.l - 1) / pm.bl);
-}
-
-function learnPaper(q) {                      // 四角形の内側の色を調べ、紙の色と、そのばらつきを覚える
-  const Ls = [], Rs = [], Bs = [];
-  for (let v = 0.2; v < 0.81; v += 0.075) for (let u = 0.2; u < 0.81; u += 0.075) {
-    const x = (q[0][0] * (1 - u) + q[1][0] * u) * (1 - v) + (q[3][0] * (1 - u) + q[2][0] * u) * v;
-    const y = (q[0][1] * (1 - u) + q[1][1] * u) * (1 - v) + (q[3][1] * (1 - u) + q[2][1] * u) * v;
-    if (x < 1 || y < 1 || x >= fr.w - 2 || y >= fr.h - 2) continue;
-    paperD(x, y, null); Ls.push(sL); Rs.push(sR); Bs.push(sB);
-  }
-  if (Ls.length < 20) return null;
-  const med = (a) => a.slice().sort((p, r) => p - r)[a.length >> 1];
-  const mad = (a, m) => med(a.map((v) => Math.abs(v - m)));       // 真ん中の値からのずれの大きさ（絵や文字にはだまされにくい）
-  const l = med(Ls), cr = med(Rs), cb = med(Bs);
-  if (l < 12) return null;
-  return { l, cr, cb, bl: clamp(6 * mad(Ls, l) / l, 0.14, 0.3), bc: clamp(5 * Math.max(mad(Rs, cr), mad(Bs, cb)), 0.045, 0.12) };
-}
-
-// 1本のふちの上に点を並べ、それぞれの点でふちと直角の向きに、内側から外側へ色を調べる。
-// 「紙の色が続いたあと、紙でない色が続き始める所」を紙のふちとする。細い線（描いた線や表の線）は無視する。
-function scanEdge(a, b, R) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
-  if (len < 20) return null;
-  const pm = trk.pm, nx = dy / len, ny = -dx / len, N = Math.max(12, Math.min(64, (len / 4) | 0));
-  const w = fr.w - 2, h = fr.h - 2, pts = [], K = 2 * R + 8, D = new Float32Array(K);   // 前後に少し余分に調べる
-  for (let s = 0; s < N; s++) {
-    const t = 0.06 + 0.88 * (s + 0.5) / N, px = a[0] + dx * t, py = a[1] + dy * t;
-    for (let k = 0; k < K; k++) {
-      const d = k - R - 3, x = px + d * nx, y = py + d * ny;
-      D[k] = x < 1 || y < 1 || x >= w || y >= h ? NaN : paperD(x, y, pm);
-    }
-    let bk = -1, bd = 1e9;
-    for (let k = 3; k < K - 3; k++) {
-      // 内側3点のうち2点以上が紙の色で、外側4点がすべて紙でない色（映像の外にはみ出す所は対象にしない）
-      if (!(D[k - 1] < 1) || !(D[k] >= 1 && D[k + 1] >= 1 && D[k + 2] >= 1 && D[k + 3] >= 1)) continue;
-      if (!(D[k - 2] < 1 || D[k - 3] < 1)) continue;
-      const dist = Math.abs(k - R - 3);
-      if (dist < bd) { bd = dist; bk = k; }       // 見込みの位置にいちばん近い境目を選ぶ
-    }
-    if (bk < 0) continue;
-    // 紙の色と外の色のちょうど中間になる位置を、点と点の間まで細かく求める
-    const lv = (D[bk - 1] + Math.min(3, (D[bk] + D[bk + 1] + D[bk + 2]) / 3)) / 2;
-    let j = bk; while (j < bk + 2 && D[j] < lv) j++;
-    const den = D[j] - D[j - 1], pos = j - 1 + (den > 1e-6 ? clamp((lv - D[j - 1]) / den, 0, 1) : 0.5) - R - 3;
-    const ix = px + (bk - R - 6) * nx, iy = py + (bk - R - 6) * ny;      // 少し内側の色を、紙の色の手がかりとして残す
-    if (ix >= 1 && iy >= 1 && ix < w && iy < h && paperD(ix, iy, pm) < 1) pts.push([px + pos * nx, py + pos * ny, sL, sR, sB]);
-    else pts.push([px + pos * nx, py + pos * ny, pm.l, pm.cr, pm.cb]);
-  }
-  return { pts, N };
-}
-
-// 見つかった点の集まりに直線を当てはめる。外れた点（腕や筆による間違い）は数に入れない。
-// A・B（見込みのふちの両はし）と lam を渡すと、見込みから大きく外れた線ほど選ばれにくくなる。
-function fitLine(P, tol, A, B, lam) {
-  const n = P.length;
-  if (n < 6) return null;
-  let best = null, bc = 0, seed = 12345;
-  for (let it = 0; it < 48; it++) {
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff; const i = seed % n;
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff; const j = seed % n;
-    const ux = P[j][0] - P[i][0], uy = P[j][1] - P[i][1], l = Math.hypot(ux, uy);
-    if (l < 8) continue;
-    const nx = uy / l, ny = -ux / l, c0 = nx * P[i][0] + ny * P[i][1];
-    let c = 0;
-    for (let k = 0; k < n; k++) if (Math.abs(nx * P[k][0] + ny * P[k][1] - c0) < tol) c++;
-    if (lam) c -= lam * Math.min(12, Math.max(Math.abs(nx * A[0] + ny * A[1] - c0), Math.abs(nx * B[0] + ny * B[1] - c0)));
-    if (c > bc) { bc = c; best = [nx, ny, c0]; }
-  }
-  if (!best) return null;
-  let mx = 0, my = 0, m = 0, a2 = 0, a3 = 0, a4 = 0;
-  const In = [];
-  for (const p of P) if (Math.abs(best[0] * p[0] + best[1] * p[1] - best[2]) < tol) { In.push(p); mx += p[0]; my += p[1]; a2 += p[2]; a3 += p[3]; a4 += p[4] || 0; m++; }
-  mx /= m; my /= m;
-  let sxx = 0, syy = 0, sxy = 0;
-  for (const p of In) { const x = p[0] - mx, y = p[1] - my; sxx += x * x; syy += y * y; sxy += x * y; }
-  const th = 0.5 * Math.atan2(2 * sxy, sxx - syy), nx = -Math.sin(th), ny = Math.cos(th);   // 点の並びの向きに直角な向き
-  return { nx, ny, c: nx * mx + ny * my, n: m, l: a2 / m, cr: a3 / m, cb: a4 / m, mx, my };
-}
-
-function meet(l1, l2) {                       // 2本の線が交わる点
-  const det = l1.nx * l2.ny - l1.ny * l2.nx;
-  if (Math.abs(det) < 1e-6) return null;
-  return [(l1.c * l2.ny - l2.c * l1.ny) / det, (l1.nx * l2.c - l2.nx * l1.c) / det];
-}
-
-function trackOnce(q, R, tol, turn, lam, wide) {   // 前の四すみをもとに、4本のふちをさがし直して新しい四すみを求める
-  const lines = [], ok = [];
-  let found = 0, sup = 1, cl = 0, cr = 0, cb = 0;
-  for (let i = 0; i < 4; i++) {
-    const a = q[i], b = q[(i + 1) % 4], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-    const miss = wide ? trk.miss[i] : 0;        // 続けて見つからなかったふちは、さがす範囲を広げ、見込みにもしばられないようにする
-    const sc = scanEdge(a, b, R + Math.min(24, miss * 2));
-    let ln = sc && fitLine(sc.pts, tol, a, b, miss > 3 ? 0 : lam);
-    // 点が少なすぎる線、向きが大きく変わった線は信用しない
-    if (ln && ln.n >= Math.max(6, 0.25 * sc.N) && Math.abs(ln.nx * dx + ln.ny * dy) / len < (miss > 3 ? 0.34 : turn)) {
-      found++; ok.push(true); sup = Math.min(sup, ln.n / sc.N);
-      cl += ln.l; cr += ln.cr; cb += ln.cb;
-    } else { ok.push(false); ln = null; }
-    lines.push(ln);
-  }
-  if (found >= 3 && wide) {                    // 明るさや色の変化（照明・カメラの自動調整）に、ゆっくり合わせる
-    const pm = trk.pm;
-    pm.l += 0.05 * (cl / found - pm.l); pm.cr += 0.05 * (cr / found - pm.cr); pm.cb += 0.05 * (cb / found - pm.cb);
-  }
-  if (found === 2) {
-    // となり合う2本だけ見つかったとき：その2本が交わる角の動きと向きの変化から、紙全体を形を変えずに動かす
-    const i = ok[0] && ok[3] ? 3 : ok.indexOf(true), j = (i + 1) % 4;
-    const P = ok[j] && meet(lines[i], lines[j]);
-    if (!P) return { q, found, ok };
-    let da = 0;
-    for (const e of [i, j]) {
-      const a = q[e], b = q[(e + 1) % 4], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, ln = lines[e];
-      const sg = ln.nx * dy / len - ln.ny * dx / len < 0 ? -1 : 1;                       // 線の向きを前のふちの向きにそろえる
-      da += Math.asin(clamp(sg * (ln.ny * dy / len + ln.nx * dx / len), -1, 1)) / 2;   // 前のふちからの回り具合
-    }
-    const p = q[j], cs2 = Math.cos(da), sn = Math.sin(da);
-    return { q: q.map(([x, y]) => [P[0] + (x - p[0]) * cs2 - (y - p[1]) * sn, P[1] + (x - p[0]) * sn + (y - p[1]) * cs2]), found, ok, sup, rigid: true };
-  }
-  if (found < 3) return { q, found, ok };
-  if (found === 3) {
-    // 見つからなかった1本は、ほかの3本の動き（移動・回転・拡大）に合わせて一緒に動かす
-    const m = ok.indexOf(false), i1 = (m + 2) % 4, i2 = (m + 3) % 4;       // 見つかった線どうしが交わる2つの角
-    const P1 = meet(lines[(i1 + 3) % 4], lines[i1]), P2 = meet(lines[(i2 + 3) % 4], lines[i2]);
-    if (!P1 || !P2) return null;
-    const p1 = q[i1], p2 = q[i2], ux = p2[0] - p1[0], uy = p2[1] - p1[1], vx = P2[0] - P1[0], vy = P2[1] - P1[1], uu = ux * ux + uy * uy || 1;
-    const ar = (vx * ux + vy * uy) / uu, ai = (vy * ux - vx * uy) / uu;
-    const mv = (p) => { const x = p[0] - p1[0], y = p[1] - p1[1]; return [P1[0] + ar * x - ai * y, P1[1] + ai * x + ar * y]; };
-    const a = mv(q[m]), b = mv(q[(m + 1) % 4]), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = dy / len, ny = -dx / len;
-    lines[m] = { nx, ny, c: nx * a[0] + ny * a[1] };
-  }
-  const out = [];
-  for (let i = 0; i < 4; i++) { const p = meet(lines[(i + 3) % 4], lines[i]); if (!p) return null; out.push(p); }
-  return { q: out, found, ok, sup };
-}
-
-function quadArea(q) { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
-function quadOK(q) {                          // へこみや裏返りのない、まともな四角形かどうか
-  for (let i = 0; i < 4; i++) {
-    const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4];
-    if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) <= 0) return false;
-    if (a[0] < -fr.w || a[0] > 2 * fr.w || a[1] < -fr.h || a[1] > 2 * fr.h) return false;
-  }
-  return quadArea(q) > 400;
-}
-function orderQuad(P) {                       // 4つの点を、左上から時計回りの順に並べる
-  const cx = (P[0][0] + P[1][0] + P[2][0] + P[3][0]) / 4, cy = (P[0][1] + P[1][1] + P[2][1] + P[3][1]) / 4;
-  const q = P.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
-  let m = 0;
-  for (let i = 1; i < 4; i++) if (q[i][0] + q[i][1] < q[m][0] + q[m][1]) m = i;
-  return [0, 1, 2, 3].map((i) => q[(i + m) % 4]);
-}
-
-function initTrack(q0) {                      // 指定された四すみの近くで紙のふちを確かめ、追いかけの準備をする
-  if (!quadOK(q0)) return false;
-  const pm = learnPaper(q0);
-  if (!pm) return false;
-  trk.pm = pm; trk.miss = [0, 0, 0, 0];
-  let q = q0, r = null;
-  for (const R of [16, 8, 4]) { r = trackOnce(q, R, R > 8 ? 2.5 : 1.2, 0.34, 0, false); if (!r || r.found < 3) return false; q = r.q; }
-  if (r.found < 4 || !quadOK(q)) return false;
-  trk.raw = q; trk.q = q.map((p) => p.slice()); trk.lost = 0; trk.vel = null; trk.sup = r.sup;
-  return true;
-}
-
-function trackFrame() {                       // 1コマ分の追いかけ
-  const R = 14 + Math.min(30, trk.lost * 2);   // 見失っている間は、さがす範囲を少しずつ広げる
-  const turn = trk.lost ? 0.34 : 0.12;         // 1コマで向きが大きく変わる線は、腕などの間違いとみなす
-  const lam = trk.lost ? 0 : 1.5;              // 見込みの位置から外れた線を選びにくくする強さ
-  // 直前の動きが続くものとして、今のコマでの位置を見込む
-  const pred = trk.vel && !trk.lost ? trk.raw.map((p, i) => [p[0] + 0.8 * trk.vel[i][0], p[1] + 0.8 * trk.vel[i][1]]) : trk.raw;
-  let r = trackOnce(pred, R, 2.5, turn, lam, true);
-  if (r && (r.found >= 3 || r.rigid) && quadOK(r.q)) {
-    const ok1 = r.ok, r2 = trackOnce(r.q, 4, 1.2, turn, lam * 1.5, false);
-    r = r2 && (r2.found >= 3 || r2.rigid) ? r2 : null;
-    if (r) for (let i = 0; i < 4; i++) trk.miss[i] = ok1[i] && r.ok[i] ? 0 : trk.miss[i] + 1;
-  } else r = null;
-  const ar = r && quadOK(r.q) ? quadArea(r.q) / quadArea(trk.raw) : 0;
-  if (ar > 0.6 && ar < 1.6) {
-    trk.vel = trk.lost ? null : r.q.map((p, i) => [p[0] - trk.raw[i][0], p[1] - trk.raw[i][1]]);
-    trk.raw = r.q; trk.lost = 0;
-    let md = 0;
-    for (let i = 0; i < 4; i++) md = Math.max(md, Math.hypot(r.q[i][0] - trk.q[i][0], r.q[i][1] - trk.q[i][1]));
-    const a = clamp((md - 0.4) / 4, 0.1, 1);   // 止まっているときは細かいゆれを強くおさえ、動いたときはすぐ付いていく
-    for (let i = 0; i < 4; i++) { trk.q[i][0] += a * (r.q[i][0] - trk.q[i][0]); trk.q[i][1] += a * (r.q[i][1] - trk.q[i][1]); }
-  } else trk.lost++;
-}
-
-// 映像の中から紙を自動でさがす。
-// 1) 画面の中央付近などを出発点に、色の近い面を広げて「紙の候補」をいくつも作る。
-// 2) 候補の輪かくに4本の直線を当てはめて四角形にする。
-// 3) その四角形の4本のふちが本当に映像にあるかを確かめ、いちばん確かな候補を選ぶ。
-// model（覚えた紙の色）を渡すと、その色の面だけを候補にする（見失ったあとのさがし直し用）。
-function detectPaper(model) {
-  const B = 2, w = (fr.w / B) | 0, h = (fr.h / B) | 0, n = w * h, d = fr.d;
-  const cr = new Uint8Array(n), cg = new Uint8Array(n), cb = new Uint8Array(n), g = new Uint8Array(n), hist = new Uint32Array(256);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let r = 0, gg = 0, b = 0;
-    for (let v = 0; v < 2; v++) for (let u = 0; u < 2; u++) { const i = ((y * B + v) * fr.w + x * B + u) * 4; r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
-    const p = y * w + x;
-    cr[p] = r >> 2; cg[p] = gg >> 2; cb[p] = b >> 2;
-    hist[g[p] = (r + 2 * gg + b) >> 4]++;
-  }
-  const keep = { raw: trk.raw, q: trk.q, pm: trk.pm, miss: trk.miss, lost: trk.lost, vel: trk.vel, sup: trk.sup };
-  const last = model && trk.raw, lastA = last ? quadArea(last) : 0;
-  const mark = new Uint16Array(n), stack = new Int32Array(n);
-  let id = 0, best = null, bestScore = 0;
-  const seen = [];
-
-  const grow = (seed, pass) => {                // 出発点から、条件に合うとなりの点へ面を広げる
-    let sp = 0, area = 0;
-    id++; stack[sp++] = seed; mark[seed] = id;
-    while (sp) {
-      const p = stack[--sp], x = p % w, y = (p / w) | 0;
-      area++;
-      if (x > 0 && mark[p - 1] !== id && pass(p - 1, p)) { mark[p - 1] = id; stack[sp++] = p - 1; }
-      if (x < w - 1 && mark[p + 1] !== id && pass(p + 1, p)) { mark[p + 1] = id; stack[sp++] = p + 1; }
-      if (y > 0 && mark[p - w] !== id && pass(p - w, p)) { mark[p - w] = id; stack[sp++] = p - w; }
-      if (y < h - 1 && mark[p + w] !== id && pass(p + w, p)) { mark[p + w] = id; stack[sp++] = p + w; }
-    }
-    return area;
-  };
-
-  const regionQuad = (area) => {                // 面の輪かくに直線を当てはめ、四角形にする
-    const P = [];
-    let sx = 0, sy = 0;
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {     // 画面の端は紙のふちではないので、輪かくに入れない
-      const p = y * w + x;
-      if (mark[p] === id && (mark[p - 1] !== id || mark[p + 1] !== id || mark[p - w] !== id || mark[p + w] !== id)) { P.push([x, y, 0, 0]); sx += x; sy += y; }
-    }
-    if (P.length < 24) return [];
-    const cx = sx / P.length, cy = sy / P.length, lines = [];
-    let rest = P;
-    for (let k = 0; k < 6 && rest.length >= 6; k++) {                    // 点の多い直線から順に、最大6本まで取り出す
-      const ln = fitLine(rest, 1.3);
-      if (!ln || ln.n < Math.max(6, 0.05 * P.length)) break;
-      ln.a = Math.atan2(ln.my - cy, ln.mx - cx);
-      lines.push(ln);
-      rest = rest.filter((p) => Math.abs(ln.nx * p[0] + ln.ny * p[1] - ln.c) > 2.2);
-    }
-    const m = lines.length;
-    if (m < 4) return [];
-    const out = [];                              // 4本の組み合わせから、面の広さに合う四角形をすべて候補にする
-    for (let i = 0; i < m - 3; i++) for (let j = i + 1; j < m - 2; j++) for (let k = j + 1; k < m - 1; k++) for (let l = k + 1; l < m; l++) {
-      const L = [lines[i], lines[j], lines[k], lines[l]].sort((a, b) => a.a - b.a), q = [];
-      for (let t = 0; t < 4; t++) { const p = meet(L[(t + 3) % 4], L[t]); if (p) q.push(p); }
-      if (q.length < 4) continue;
-      const qa = Math.abs(quadArea(q)), ratio = qa / area;
-      if (ratio < 0.7 || ratio > 1.6) continue;
-      if (q.some(([x, y]) => x < -0.15 * w || x > 1.15 * w || y < -0.15 * h || y > 1.15 * h)) continue;
-      out.push([-Math.abs(Math.log(ratio)) + 0.002 * (L[0].n + L[1].n + L[2].n + L[3].n), q]);
-    }
-    out.sort((a, b) => b[0] - a[0]);
-    return out.slice(0, 6).map(([, q]) => orderQuad(q.map(([x, y]) => [(x + 0.5) * B - 0.5, (y + 0.5) * B - 0.5])));
-  };
-
-  const consider = (area) => {                  // 候補の四角形を映像で確かめ、点数を付ける
-    if (area < 0.02 * n || area > 0.95 * n) return;
-    for (const a of seen) if (Math.abs(a - area) < 0.01 * area) return;   // ほぼ同じ面は二度調べない
-    seen.push(area);
-    for (const q0 of regionQuad(area)) check(q0);
-  };
-  const check = (q0) => {
-    if (!initTrack(q0)) return;
-    const q = trk.raw;
-    let ok = 0, tot = 0;                        // 四角形の内側が紙の明るさでそろっているか
-    for (let v = 0.15; v < 0.9; v += 0.175) for (let u = 0.15; u < 0.9; u += 0.175) {
-      const x = (q[0][0] * (1 - u) + q[1][0] * u) * (1 - v) + (q[3][0] * (1 - u) + q[2][0] * u) * v;
-      const y = (q[0][1] * (1 - u) + q[1][1] * u) * (1 - v) + (q[3][1] * (1 - u) + q[2][1] * u) * v;
-      if (x < 1 || y < 1 || x >= fr.w - 2 || y >= fr.h - 2) continue;
-      tot++; if (paperD(x, y, trk.pm) < 1) ok++;
-    }
-    if (!tot || ok / tot < 0.5) return;
-    let inside = true;                          // 画面の中央が四角形の中にあるか（カメラは紙に向けられているはず）
-    for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; if ((b[0] - a[0]) * (fr.h / 2 - a[1]) - (b[1] - a[1]) * (fr.w / 2 - a[0]) < 0) inside = false; }
-    let score = trk.sup * (ok / tot) * (0.4 + Math.min(0.6, quadArea(q) / (fr.w * fr.h))) * (inside ? 1.5 : 1);
-    if (last) {                                 // さがし直しでは、見失う前と広さが近く、場所も近い候補を選ぶ
-      const ar = quadArea(q) / lastA;
-      if (ar < 0.4 || ar > 2.5) return;
-      const dc = Math.hypot((q[0][0] + q[2][0] - last[0][0] - last[2][0]) / 2, (q[0][1] + q[2][1] - last[0][1] - last[2][1]) / 2);
-      score = trk.sup * (ok / tot) / (1 + Math.abs(Math.log(ar))) / (1 + dc / (0.3 * fr.h));
-    }
-    if (score > bestScore) { bestScore = score; best = q.map((p) => p.slice()); }
-  };
-
-  if (model) {
-    // 覚えた紙の色に近い点だけを集め、つながったかたまりごとに調べる
-    const pap = new Uint8Array(n), done = new Uint8Array(n), tops = [];
-    for (let p = 0; p < n; p++) {
-      const L = g[p];
-      if (L < 6) continue;
-      const D = Math.max(Math.abs((cr[p] - cg[p]) / L - model.cr) / model.bc, Math.abs((cb[p] - cg[p]) / L - model.cb) / model.bc, Math.abs(L / model.l - 1) / model.bl);
-      if (D < 1.2) pap[p] = 1;
-    }
-    for (let p = 0; p < n; p++) {
-      if (done[p] || !pap[p]) continue;
-      const area = grow(p, (q) => pap[q] === 1);
-      for (let q = 0; q < n; q++) if (mark[q] === id) done[q] = 1;
-      if (area >= 0.02 * n) tops.push([area, p]);
-      if (id > 60000) break;
-    }
-    tops.sort((a, b) => b[0] - a[0]);
-    for (const [, p] of tops.slice(0, 4)) consider(grow(p, (q) => pap[q] === 1));
-    Object.assign(trk, keep);
-    return best;
-  }
-  // 候補A：中央とそのまわりを出発点に、色の近い面を広げる（照明のむらに強い）
-  for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.36], [0.5, 0.64], [0.36, 0.5], [0.64, 0.5]]) {
-    const sx = (w * fx) | 0, sy = (h * fy) | 0, around = [];
-    for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) around.push((sy + 2 * v) * w + sx + 2 * u);
-    around.sort((a, b) => g[a] - g[b]);
-    const seed = around[12], r0 = cr[seed], g0 = cg[seed], b0 = cb[seed];     // 描いた線などをさけ、まわりの中ほどの明るさの点から始める
-    for (const [tg, tl] of [[26, 7], [42, 10], [64, 14], [90, 20]]) {
-      consider(grow(seed, (q, p) => Math.abs(g[q] - g[p]) <= tl &&
-        Math.abs(cr[q] - r0) <= tg && Math.abs(cg[q] - g0) <= tg && Math.abs(cb[q] - b0) <= tg));
-    }
-  }
-  // 候補B：全体を明るい所と暗い所に分け、それぞれの大きなかたまりを調べる
-  let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
-  let wB = 0, sumB = 0, bv = 0, thr = 127;
-  for (let t = 0; t < 256; t++) {
-    wB += hist[t]; if (!wB) continue;
-    const wF = n - wB; if (!wF) break;
-    sumB += t * hist[t];
-    const m = sumB / wB - (sum - sumB) / wF, v = wB * wF * m * m;
-    if (v > bv) { bv = v; thr = t; }
-  }
-  for (const bright of [true, false]) {
-    const done = new Uint8Array(n), tops = [];
-    for (let p = 0; p < n; p++) {
-      if (done[p] || (g[p] > thr) !== bright) continue;
-      const area = grow(p, (q) => (g[q] > thr) === bright);
-      for (let q = 0; q < n; q++) if (mark[q] === id) done[q] = 1;
-      if (area >= 0.03 * n) tops.push([area, p]);
-      if (id > 60000) break;
-    }
-    tops.sort((a, b) => b[0] - a[0]);
-    for (const [, p] of tops.slice(0, 2)) consider(grow(p, (q) => (g[q] > thr) === bright));
-  }
-  Object.assign(trk, keep);                     // 調べるために書きかえた内容を元に戻す
-  return best;
-}
-
-const toScreen = ([x, y]) => [(x + 0.5) * fr.k, (y + 0.5) * fr.k];      // 調べた映像の点の位置を、画面の位置に直す（点の中心を基準にする）
-const fromScreen = ([x, y]) => [x / fr.k - 0.5, y / fr.k - 0.5];
-function drawPQ(S) { $('pq').firstElementChild.setAttribute('points', S.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); }
-
-function applyQuad() {                        // 追いかけた紙の位置に合わせて、絵の四すみを動かす
-  const S = trk.q.map(toScreen), H = homog(UNIT, S), Hi = homog(S, UNIT);
-  drawPQ(S);
-  if (!H || !Hi) return;
-  trk.H = H; trk.Hi = Hi;
-  if (st.pin && trk.U && src) { corners = trk.U.map((p) => ap(H, p)); updatePaper(); }
-}
-
-function commitCorners() {                    // 絵の四すみが紙の上のどこにあるかを覚える（絵を動かすたびに覚え直す）
-  if (trk.on && trk.Hi && st.pin && corners.length === 4) trk.U = corners.map((p) => ap(trk.Hi, p));
-}
-
-let ticking = false, lastRun = 0, wasLost = false, redo = 0;
-function schedule() {                         // 次のコマを待つ。映像のコマに合わせる仕組みがあればそれを使う
-  if (cam.requestVideoFrameCallback) cam.requestVideoFrameCallback(tick); else requestAnimationFrame(tick);
-}
-function tick() {
-  if (!trk.on) { ticking = false; return; }
-  schedule();
-  const now = performance.now();
-  if (cs || now - lastRun < 25) return;                    // 切り取り画面の間は休む。調べるのは1秒に約30回まで
-  lastRun = now;
-  if (!grab()) return;
-  trackFrame();
-  if (trk.lost > 10 && ++redo >= 8) {                      // 見失ったら、覚えた紙の色を手がかりに、くり返しさがし直す
-    redo = 0;
-    const keep = { raw: trk.raw, q: trk.q, pm: trk.pm, miss: trk.miss, lost: trk.lost, vel: null }, q = detectPaper(trk.pm);
-    if (!q || !initTrack(q)) Object.assign(trk, keep);
-  }
-  if (!trk.lost) applyQuad();
-  const lost = trk.lost > LOST_AT;
-  if (lost !== wasLost) { wasLost = lost; render(); }
-}
-
-function startTrack(q) {
-  if (!initTrack(q)) return false;
-  trk.on = true; trk.setting = false; trk.U = null; trk.err = ''; trk.msg = ''; wasLost = false; redo = 0;
-  applyQuad();
-  if (src && !st.pin) setPin(true); else { commitCorners(); render(); }
-  if (!ticking) { ticking = true; schedule(); }
-  return true;
-}
-function stopTrack(msg) {
-  trk.on = false; trk.setting = false; trk.U = null; trk.err = ''; trk.msg = msg || '追いかけを止めました。絵は今の位置に残ります。';
-  render();
-}
-function enterSetting(q, err) {               // 手で四すみを指定する画面にする
-  const W = stage.clientWidth, H = stage.clientHeight;
-  trk.on = false; trk.U = null; trk.setting = true; trk.err = err || '';
-  const a = Math.min(W, H) * 0.35, cx = W / 2, cy = H * 0.42;       // 最初は、画面に収まる正方形にする
-  trk.hand = q || [[cx - a, cy - a], [cx + a, cy - a], [cx + a, cy + a], [cx - a, cy + a]];
-  pHandles.forEach((el, i) => { el.style.left = trk.hand[i][0] + 'px'; el.style.top = trk.hand[i][1] + 'px'; });
-  drawPQ(trk.hand); setFold(true); render();
-}
-$('trkAuto').onclick = () => {
-  if (!grab()) { trk.msg = 'カメラの映像がまだ出ていません。'; render(); return; }
-  const q = detectPaper();
-  if (q && startTrack(q)) { setFold(true); return; }
-  enterSetting(null, '自動では読み取れませんでした。水色の丸を紙の四すみに合わせてください。');
-};
-$('trkManual').onclick = () => enterSetting(trk.on && trk.q ? trk.q.map(toScreen) : null);
-$('trkStop').onclick = () => stopTrack();
-$('trkGo').onclick = () => {
-  if (!grab()) { trk.err = 'カメラの映像がまだ出ていません。'; render(); return; }
-  if (!startTrack(orderQuad(trk.hand.map(fromScreen)))) {
-    trk.err = '紙のふちを見つけられませんでした。丸を紙の四すみに近づけてください。紙と背景の色に差が必要です。';
-    render();
-  }
-};
-pHandles.forEach((el, i) => {
-  let off = null;
-  el.addEventListener('pointerdown', (e) => {
-    e.stopPropagation(); el.setPointerCapture(e.pointerId);
-    off = [trk.hand[i][0] - e.clientX, trk.hand[i][1] - e.clientY];
-  });
-  el.addEventListener('pointermove', (e) => {
-    if (!off) return;
-    trk.hand[i] = [clamp(e.clientX + off[0], 0, stage.clientWidth), clamp(e.clientY + off[1], 0, stage.clientHeight)];
-    el.style.left = trk.hand[i][0] + 'px'; el.style.top = trk.hand[i][1] + 'px';
-    drawPQ(trk.hand);
+    updatePaper();
   });
   const end = () => { off = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -800,9 +292,8 @@ async function loadImage(file) {
     pic.style.display = 'block'; hint.style.display = 'none';
     $('lock').disabled = $('hide').disabled = false;
     Object.assign(st, { x:0, y:0, s:1, r:0, flip:false, lock:false, hide:false });
-    if (trk.on) st.pin = true;                  // 紙を追いかけている間は、絵を四すみで紙に結び付ける
     if (st.pin) corners = cornersFromState();
-    updatePaper(); fitSize(); draw(); commitCorners(); render();
+    updatePaper(); fitSize(); draw(); render();
   } catch (e) {
     alert('この写真は読み込めませんでした。別の写真で試してください。');
   } finally {
@@ -869,7 +360,7 @@ function setSrc(c, rect) {
   }
   src = c; sr = rect; gray = null;
   pic.width = c.width; pic.height = c.height;
-  updatePaper(); fitSize(); draw(); commitCorners(); render();
+  updatePaper(); fitSize(); draw(); render();
 }
 
 function openCrop() {
@@ -1051,7 +542,7 @@ stage.addEventListener('pointermove', (e) => {
   const mx = P.reduce((a, q) => a + q[0], 0) / P.length, my = P.reduce((a, q) => a + q[1], 0) / P.length;
   const dx = clamp(mx, -W * 0.8, W * 0.8) - mx, dy = clamp(my, -H * 0.8, H * 0.8) - my;
   P = P.map(([x, y]) => [x + dx, y + dy]);
-  if (st.pin) { corners = P.map(([x, y]) => [x + W / 2, y + H / 2]); updatePaper(); commitCorners(); }
+  if (st.pin) { corners = P.map(([x, y]) => [x + W / 2, y + H / 2]); updatePaper(); }
   else { st.x = P[0][0]; st.y = P[0][1]; }
   render();
 });
@@ -1074,7 +565,7 @@ $('flip').onclick = () => { st.flip = !st.flip; render(); };
 $('pin').onclick = () => setPin(!st.pin);
 $('reset').onclick = () => {
   Object.assign(st, { x:0, y:0, s:1, r:0, tx:0, ty:0, flip:false });
-  if (st.pin) { corners = cornersFromState(); updatePaper(); commitCorners(); }   // 四すみも、ゆがみのない元の形に戻す
+  if (st.pin) { corners = cornersFromState(); updatePaper(); }   // 四すみも、ゆがみのない元の形に戻す
   render();
 };
 let drawQueued = false;
@@ -1108,7 +599,6 @@ function setFold(closed) {
 window.addEventListener('resize', () => {       // 画面の向きや大きさが変わったら、四すみが画面の外に残らないようにする
   corners = corners.map(([x, y]) => [clamp(x, 0, stage.clientWidth), clamp(y, 0, stage.clientHeight)]);
   updatePaper(); fitSize(); layoutCrop();
-  if (trk.on || trk.setting) stopTrack('画面の向きや大きさが変わったので、追いかけを止めました。もう一度読み取ってください。');
 });
 
 /* ---------- カメラ ---------- */
