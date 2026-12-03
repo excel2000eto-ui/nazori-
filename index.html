@@ -67,6 +67,15 @@
   #crop.on { display:flex; }
   #cropTip { text-align:center; font-size:13px; color:var(--sub); padding:6px 0; min-height:3.4em; }
   #cropC { flex:1; min-height:0; width:100%; touch-action:none; }
+  #save { position:fixed; inset:0; z-index:10; background:#0c0d10; display:none; flex-direction:column;
+    padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  #save.on { display:flex; }
+  #saveTip { text-align:center; font-size:13px; color:var(--sub); padding:6px 0; }
+  #saveBox { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; border-radius:8px;
+    background:repeating-conic-gradient(#2a2d33 0% 25%, #1f2227 0% 50%) 50% / 24px 24px; }   /* すき通った部分が分かる市松もよう */
+  #saveImg { max-width:100%; max-height:100%; object-fit:contain; -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto; }
+  #toast { position:absolute; left:16px; right:16px; top:calc(64px + env(safe-area-inset-top)); display:none; pointer-events:none; text-align:center;
+    background:var(--panel); border:1px solid var(--acc); border-radius:10px; padding:8px 10px; font-size:13px; z-index:5; }
   #mix { position:fixed; inset:0; z-index:10; background:#0c0d10; display:none; flex-direction:column;
     padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
   #mix.on { display:flex; }
@@ -131,6 +140,7 @@
         <button data-mode="linew">線だけ(白)</button>
       </div>
       <div class="btns"><button id="cropBtn" disabled>絵を切り取る</button><button id="cropUndo" disabled>切り取りを戻す</button></div>
+      <div class="btns"><button id="saveBtn" disabled>今の形のまま画像を保存</button></div>
       <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
       <p class="note">「線だけ」は写真から輪かくを取り出します。白い紙には黒、暗い紙には白が見やすくなります。</p>
     </div>
@@ -160,6 +170,13 @@
     <button data-shape="rect">四角</button><button data-shape="oval">丸</button><button data-shape="free">自由に囲む</button>
   </div>
   <div class="btns"><button id="cropNo">やめる</button><button id="cropOk" class="on">この形で切り取る</button></div>
+</div>
+<div id="toast"></div>
+<div id="save">
+  <div id="saveTip">この画像を保存します。まわりの市松もようの部分は、すき通っています。</div>
+  <div id="saveBox"><img id="saveImg" alt="保存する画像"></div>
+  <p class="note" id="saveMsg">次回この画像を「写真を選ぶ」で読み込むと、今と同じ位置に置かれます。「保存する」でうまくいかないときは、画像を長押しして保存してください。</p>
+  <div class="btns"><button id="saveNo">とじる</button><button id="saveGo" class="on">保存する</button></div>
 </div>
 <div id="mix">
   <div id="mixTip">写真をさわって、調べたい色の場所を選びます。指2本で拡大と移動ができます。</div>
@@ -216,6 +233,7 @@ function render() {
   for (const id of ['size', 'rot', 'tx', 'ty']) $(id).disabled = st.lock || !src || st.pin;
   $('amt').disabled = !(st.mode === 'line' || st.mode === 'linew');
   $('cropBtn').disabled = st.lock || !orig;
+  $('saveBtn').disabled = !src;
   $('mixBtn').disabled = !orig;
   $('cropUndo').disabled = st.lock || !orig || src === orig;
 }
@@ -331,6 +349,14 @@ async function loadImage(file) {
     pic.style.display = 'block'; hint.style.display = 'none';
     $('lock').disabled = $('hide').disabled = false;
     Object.assign(st, { x:0, y:0, s:1, r:0, flip:false, lock:false, hide:false });
+    const rec = findPlace(src);                 // このアプリで保存した画像なら、保存したときの位置を思い出す
+    if (rec) {
+      const W = stage.clientWidth, H = stage.clientHeight;
+      st.pin = false; st.tx = 0; st.ty = 0;      // 変形は画像に焼き付いているので、まっすぐのまま同じ場所・同じ大きさに置く
+      st.s = clamp(rec.wf * W / baseSize()[0], 0.1, 8);
+      st.x = rec.cx * W - W / 2; st.y = rec.cy * H - H / 2;
+      toast('保存したときと同じ位置に置きました。');
+    }
     if (st.pin) corners = cornersFromState();
     updatePaper(); fitSize(); draw(); render();
   } catch (e) {
@@ -538,6 +564,110 @@ $('shapes').onclick = (e) => {
   const sh = e.target.dataset.shape; if (!sh || !cs) return;
   cs.shape = sh; cs.drag = null; cs.drawing = false;
   paintCrop();
+};
+
+/* ---------- 今の形のまま画像を保存する ---------- */
+let saved = null;                            // 保存する画像（ファイルと表示用の住所）
+let toastT = 0;
+function toast(msg) {                         // 短いお知らせを数秒だけ出す
+  const t = $('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+function sigOf(c) {                           // 画像の特徴（12×12に縮めた色の並び）。保存した画像かどうかを中身で見分けるために使う
+  const k = document.createElement('canvas');
+  k.width = k.height = 12;
+  const x = k.getContext('2d');
+  x.drawImage(c, 0, 0, 12, 12);
+  const d = x.getImageData(0, 0, 12, 12).data, out = [];
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; out.push(Math.round(d[i] * a), Math.round(d[i + 1] * a), Math.round(d[i + 2] * a), d[i + 3]); }
+  return out;
+}
+function loadPlaces() { try { const v = JSON.parse(localStorage.getItem('nazori.saved')); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function findPlace(c) {                       // 読み込んだ画像が、前に保存した画像と同じなら、そのときの位置の記録を返す
+  const list = loadPlaces();
+  if (!list.length) return null;
+  const sig = sigOf(c), ar = c.width / c.height;
+  let best = null, bd = 10;                    // 特徴の差がこの値より小さいものだけを「同じ画像」とみなす
+  for (const r of list) {
+    if (!r.sig || r.sig.length !== sig.length || Math.abs(r.ar / ar - 1) > 0.03) continue;
+    let d = 0;
+    for (let i = 0; i < sig.length; i++) d += Math.abs(sig[i] - r.sig[i]);
+    d /= sig.length;
+    if (d < bd) { bd = d; best = r; }
+  }
+  return best;
+}
+
+function exportImage() {
+  if (!src) return;
+  // 画面上での絵の四すみ。その4点を囲む四角が、保存する画像の大きさになる
+  const Q = st.pin && corners.length === 4 ? corners : cornersFromState();
+  const xs = Q.map((p) => p[0]), ys = Q.map((p) => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0;
+  if (!(bw > 2 && bh > 2)) { toast('絵の形が小さすぎて保存できません。'); return; }
+  let edge = 1;
+  for (let i = 0; i < 4; i++) edge = Math.max(edge, Math.hypot(Q[(i + 1) % 4][0] - Q[i][0], Q[(i + 1) % 4][1] - Q[i][1]));
+  // 元の絵の細かさを保てる倍率にする。次に読み込むときに縮められないよう、長い辺は上限までにする
+  const f = Math.min(clamp(Math.max(src.width, src.height) / edge, 1, 4), MAX_SIDE / Math.max(bw, bh));
+  const ow = Math.max(1, Math.round(bw * f)), oh = Math.max(1, Math.round(bh * f)), w = pic.width, h = pic.height;
+  const D = Q.map(([x, y]) => [(x - x0) * f, (y - y0) * f]);
+  const S = st.flip ? [[w, 0], [0, 0], [0, h], [w, h]] : [[0, 0], [w, 0], [w, h], [0, h]];   // 左右反転しているときは、左右を入れかえて写す
+  const hm = homog(D, S);
+  if (!hm) { toast('絵の形がつぶれているため保存できません。'); return; }
+  const sd = pic.getContext('2d').getImageData(0, 0, w, h).data;
+  const out = document.createElement('canvas');
+  out.width = ow; out.height = oh;
+  const octx = out.getContext('2d'), od = octx.createImageData(ow, oh), o = od.data;
+  // 保存する画像の点1つずつについて、元の絵のどこに当たるかを求め、まわり4点の色をなめらかに混ぜて写す
+  for (let y = 0; y < oh; y++) {
+    const Y = y + 0.5;
+    for (let x = 0; x < ow; x++) {
+      const X = x + 0.5, ww = hm[6] * X + hm[7] * Y + 1;
+      const u = (hm[0] * X + hm[1] * Y + hm[2]) / ww - 0.5, v = (hm[3] * X + hm[4] * Y + hm[5]) / ww - 0.5;
+      if (u <= -1 || v <= -1 || u >= w || v >= h) continue;      // 絵の外は、すき通ったままにする
+      const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0;
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let t = 0; t < 4; t++) {
+        const px = u0 + (t & 1), py = v0 + (t >> 1);
+        if (px < 0 || py < 0 || px >= w || py >= h) continue;
+        const i = (py * w + px) * 4, wt = ((t & 1) ? fu : 1 - fu) * ((t >> 1) ? fv : 1 - fv) * sd[i + 3] / 255;
+        r += sd[i] * wt; g += sd[i + 1] * wt; b += sd[i + 2] * wt; a += wt;
+      }
+      if (a <= 0) continue;
+      const j = (y * ow + x) * 4;
+      o[j] = r / a; o[j + 1] = g / a; o[j + 2] = b / a; o[j + 3] = a * 255;
+    }
+  }
+  octx.putImageData(od, 0, 0);
+  // 次回この画像を読み込んだときのために、画面上の位置（画面の幅・高さに対する割合）と画像の特徴を覚える
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const rec = { sig: sigOf(out), ar: ow / oh, cx: (x0 + bw / 2) / W, cy: (y0 + bh / 2) / H, wf: bw / W, t: Date.now() };
+  out.toBlob((blob) => {
+    if (!blob) { toast('画像を作れませんでした。'); return; }
+    const n = new Date(), p2 = (v) => String(v).padStart(2, '0');
+    const name = `nazori-${n.getFullYear()}${p2(n.getMonth() + 1)}${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}${p2(n.getSeconds())}.png`;
+    if (saved) URL.revokeObjectURL(saved.url);
+    saved = { file: new File([blob], name, { type: 'image/png' }), url: URL.createObjectURL(blob) };
+    try { localStorage.setItem('nazori.saved', JSON.stringify([rec].concat(loadPlaces()).slice(0, 12))); }   // 新しい順に12件まで覚える
+    catch (e) { $('saveMsg').textContent = 'この端末では位置を覚えられませんでした。画像の保存はできます。'; }
+    $('saveImg').src = saved.url;
+    $('save').classList.add('on');
+  }, 'image/png');
+}
+$('saveBtn').onclick = exportImage;
+$('saveNo').onclick = () => $('save').classList.remove('on');
+$('saveGo').onclick = async () => {
+  if (!saved) return;
+  // スマホでは共有の画面を出し、そこから「画像を保存」などを選ぶ。使えない場合はファイルとして受け取る
+  if (navigator.canShare && navigator.canShare({ files: [saved.file] })) {
+    try { await navigator.share({ files: [saved.file] }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }      // 自分でやめた場合は何もしない
+  }
+  const a = document.createElement('a');
+  a.href = saved.url; a.download = saved.file.name;
+  document.body.appendChild(a); a.click(); a.remove();
 };
 
 /* ---------- 色を調べて、絵の具の混ぜ方を出す ---------- */
