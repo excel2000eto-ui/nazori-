@@ -67,6 +67,11 @@
   #crop.on { display:flex; }
   #cropTip { text-align:center; font-size:13px; color:var(--sub); padding:6px 0; min-height:3.4em; }
   #cropC { flex:1; min-height:0; width:100%; touch-action:none; }
+  #selE { position:fixed; inset:0; z-index:10; background:#0c0d10; display:none; flex-direction:column;
+    padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  #selE.on { display:flex; }
+  #selTip { text-align:center; font-size:13px; color:var(--sub); padding:6px 0; min-height:3.4em; }
+  #selC { flex:1; min-height:0; width:100%; touch-action:none; }
   #save { position:fixed; inset:0; z-index:10; background:#0c0d10; display:none; flex-direction:column;
     padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
   #save.on { display:flex; }
@@ -140,6 +145,7 @@
         <button data-mode="linew">線だけ(白)</button>
       </div>
       <div class="btns"><button id="cropBtn" disabled>絵を切り取る</button><button id="cropUndo" disabled>切り取りを戻す</button></div>
+      <div class="btns"><button id="selBtn" disabled>範囲を選ぶ</button><button id="selTog" disabled>範囲だけ表示</button><button id="selClr" disabled>範囲を消す</button></div>
       <div class="btns"><button id="saveBtn" disabled>今の形のまま画像を保存</button></div>
       <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
       <p class="note">「線だけ」は写真から輪かくを取り出します。白い紙には黒、暗い紙には白が見やすくなります。</p>
@@ -172,6 +178,13 @@
   <div class="btns"><button id="cropNo">やめる</button><button id="cropOk" class="on">この形で切り取る</button></div>
 </div>
 <div id="toast"></div>
+<div id="selE">
+  <div id="selTip"></div>
+  <canvas id="selC"></canvas>
+  <div class="btns" id="selShapes"><button data-kind="rect">四角で選ぶ</button><button data-kind="free">縄で囲む</button></div>
+  <div class="btns"><button id="selBack">1つ戻す</button><button id="selWipe">全部消す</button></div>
+  <div class="btns"><button id="selNo">やめる</button><button id="selOk" class="on">この範囲だけ表示</button></div>
+</div>
 <div id="save">
   <div id="saveTip">この画像を保存します。まわりの市松もようの部分は、すき通っています。</div>
   <div id="saveBox"><img id="saveImg" alt="保存する画像"></div>
@@ -202,6 +215,8 @@ const MAX_SIDE = 1200;                       // 取り込む絵の長い辺の�
 const st = { x:0, y:0, s:1, r:0, tx:0, ty:0, op:0.5, flip:false, mode:'photo', amt:60, lock:false, hide:false, pin:false };
 let orig = null;                             // 読み込んだままの絵（切り取り前）
 let sr = [0, 0, 0, 0];                       // 今の絵が、切り取り前の絵のどの範囲にあたるか
+// 選んだ範囲（切り取り前の絵の上の位置で覚える。切り取りをしても、戻しても、同じ場所を指し続ける）
+const sel = { shapes: [], on: false };
 let src = null;                              // 元の絵（縮小済み）を持つ画布
 let gray = null;                             // 明るさだけにした配列（線の取り出し用）
 
@@ -234,6 +249,9 @@ function render() {
   $('amt').disabled = !(st.mode === 'line' || st.mode === 'linew');
   $('cropBtn').disabled = st.lock || !orig;
   $('saveBtn').disabled = !src;
+  $('selBtn').disabled = st.lock || !src;
+  $('selTog').disabled = !sel.shapes.length;  $('selTog').classList.toggle('on', sel.on && sel.shapes.length > 0);
+  $('selClr').disabled = st.lock || !sel.shapes.length;
   $('mixBtn').disabled = !orig;
   $('cropUndo').disabled = st.lock || !orig || src === orig;
 }
@@ -344,6 +362,7 @@ async function loadImage(file) {
     src.height = Math.max(1, Math.round(img.naturalHeight * k));
     src.getContext('2d').drawImage(img, 0, 0, src.width, src.height);
     orig = src; sr = [0, 0, src.width, src.height];
+    sel.shapes = []; sel.on = false;            // 新しい絵には、前の絵の範囲は当てはまらない
     gray = null;
     pic.width = src.width; pic.height = src.height;
     pic.style.display = 'block'; hint.style.display = 'none';
@@ -384,7 +403,26 @@ function getGray() {                          // 明るさを求め、細かい�
   return (gray = { raw: g, soft: b, al });
 }
 
-function draw() {
+function draw() {                             // 絵を描き、範囲を選んでいるときは、その範囲の外をすき通らせる
+  if (!src) return;
+  drawBase();
+  if (!sel.on || !sel.shapes.length) return;
+  const m = document.createElement('canvas');
+  m.width = src.width; m.height = src.height;
+  const mctx = m.getContext('2d');
+  mctx.translate(-sr[0], -sr[1]);              // 範囲は切り取り前の位置で覚えているので、今の絵の位置にずらす
+  mctx.fillStyle = '#000';
+  for (const sh of sel.shapes) { mctx.beginPath(); shapeTo(mctx, sh); mctx.fill(); }   // 範囲は1つずつ塗る（重なっても穴があかないように）
+  const ctx = pic.getContext('2d');
+  ctx.save(); ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(m, 0, 0); ctx.restore();
+}
+function shapeTo(ctx, sh) {                   // 範囲1つ分の輪かく（四角、または縄で囲んだ形）
+  if (sh.t === 'rect') { ctx.rect(sh.r[0], sh.r[1], sh.r[2] - sh.r[0], sh.r[3] - sh.r[1]); return; }
+  sh.p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+  ctx.closePath();
+}
+
+function drawBase() {
   if (!src) return;
   const w = src.width, h = src.height, ctx = pic.getContext('2d');
   ctx.clearRect(0, 0, w, h);
@@ -565,6 +603,111 @@ $('shapes').onclick = (e) => {
   cs.shape = sh; cs.drag = null; cs.drawing = false;
   paintCrop();
 };
+
+/* ---------- 範囲を選んで、その範囲だけ表示する ---------- */
+// 切り取りとは別の機能。絵の大きさ・位置・四すみは変えず、選んだ範囲の外を見えなくするだけなので、いつでも元に戻せる。
+const selC = $('selC'), sx2 = selC.getContext('2d');
+let se = null;                               // 範囲を選ぶ画面の状態（今の絵の上の位置であつかう）
+
+function openSel() {
+  if (!src) return;
+  // すでに選んである範囲は引きつぎ、そこへ足したり消したりできるようにする
+  const list = sel.shapes.map((sh) => sh.t === 'rect'
+    ? { t: 'rect', r: [sh.r[0] - sr[0], sh.r[1] - sr[1], sh.r[2] - sr[0], sh.r[3] - sr[1]] }
+    : { t: 'free', p: sh.p.map(([x, y]) => [x - sr[0], y - sr[1]]) });
+  se = { kind: 'rect', list, cur: null, id: null };
+  $('selE').classList.add('on');
+  layoutSel();
+}
+function closeSel() { se = null; $('selE').classList.remove('on'); }
+function layoutSel() {
+  if (!se) return;
+  const w = selC.clientWidth, h = selC.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+  selC.width = Math.round(w * d); selC.height = Math.round(h * d);
+  se.d = d;
+  se.k = Math.min((w - 24) / src.width, (h - 24) / src.height);
+  se.ox = (w - src.width * se.k) / 2; se.oy = (h - src.height * se.k) / 2;
+  paintSel();
+}
+function paintSel() {
+  const { d, k, ox, oy } = se, w = selC.width / d, h = selC.height / d, acc = '#f2b63c';
+  const all = se.cur ? se.list.concat([se.cur]) : se.list;
+  sx2.setTransform(d, 0, 0, d, 0, 0);
+  sx2.clearRect(0, 0, w, h);
+  sx2.drawImage(src, ox, oy, src.width * k, src.height * k);
+  if (all.length) {                            // 選んでいない所を暗くして、残る範囲を分かりやすくする
+    const dim = document.createElement('canvas');
+    dim.width = selC.width; dim.height = selC.height;
+    const dc = dim.getContext('2d');
+    dc.setTransform(d, 0, 0, d, 0, 0);
+    dc.fillStyle = 'rgba(0,0,0,.7)'; dc.fillRect(ox, oy, src.width * k, src.height * k);
+    dc.globalCompositeOperation = 'destination-out';
+    dc.translate(ox, oy); dc.scale(k, k);
+    for (const sh of all) { dc.beginPath(); shapeTo(dc, sh); dc.fill(); }
+    sx2.setTransform(1, 0, 0, 1, 0, 0); sx2.drawImage(dim, 0, 0); sx2.setTransform(d, 0, 0, d, 0, 0);
+  }
+  sx2.save(); sx2.translate(ox, oy); sx2.scale(k, k);
+  sx2.strokeStyle = acc; sx2.lineJoin = 'round'; sx2.lineWidth = 1.5 / k;
+  for (const sh of se.list) { sx2.beginPath(); shapeTo(sx2, sh); sx2.stroke(); }
+  if (se.cur) {                                // 今なぞっている範囲は、太い線で見せる
+    sx2.lineWidth = 2.5 / k; sx2.beginPath();
+    if (se.cur.t === 'rect') shapeTo(sx2, se.cur);
+    else se.cur.p.forEach((q, i) => i ? sx2.lineTo(q[0], q[1]) : sx2.moveTo(q[0], q[1]));
+    sx2.stroke();
+  }
+  sx2.restore();
+  $('selOk').disabled = !se.list.length;
+  $('selBack').disabled = $('selWipe').disabled = !se.list.length;
+  $('selTip').textContent = (se.kind === 'rect'
+    ? '指で斜めになぞると、四角の範囲が1つ足されます。'
+    : '残したい部分を指でぐるっと囲むと、その形の範囲が1つ足されます。') + (se.list.length ? `（今 ${se.list.length} こ）` : '');
+  for (const b of $('selShapes').children) b.classList.toggle('on', b.dataset.kind === se.kind);
+}
+const selPt = (e) => {                        // 指の位置を、絵の上の位置に直す
+  const b = selC.getBoundingClientRect();
+  return [clamp((e.clientX - b.left - se.ox) / se.k, 0, src.width), clamp((e.clientY - b.top - se.oy) / se.k, 0, src.height)];
+};
+selC.addEventListener('pointerdown', (e) => {
+  if (!se || se.id !== null) return;
+  selC.setPointerCapture(e.pointerId);
+  const p = selPt(e);
+  se.id = e.pointerId; se.from = p;
+  se.cur = se.kind === 'rect' ? { t: 'rect', r: [p[0], p[1], p[0], p[1]] } : { t: 'free', p: [p] };
+  paintSel();
+});
+selC.addEventListener('pointermove', (e) => {
+  if (!se || se.id !== e.pointerId) return;
+  const p = selPt(e);
+  if (se.cur.t === 'rect') se.cur.r = [Math.min(se.from[0], p[0]), Math.min(se.from[1], p[1]), Math.max(se.from[0], p[0]), Math.max(se.from[1], p[1])];
+  else { const l = se.cur.p[se.cur.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2 / se.k) se.cur.p.push(p); }
+  paintSel();
+});
+const selEnd = (e) => {
+  if (!se || se.id !== e.pointerId) return;
+  const c = se.cur, min = 8 / se.k;            // 小さすぎるもの（軽くさわっただけ）は範囲に入れない
+  let ok;
+  if (c.t === 'rect') ok = c.r[2] - c.r[0] > min && c.r[3] - c.r[1] > min;
+  else { const xs = c.p.map((q) => q[0]), ys = c.p.map((q) => q[1]); ok = c.p.length >= 3 && Math.max(...xs) - Math.min(...xs) > min && Math.max(...ys) - Math.min(...ys) > min; }
+  if (ok) se.list.push(c);
+  se.cur = null; se.id = null;
+  paintSel();
+};
+selC.addEventListener('pointerup', selEnd);
+selC.addEventListener('pointercancel', selEnd);
+$('selShapes').onclick = (e) => { const k = e.target.dataset.kind; if (!k || !se) return; se.kind = k; se.cur = null; se.id = null; paintSel(); };
+$('selBack').onclick = () => { se.list.pop(); paintSel(); };
+$('selWipe').onclick = () => { se.list = []; paintSel(); };
+$('selNo').onclick = closeSel;
+$('selOk').onclick = () => {
+  sel.shapes = se.list.map((sh) => sh.t === 'rect'
+    ? { t: 'rect', r: [sh.r[0] + sr[0], sh.r[1] + sr[1], sh.r[2] + sr[0], sh.r[3] + sr[1]] }
+    : { t: 'free', p: sh.p.map(([x, y]) => [x + sr[0], y + sr[1]]) });
+  sel.on = true;
+  closeSel(); draw(); render();
+};
+$('selBtn').onclick = openSel;
+$('selTog').onclick = () => { sel.on = !sel.on; draw(); render(); };                 // 範囲は覚えたまま、表示だけを入・切する
+$('selClr').onclick = () => { sel.shapes = []; sel.on = false; draw(); render(); };
 
 /* ---------- 今の形のまま画像を保存する ---------- */
 let saved = null;                            // 保存する画像（ファイルと表示用の住所）
@@ -1022,7 +1165,7 @@ function setFold(closed) {
 }
 window.addEventListener('resize', () => {       // 画面の向きや大きさが変わったら、四すみが画面の外に残らないようにする
   corners = corners.map(([x, y]) => [clamp(x, 0, stage.clientWidth), clamp(y, 0, stage.clientHeight)]);
-  updatePaper(); fitSize(); layoutCrop(); layoutMix();
+  updatePaper(); fitSize(); layoutCrop(); layoutMix(); layoutSel();
 });
 
 /* ---------- カメラ ---------- */
