@@ -18,6 +18,7 @@
   #paper.pin { inset:auto; left:0; top:0; perspective:none; transform-origin:0 0; box-shadow:inset 0 0 0 var(--edge, 4px) var(--acc); }
   #paper.pin.quiet { box-shadow:none; }
   .h { position:absolute; width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; display:none; touch-action:none;
+    transform:scale(calc(1 / var(--z, 1)));   /* 画面を拡大しても、丸は同じ大きさでつかめるようにする */
     border:3px solid var(--acc); background:rgba(242,182,60,.18); box-shadow:0 0 0 1px rgba(0,0,0,.6); }
   .h::after { content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:var(--acc); }
   select { font:inherit; color:var(--fg); background:rgba(255,255,255,.1); border:1px solid var(--line); border-radius:10px; min-height:44px; padding:0 8px; flex:1; min-width:0; }
@@ -51,14 +52,25 @@
   #panel.closed { display:none; }
   .pane { display:none; } .pane.on { display:block; }
   .row { display:flex; align-items:center; gap:10px; min-height:44px; }
-  .row label { flex:0 0 5.5em; color:var(--sub); font-size:13px; }
+  .row label { flex:0 0 6.3em; color:var(--sub); font-size:13px; white-space:nowrap; }
   .row output { flex:0 0 3.6em; text-align:right; font-variant-numeric:tabular-nums; font-size:13px; }
   .row input[type=range] { flex:1; min-width:0; height:44px; margin:0; accent-color:var(--acc); touch-action:pan-x; }
   .btns { display:flex; gap:8px; flex-wrap:wrap; padding:4px 0; }
   .btns button { flex:1 1 0; white-space:nowrap; padding:0 8px; }
   .note { color:var(--sub); font-size:12px; margin:4px 0 2px; }
-  #tabs { display:flex; gap:6px; padding-top:6px; }
-  #tabs button { flex:1 1 0; padding:0 2px; font-size:13px; white-space:nowrap; border-color:transparent; background:transparent; color:var(--sub); }
+  #tabs { display:flex; gap:2px; padding-top:6px; }
+  .lead { color:var(--sub); font-size:12.5px; margin:0 0 6px; }
+  .sub { font-size:13px; font-weight:600; margin:8px 0 0; }
+  .sub:first-child { margin-top:0; }
+  .sub small { font-weight:400; color:var(--sub); font-size:12px; margin-left:8px; }
+  details { margin:4px 0; border:1px solid var(--line); border-radius:10px; padding:0 10px; }
+  summary { min-height:40px; display:flex; align-items:center; font-size:13px; color:var(--sub); }
+  #clipW { position:absolute; inset:0; }
+  #nail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; overflow:visible; filter:drop-shadow(0 0 1px #000); }
+  #nail path { fill:none; stroke:var(--acc); stroke-width:calc(2px / var(--z, 1)); }
+  #nail #nailG { stroke-width:calc(1px / var(--z, 1)); stroke-dasharray:calc(5px / var(--z, 1)); opacity:.85; }
+  #nail.edit #nailP { stroke-width:calc(3.5px / var(--z, 1)); stroke-dasharray:calc(9px / var(--z, 1)) calc(5px / var(--z, 1)); }
+  #tabs button { flex:1 1 auto; padding:0 4px; font-size:13px; white-space:nowrap; border-color:transparent; background:transparent; color:var(--sub); }
   #tabs button.on { background:rgba(255,255,255,.12); color:var(--fg); font-weight:600; }
   #tip { position:absolute; left:10px; right:10px; top:calc(60px + env(safe-area-inset-top)); display:none; pointer-events:none; text-align:center;
     background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:13px; }
@@ -108,7 +120,8 @@
 <body>
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
-  <div id="paper"><canvas id="pic"></canvas></div>
+  <div id="clipW"><div id="paper"><canvas id="pic"></canvas></div></div>
+  <svg id="nail"><path id="nailP"></path><path id="nailG"></path></svg>
   <div class="h"></div><div class="h"></div><div class="h"></div><div class="h"></div>
   <div id="hint"><b>なぞりたい絵を入れてください</b><span>左上の「写真を選ぶ」を押します。<br>スマホは台などに固定し、画面ごしに紙を見ながら描きます。</span></div>
 </div>
@@ -120,54 +133,70 @@
   <button id="hide" disabled>絵をかくす</button>
 </div>
 
-<div id="tip">丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。</div>
+<div id="tip"></div>
 
 <div id="bottom">
   <div id="panel">
-    <div class="pane on" data-pane="op">
-      <div class="row"><label for="op">絵の濃さ</label><input id="op" type="range" min="0" max="100" value="50"><output id="opV"></output></div>
-      <p class="note">うすくすると紙と手がよく見え、濃くすると絵がよく見えます。</p>
-    </div>
-    <div class="pane" data-pane="pos">
+    <div class="pane on" data-pane="pos">
+      <p class="lead" id="posNote"></p>
       <div class="btns"><button id="pin" disabled>絵の四すみを動かして合わせる</button></div>
       <div class="row"><label for="size">大きさ</label><input id="size" type="range" min="-100" max="100" value="0"><output id="sizeV"></output></div>
       <div class="row"><label for="rot">回転</label><input id="rot" type="range" min="-180" max="180" step="0.5" value="0"><output id="rotV"></output></div>
-      <div class="row"><label for="tx">前後の傾き</label><input id="tx" type="range" min="-60" max="60" value="0"><output id="txV"></output></div>
-      <div class="row"><label for="ty">左右の傾き</label><input id="ty" type="range" min="-60" max="60" value="0"><output id="tyV"></output></div>
       <div class="btns"><button id="flip">左右を反転</button><button id="reset">最初の位置に戻す</button></div>
-      <p class="note" id="posNote"></p>
+      <details>
+        <summary>傾きを付ける（スマホを斜めに置いたとき）</summary>
+        <div class="row"><label for="tx">前後の傾き</label><input id="tx" type="range" min="-60" max="60" value="0"><output id="txV"></output></div>
+        <div class="row"><label for="ty">左右の傾き</label><input id="ty" type="range" min="-60" max="60" value="0"><output id="tyV"></output></div>
+      </details>
     </div>
-    <div class="pane" data-pane="mode">
+    <div class="pane" data-pane="look">
+      <p class="lead">絵の見え方を変えます。うすくすると紙と手がよく見えます。</p>
+      <div class="row"><label for="op">絵の濃さ</label><input id="op" type="range" min="0" max="100" value="50"><output id="opV"></output></div>
+      <div class="sub">絵の種類<small>「線だけ」は輪かくを取り出します</small></div>
       <div class="btns" id="modes">
         <button data-mode="photo" class="on">元の写真</button>
         <button data-mode="gray">白黒</button>
         <button data-mode="line">線だけ(黒)</button>
         <button data-mode="linew">線だけ(白)</button>
       </div>
+      <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
+    </div>
+    <div class="pane" data-pane="cut">
+      <div class="sub">形を切る<small>絵そのものが小さくなります</small></div>
       <div class="btns"><button id="cropBtn" disabled>絵を切り取る</button><button id="cropUndo" disabled>切り取りを戻す</button></div>
+      <div class="sub">一部だけ見せる<small>絵の大きさと位置は変わりません</small></div>
       <div class="btns"><button id="selBtn" disabled>範囲を選ぶ</button><button id="selTog" disabled>範囲だけ表示</button><button id="selClr" disabled>範囲を消す</button></div>
       <div class="row"><label for="fea">ふちのぼかし</label><input id="fea" type="range" min="0" max="100" value="0" disabled><output id="feaV"></output></div>
-      <div class="btns"><button id="saveBtn" disabled>今の形のまま画像を保存</button></div>
-      <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
-      <p class="note">「線だけ」は写真から輪かくを取り出します。白い紙には黒、暗い紙には白が見やすくなります。</p>
     </div>
-    <div class="pane" data-pane="col">
-      <div class="btns"><button id="mixBtn" disabled>写真の色を調べる</button></div>
-      <p class="note">写真の好きな場所の色を取り出し、どの絵の具をどのくらいの割合で混ぜるとその色に近づくかを、色の帯で示します。</p>
+    <div class="pane" data-pane="nail">
+      <p class="lead">爪のように小さく、動きやすい物に描くための目印です。指は台などに当てて止め、「カメラ」の「画面の拡大」と一緒に使います。</p>
+      <div class="btns"><button id="nailOn">爪の枠を出す</button><button id="nailEdit" disabled>枠を動かす</button></div>
+      <div class="row"><label for="nailW">枠の太さ</label><input id="nailW" type="range" min="40" max="120" value="70" disabled><output id="nailWV"></output></div>
+      <div class="row"><label for="nailT">先の丸み</label><input id="nailT" type="range" min="0" max="100" value="60" disabled><output id="nailTV"></output></div>
+      <div class="btns"><button id="nailFit" disabled>絵を枠に合わせる</button><button id="nailClip" disabled>枠の中だけ見せる</button></div>
+      <p class="note">指がずれたら、爪が枠に重なる位置へ指を戻します。枠の位置と形は、次に開いたときも残ります。</p>
     </div>
     <div class="pane" data-pane="cam">
+      <div class="row"><label for="vz">画面の拡大</label><input id="vz" type="range" min="1" max="6" step="0.1" value="1"><output id="vzV"></output></div>
       <div class="btns"><button id="face">内側カメラに切り替え</button><button id="torch" disabled>ライト</button></div>
       <div class="row"><label for="zoom">カメラ拡大</label><input id="zoom" type="range" min="1" max="2" step="0.1" value="1" disabled><output id="zoomV"></output></div>
       <p class="note" id="camMsg">カメラを準備しています。</p>
     </div>
+    <div class="pane" data-pane="tool">
+      <div class="sub">色を調べる<small>写真の色を取り出し、絵の具の混ぜ方を出します</small></div>
+      <div class="btns"><button id="mixBtn" disabled>写真の色を調べる</button></div>
+      <div class="sub">画像を保存<small>切り抜きや変形を焼き付けた画像にします</small></div>
+      <div class="btns"><button id="saveBtn" disabled>今の形のまま画像を保存</button></div>
+    </div>
   </div>
   <div id="tabs">
-    <button data-tab="op" class="on">濃さ</button>
-    <button data-tab="pos">位置</button>
-    <button data-tab="mode">絵</button>
-    <button data-tab="col">色</button>
+    <button data-tab="pos" class="on">合わせる</button>
+    <button data-tab="look">見え方</button>
+    <button data-tab="cut">切り抜き</button>
+    <button data-tab="nail">爪</button>
     <button data-tab="cam">カメラ</button>
-    <button id="fold" style="flex:0 0 52px" aria-label="操作らんを閉じる">▼</button>
+    <button data-tab="tool">道具</button>
+    <button id="fold" style="flex:0 0 40px" aria-label="操作らんを閉じる">▼</button>
   </div>
 </div>
 <div id="crop">
@@ -227,14 +256,26 @@ function render() {
     ? `translate(-50%,-50%) scale(${st.flip ? -1 : 1},1)`          // 四すみ合わせの間は、わくの変形だけで形が決まる
     : `translate(-50%,-50%) translate(${st.x}px,${st.y}px) rotate(${st.r}deg) ` +
       `rotateX(${st.tx}deg) rotateY(${st.ty}deg) scale(${st.flip ? -st.s : st.s},${st.s})`;
-  const showH = st.pin && !st.lock && !st.hide;
+  const showH = st.pin && !st.lock && !st.hide && !nf.edit;
   paper.classList.toggle('quiet', !showH);
   for (const h of handles) h.style.display = showH ? 'block' : 'none';
-  $('tip').style.display = showH ? 'block' : 'none';
+  $('tip').style.display = showH || nf.edit ? 'block' : 'none';
+  $('tip').textContent = nf.edit
+    ? '枠を指1本で動かし、指2本で大きさと向きを変えて、爪の形に合わせます。終わったら「枠を動かす」をもう一度押します。'
+    : '丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。';
+  $('nailOn').classList.toggle('on', nf.on);    $('nailOn').textContent = nf.on ? '爪の枠を消す' : '爪の枠を出す';
+  $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock;
+  $('nailClip').classList.toggle('on', nf.clip); $('nailClip').disabled = !nf.on;
+  $('nailFit').disabled = !nf.on || !src || st.lock;
+  $('nailW').disabled = $('nailT').disabled = !nf.on || st.lock;
+  const nw = nf.l ? Math.round(100 * nf.w / nf.l) : 70;       // 枠の太さ：長さに対する横幅の割合
+  $('nailW').value = nw; $('nailWV').textContent = nw + '%';
+  $('nailT').value = Math.round(nf.t * 100);        $('nailTV').textContent = Math.round(nf.t * 100) + '%';
+  $('vz').value = vz; $('vzV').textContent = vz.toFixed(1) + '倍';
   $('pin').classList.toggle('on', st.pin);  $('pin').disabled = st.lock || !src;
   $('posNote').textContent = st.pin
     ? '丸を動かすと絵の形が変わります。指1本で全体の移動、指2本で全体の大きさと回転ができます。'
-    : '絵は指1本で移動、指2本で大きさと回転を変えられます。';
+    : '絵を紙の上の位置に合わせます。指1本で移動、指2本で大きさと回転を変えられます。';
   pic.style.opacity = st.hide ? 0 : st.op;
   $('op').value = Math.round(st.op * 100);            $('opV').textContent = Math.round(st.op * 100) + '%';
   $('size').value = Math.log(st.s) / Math.log(4) * 100; $('sizeV').textContent = Math.round(st.s * 100) + '%';
@@ -340,11 +381,13 @@ handles.forEach((el, i) => {
   let off = null;
   el.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); el.setPointerCapture(e.pointerId);
-    off = [corners[i][0] - e.clientX, corners[i][1] - e.clientY];
+    const p = sxy(e);
+    off = [corners[i][0] - p[0], corners[i][1] - p[1]];
   });
   el.addEventListener('pointermove', (e) => {
     if (!off) return;
-    corners[i] = [clamp(e.clientX + off[0], 0, stage.clientWidth), clamp(e.clientY + off[1], 0, stage.clientHeight)];
+    const p = sxy(e);
+    corners[i] = [clamp(p[0] + off[0], 0, stage.clientWidth), clamp(p[1] + off[1], 0, stage.clientHeight)];
     updatePaper();
   });
   const end = () => { off = null; };
@@ -1148,23 +1191,99 @@ $('mixX').onclick = () => { mx = null; $('mix').classList.remove('on'); };
 $('mixFit').onclick = () => layoutMix(true);
 $('mixPal').onclick = () => { $('pal').classList.toggle('on'); $('mixPal').classList.toggle('on'); layoutMix(); };
 
+/* ---------- 画面の拡大 ---------- */
+// カメラの映像と絵を一緒に、画面の中心を軸に大きく映す。絵と映像の重なり方は変わらない。
+let vz = 1;
+function setZoom(v) {
+  vz = clamp(v, 1, 6);
+  stage.style.transform = vz === 1 ? '' : `scale(${vz})`;
+  stage.style.setProperty('--z', vz);
+  render();
+}
+function sxy(e) {                             // 指の位置を、拡大する前の画面の上の位置に直す
+  const b = stage.getBoundingClientRect();
+  return [(e.clientX - b.left) / vz, (e.clientY - b.top) / vz];
+}
+
+/* ---------- 爪の枠（小さく動く物に描くための目印） ---------- */
+// 画面の上に置く、爪の形の線。爪に合わせておくと、指がずれたときに元の位置へ戻す目印になる。
+// x・y は中心、w は太さ（横幅）、l は長さ、r は向き（度）、t は先の丸み（0〜1）。
+const nf = { on: false, edit: false, clip: false, x: 0, y: 0, w: 0, l: 0, r: 0, t: 0.6 };
+function saveNail() {                         // 画面の大きさが変わっても合うよう、画面の幅・高さに対する割合で覚える
+  const W = stage.clientWidth, H = stage.clientHeight;
+  try { localStorage.setItem('nazori.nail', JSON.stringify({ fx: nf.x / W, fy: nf.y / H, fw: nf.w / W, fl: nf.l / W, r: nf.r, t: nf.t })); } catch (e) { /* 覚えられなくても動作は続ける */ }
+}
+function initNail() {                         // 前に合わせた枠があればそれを使い、なければ画面の中心に置く
+  const W = stage.clientWidth, H = stage.clientHeight;
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem('nazori.nail')); } catch (e) { /* 読めなければ初めの形にする */ }
+  if (v && v.fw > 0 && v.fl > 0) Object.assign(nf, { x: clamp(v.fx, 0, 1) * W, y: clamp(v.fy, 0, 1) * H, w: v.fw * W, l: v.fl * W, r: +v.r || 0, t: clamp(+v.t || 0, 0, 1) });
+  else Object.assign(nf, { x: W / 2, y: H * 0.42, w: W * 0.26, l: W * 0.37, r: 0, t: 0.6 });
+}
+function nailPath() {                         // 爪の形：両わきはまっすぐ、先と根元は丸い線でつなぐ
+  const a = nf.w / 2, hl = nf.l / 2, cd = Math.min(0.35 * a, nf.l * 0.3), td = Math.min((0.15 + 0.95 * nf.t) * a, nf.l - cd - 2);
+  const c = Math.cos(nf.r * Math.PI / 180), sn = Math.sin(nf.r * Math.PI / 180);
+  const T = (px, py) => (nf.x + px * c - py * sn).toFixed(1) + ' ' + (nf.y + px * sn + py * c).toFixed(1);
+  const r = nf.r.toFixed(1), A = T(-a, hl - cd), B = T(-a, -hl + td), C = T(a, -hl + td), D = T(a, hl - cd);
+  return {
+    outline: `M ${A} L ${B} A ${a.toFixed(1)} ${td.toFixed(1)} ${r} 0 1 ${C} L ${D} A ${a.toFixed(1)} ${cd.toFixed(1)} ${r} 0 1 ${A} Z`,
+    guide: `M ${T(0, -hl)} L ${T(0, hl)} M ${T(-a, 0)} L ${T(a, 0)}`,      // 中心を通る、たてと横の線
+  };
+}
+function drawNail() {
+  const svg = $('nail'), cw = $('clipW');
+  svg.style.display = nf.on ? 'block' : 'none';
+  svg.classList.toggle('edit', nf.edit);
+  let clip = 'none';
+  if (nf.on) {
+    const p = nailPath();
+    $('nailP').setAttribute('d', p.outline); $('nailG').setAttribute('d', p.guide);
+    if (nf.clip) clip = `path('${p.outline}')`;          // 絵を、枠の中だけに見せる
+  }
+  cw.style.webkitClipPath = clip; cw.style.clipPath = clip;
+}
+$('nailOn').onclick = () => {
+  nf.on = !nf.on;
+  if (nf.on && !nf.w) initNail();
+  if (!nf.on) nf.edit = false;
+  pts.clear(); drawNail(); render();
+};
+$('nailEdit').onclick = () => {
+  nf.edit = !nf.edit; pts.clear();
+  if (nf.edit) setFold(true);                  // 枠が見えるように操作らんを閉じる
+  drawNail(); render();
+};
+$('nailClip').onclick = () => { nf.clip = !nf.clip; drawNail(); render(); };
+$('nailW').oninput = (e) => { nf.w = nf.l * e.target.value / 100; drawNail(); saveNail(); render(); };
+$('nailT').oninput = (e) => { nf.t = e.target.value / 100; drawNail(); saveNail(); render(); };
+$('nailFit').onclick = () => {                // 絵を、枠の中心・向きに合わせ、枠をおおう大きさにする
+  const W = stage.clientWidth, H = stage.clientHeight;
+  st.pin = false; st.tx = 0; st.ty = 0; st.r = nf.r;
+  const [bw, bh] = baseSize();
+  st.s = clamp(Math.max(nf.w / bw, nf.l / bh), 0.1, 8);
+  st.x = nf.x - W / 2; st.y = nf.y - H / 2;
+  updatePaper(); fitSize(); render();
+};
+$('vz').oninput = (e) => setZoom(+e.target.value);
+
 /* ---------- 指での操作 ---------- */
 const pts = new Map();
 const wrap = (deg) => ((deg + 180) % 360 + 360) % 360 - 180;
 
 stage.addEventListener('pointerdown', (e) => {
-  if (!src || st.lock || st.hide) return;
+  if (nf.edit ? st.lock : (!src || st.lock || st.hide)) return;      // 爪の枠を動かしている間は、絵がなくても枠を動かせる
   if (pts.size >= 2) return;
   stage.setPointerCapture(e.pointerId);
-  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const q = sxy(e);
+  pts.set(e.pointerId, { x: q[0], y: q[1] });
 });
 stage.addEventListener('pointermove', (e) => {
   const p = pts.get(e.pointerId);
   if (!p) return;
-  const W = stage.clientWidth, H = stage.clientHeight;
-  const px = p.x - W / 2, py = p.y - H / 2, nx = e.clientX - W / 2, ny = e.clientY - H / 2;
-  // 動かす対象：ふだんは絵の中心1点、四すみ合わせの間は四すみの4点（画面の中心からの位置）
-  let P = st.pin ? corners.map(([x, y]) => [x - W / 2, y - H / 2]) : [[st.x, st.y]];
+  const W = stage.clientWidth, H = stage.clientHeight, now = sxy(e), nail = nf.edit;
+  const px = p.x - W / 2, py = p.y - H / 2, nx = now[0] - W / 2, ny = now[1] - H / 2;
+  // 動かす対象：ふだんは絵の中心1点、四すみ合わせの間は四すみの4点、爪の枠を動かす間は枠の中心（画面の中心からの位置）
+  let P = nail ? [[nf.x - W / 2, nf.y - H / 2]] : st.pin ? corners.map(([x, y]) => [x - W / 2, y - H / 2]) : [[st.x, st.y]];
   if (pts.size === 1) {
     P = P.map(([x, y]) => [x + nx - px, y + ny - py]);
   } else {
@@ -1174,21 +1293,23 @@ stage.addEventListener('pointermove', (e) => {
     const nmx = (nx + qx) / 2, nmy = (ny + qy) / 2;                        // 今の2本指の真ん中
     const pd = Math.hypot(px - qx, py - qy), nd = Math.hypot(nx - qx, ny - qy);
     if (pd > 1 && nd > 1) {
-      const k = st.pin ? nd / pd : clamp(st.s * nd / pd, 0.1, 8) / st.s;
+      const k = nail ? clamp(nf.l * nd / pd, 20, H * 1.5) / nf.l : st.pin ? nd / pd : clamp(st.s * nd / pd, 0.1, 8) / st.s;
       const da = Math.atan2(ny - qy, nx - qx) - Math.atan2(py - qy, px - qx), cos = Math.cos(da), sin = Math.sin(da);
       P = P.map(([x, y]) => {                  // 指の真ん中を軸にして、拡大と回転を同時に行う
         const vx = (x - pmx) * k, vy = (y - pmy) * k;
         return [nmx + vx * cos - vy * sin, nmy + vx * sin + vy * cos];
       });
-      if (!st.pin) { st.s *= k; st.r = wrap(st.r + da * 180 / Math.PI); }
+      if (nail) { nf.w *= k; nf.l *= k; nf.r = wrap(nf.r + da * 180 / Math.PI); }
+      else if (!st.pin) { st.s *= k; st.r = wrap(st.r + da * 180 / Math.PI); }
     }
   }
-  p.x = e.clientX; p.y = e.clientY;
+  p.x = now[0]; p.y = now[1];
   // 絵が画面の外へ完全に出て、戻せなくなることを防ぐ（中心が画面の8割より外へ出ないようにする）
   const mx = P.reduce((a, q) => a + q[0], 0) / P.length, my = P.reduce((a, q) => a + q[1], 0) / P.length;
   const dx = clamp(mx, -W * 0.8, W * 0.8) - mx, dy = clamp(my, -H * 0.8, H * 0.8) - my;
   P = P.map(([x, y]) => [x + dx, y + dy]);
-  if (st.pin) { corners = P.map(([x, y]) => [x + W / 2, y + H / 2]); updatePaper(); }
+  if (nail) { nf.x = P[0][0] + W / 2; nf.y = P[0][1] + H / 2; drawNail(); saveNail(); }
+  else if (st.pin) { corners = P.map(([x, y]) => [x + W / 2, y + H / 2]); updatePaper(); }
   else { st.x = P[0][0]; st.y = P[0][1]; }
   render();
 });
@@ -1200,7 +1321,7 @@ for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEvent
 /* ---------- 操作らん ---------- */
 $('pick').onclick = () => $('file').click();
 $('file').onchange = (e) => { const f = e.target.files[0]; if (f) loadImage(f); e.target.value = ''; };
-$('lock').onclick = () => { st.lock = !st.lock; pts.clear(); render(); };
+$('lock').onclick = () => { st.lock = !st.lock; if (st.lock) nf.edit = false; pts.clear(); drawNail(); render(); };
 $('hide').onclick = () => { st.hide = !st.hide; pts.clear(); render(); };
 $('op').oninput = (e) => { st.op = e.target.value / 100; render(); };
 $('size').oninput = (e) => { st.s = Math.pow(4, e.target.value / 100); render(); };
@@ -1245,6 +1366,7 @@ function setFold(closed) {
 window.addEventListener('resize', () => {       // 画面の向きや大きさが変わったら、四すみが画面の外に残らないようにする
   corners = corners.map(([x, y]) => [clamp(x, 0, stage.clientWidth), clamp(y, 0, stage.clientHeight)]);
   updatePaper(); fitSize(); layoutCrop(); layoutMix(); layoutSel();
+  if (nf.w) { nf.x = clamp(nf.x, 0, stage.clientWidth); nf.y = clamp(nf.y, 0, stage.clientHeight); drawNail(); }
 });
 
 /* ---------- カメラ ---------- */
