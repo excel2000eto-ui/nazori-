@@ -100,6 +100,11 @@
   #saveBox { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; border-radius:8px;
     background:repeating-conic-gradient(#2a2d33 0% 25%, #1f2227 0% 50%) 50% / 24px 24px; }   /* すき通った部分が分かる市松もよう */
   #saveImg { max-width:100%; max-height:100%; object-fit:contain; -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto; }
+  #recs { display:flex; gap:8px; padding:4px 0; }
+  .rec { flex:1 1 0; min-width:0; height:74px; min-height:0; padding:0; font-size:12px; color:var(--sub);
+    background:#1a1c20 center / contain no-repeat; }
+  .rec.cur { border:2px solid var(--acc); }
+  .rec:disabled { opacity:.55; }
   #toast { position:absolute; left:16px; right:16px; top:calc(64px + env(safe-area-inset-top)); display:none; pointer-events:none; text-align:center;
     background:var(--panel); border:1px solid var(--acc); border-radius:10px; padding:8px 10px; font-size:13px; z-index:5; }
   #mix { position:fixed; inset:0; z-index:10; background:#0c0d10; display:none; flex-direction:column;
@@ -221,6 +226,9 @@
       <div class="btns"><button id="mixBtn" disabled>写真の色を調べる</button></div>
       <div class="sub">画像を保存<small>切り抜きや変形を焼き付けた画像にします</small></div>
       <div class="btns"><button id="saveBtn" disabled>今の形のまま画像を保存</button></div>
+      <div class="sub">最近使った設定<small>絵と、切り抜き・位置などを4つまで覚えます</small></div>
+      <div class="btns"><button id="recSave" disabled>今の絵と設定を覚える</button></div>
+      <div id="recs"></div>
     </div>
   </div>
   <div id="tabs">
@@ -354,6 +362,7 @@ function render() {
   $('amt').disabled = !(st.mode === 'line' || st.mode === 'linew');
   $('cropBtn').disabled = st.lock || !orig;
   $('saveBtn').disabled = !src;
+  $('recSave').disabled = !src;
   $('selBtn').disabled = st.lock || !src;
   $('selTog').disabled = !sel.shapes.length;  $('selTog').classList.toggle('on', sel.on && sel.shapes.length > 0);
   $('selClr').disabled = st.lock || !sel.shapes.length;
@@ -471,6 +480,8 @@ async function loadImage(file) {
     src.height = Math.max(1, Math.round(img.naturalHeight * k));
     src.getContext('2d').drawImage(img, 0, 0, src.width, src.height);
     orig = src; sr = [0, 0, src.width, src.height];
+    cropDef = null; recCur = null;               // 新しく読み込んだ絵は、まだどの枠にも覚えていない
+    recDraw();
     sel.shapes = []; sel.on = false;            // 新しい絵には、前の絵の範囲は当てはまらない（ぼかしの強さは残す）
     gray = null;
     pic.width = src.width; pic.height = src.height;
@@ -758,25 +769,37 @@ const cropEnd = (e) => {
 cropC.addEventListener('pointerup', cropEnd);
 cropC.addEventListener('pointercancel', cropEnd);
 
-function applyCrop() {
-  let x0, y0, x1, y1;
+let cropDef = null;                           // 今の切り取りの形（切り取っていなければ null）。覚えた設定から同じ切り取りを作り直すために持つ
+function buildCrop(def) {                     // 切り取りの形から、切り取った絵を作る
+  const keep = cs;
+  cs = { shape: def.shape, r: def.r, path: def.path };
+  let x0, y0, x1, y1, out = null;
   if (cs.shape === 'free') {
     const xs = cs.path.map((p) => p[0]), ys = cs.path.map((p) => p[1]);
     x0 = Math.min(...xs); x1 = Math.max(...xs); y0 = Math.min(...ys); y1 = Math.max(...ys);
   } else [x0, y0, x1, y1] = cs.r;
   x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.ceil(x1); y1 = Math.ceil(y1);
-  if (x1 - x0 < 4 || y1 - y0 < 4) { $('cropTip').textContent = '囲んだ部分が小さすぎます。もう少し大きく囲んでください。'; return; }
-  const c = document.createElement('canvas');
-  c.width = x1 - x0; c.height = y1 - y0;
-  const ctx = c.getContext('2d');
-  ctx.translate(-x0, -y0);
-  if (cs.shape !== 'rect') { ctx.beginPath(); shapePath(ctx); ctx.clip(); }   // 形の外側はすき通らせる
-  ctx.drawImage(orig, 0, 0);
+  if (x1 - x0 >= 4 && y1 - y0 >= 4) {
+    const c = document.createElement('canvas');
+    c.width = x1 - x0; c.height = y1 - y0;
+    const ctx = c.getContext('2d');
+    ctx.translate(-x0, -y0);
+    if (cs.shape !== 'rect') { ctx.beginPath(); shapePath(ctx); ctx.clip(); }   // 形の外側はすき通らせる
+    ctx.drawImage(orig, 0, 0);
+    out = { c, rect: [x0, y0, x1, y1] };
+  }
+  cs = keep;
+  return out;
+}
+function applyCrop() {
+  const def = { shape: cs.shape, r: cs.r.slice(), path: cs.path.map((p) => p.slice()) }, out = buildCrop(def);
+  if (!out) { $('cropTip').textContent = '囲んだ部分が小さすぎます。もう少し大きく囲んでください。'; return; }
   closeCrop();
-  setSrc(c, [x0, y0, x1, y1]);
+  cropDef = def;
+  setSrc(out.c, out.rect);
 }
 $('cropBtn').onclick = openCrop;
-$('cropUndo').onclick = () => setSrc(orig, [0, 0, orig.width, orig.height]);
+$('cropUndo').onclick = () => { cropDef = null; setSrc(orig, [0, 0, orig.width, orig.height]); };
 $('cropNo').onclick = closeCrop;
 $('cropOk').onclick = applyCrop;
 $('shapes').onclick = (e) => {
@@ -998,6 +1021,112 @@ $('saveGo').onclick = async () => {
   a.href = saved.url; a.download = saved.file.name;
   document.body.appendChild(a); a.click(); a.remove();
 };
+
+/* ---------- 最近使った設定（絵と設定を4つまで覚える） ---------- */
+// 写真そのものと、切り取り・位置・四すみ・見え方・選んだ範囲を、この端末のこのブラウザの中に覚える。
+// 新しい順に4つまで。5つ目を覚えると、いちばん古いものを消す。
+const REC_MAX = 4;
+let recCur = null;                           // 今の絵が、どの枠から開いたものか（覚え直すと、その枠を上書きする）
+function recDB() {
+  return new Promise((ok, ng) => {
+    if (!window.indexedDB) { ng(new Error('no indexedDB')); return; }
+    const q = indexedDB.open('nazori', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('recent', { keyPath: 'id' });
+    q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error);
+  });
+}
+async function recTx(mode, fn) {              // 保存場所に対して1つの操作を行い、終わるまで待つ
+  const db = await recDB();
+  return new Promise((ok, ng) => {
+    const tx = db.transaction('recent', mode), st2 = tx.objectStore('recent'), rq = fn(st2);
+    tx.oncomplete = () => { db.close(); ok(rq && rq.result); };
+    tx.onerror = tx.onabort = () => { db.close(); ng(tx.error); };
+  });
+}
+async function recAll() { const a = await recTx('readonly', (s2) => s2.getAll()); return (a || []).sort((p, q) => q.t - p.t); }
+
+async function recSave() {                    // 今の絵と設定を覚える
+  if (!orig) return;
+  try {
+    // 写真にすき通った所があれば、それを保てる形式で、なければ小さく済む形式でしまう
+    const od = orig.getContext('2d').getImageData(0, 0, orig.width, orig.height).data;
+    let alpha = false;
+    for (let i = 3; i < od.length; i += 4 * 97) if (od[i] < 250) { alpha = true; break; }
+    const img = await new Promise((r) => orig.toBlob(r, alpha ? 'image/png' : 'image/jpeg', 0.92));
+    if (!img) throw new Error('no image');
+    const th = document.createElement('canvas'), k = Math.min(1, 160 / Math.max(pic.width, pic.height));   // 枠に出す小さな見本（今の見え方のまま）
+    th.width = Math.max(1, Math.round(pic.width * k)); th.height = Math.max(1, Math.round(pic.height * k));
+    th.getContext('2d').drawImage(pic, 0, 0, th.width, th.height);
+    const rec = {
+      id: recCur || 'r' + Date.now(), t: Date.now(), img, thumb: th.toDataURL('image/png'),
+      W: stage.clientWidth, H: stage.clientHeight,
+      st: { x: st.x, y: st.y, s: st.s, r: st.r, tx: st.tx, ty: st.ty, op: st.op, flip: st.flip, mode: st.mode, amt: st.amt, pin: st.pin },
+      corners: corners.map((p) => p.slice()), crop: cropDef,
+      sel: { shapes: JSON.parse(JSON.stringify(sel.shapes)), on: sel.on, feather: sel.feather },
+    };
+    await recTx('readwrite', (s2) => s2.put(rec));
+    recCur = rec.id;
+    const all = await recAll();
+    for (const old of all.slice(REC_MAX)) await recTx('readwrite', (s2) => s2.delete(old.id));     // 4つをこえた古いものを消す
+    await recDraw();
+    toast('今の絵と設定を覚えました。');
+  } catch (e) {
+    toast('この端末では覚えられませんでした（保存場所が使えないか、空きが足りません）。');
+  }
+}
+
+async function recLoad(rec) {                 // 覚えた絵と設定を開く
+  const url = URL.createObjectURL(rec.img);
+  try {
+    const im = new Image();
+    im.src = url;
+    await im.decode();
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    c.getContext('2d').drawImage(im, 0, 0);
+    orig = src = c; sr = [0, 0, c.width, c.height]; gray = null; cropDef = null;
+    if (rec.crop) { const out = buildCrop(rec.crop); if (out) { src = out.c; sr = out.rect; cropDef = rec.crop; } }   // 同じ形で切り取り直す
+    sel.shapes = JSON.parse(JSON.stringify(rec.sel.shapes)); sel.on = rec.sel.on; sel.feather = rec.sel.feather;
+    // 画面の大きさが覚えたときと違う場合は、画面の中心を基準に、同じ割合の位置へ置く
+    const W = stage.clientWidth, H = stage.clientHeight, k = W / rec.W;
+    Object.assign(st, rec.st, { x: rec.st.x * k, y: rec.st.y * k, lock: false, hide: false });
+    corners = rec.corners.map(([x, y]) => [(x - rec.W / 2) * k + W / 2, (y - rec.H / 2) * k + H / 2]);
+    if (st.pin && corners.length !== 4) st.pin = false;
+    pic.width = src.width; pic.height = src.height;
+    pic.style.display = 'block'; hint.style.display = 'none';
+    $('lock').disabled = $('hide').disabled = false;
+    for (const b of $('modes').children) b.classList.toggle('on', b.dataset.mode === st.mode);
+    pts.clear();
+    updatePaper(); fitSize(); draw(); render();
+    recCur = rec.id;
+    rec.t = Date.now();                        // 開いたものを「最近使った」の先頭にする
+    await recTx('readwrite', (s2) => s2.put(rec));
+    await recDraw();
+    toast('覚えた絵と設定を開きました。');
+  } catch (e) {
+    toast('この設定は開けませんでした。');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function recDraw() {                    // 4つの枠を描く（新しい順。空いている枠は「空き」と出す）
+  const box = $('recs');
+  let all = [];
+  try { all = await recAll(); } catch (e) { /* 保存場所が使えないときは、空の枠だけを出す */ }
+  box.textContent = '';
+  for (let i = 0; i < REC_MAX; i++) {
+    const b = document.createElement('button'), rec = all[i];
+    b.className = 'rec' + (rec && rec.id === recCur ? ' cur' : '');
+    if (rec) {
+      b.style.backgroundImage = `url(${rec.thumb})`;
+      b.setAttribute('aria-label', `覚えた設定 ${i + 1}`);
+      b.onclick = () => recLoad(rec);
+    } else { b.textContent = '空き'; b.disabled = true; }
+    box.appendChild(b);
+  }
+}
+$('recSave').onclick = recSave;
 
 /* ---------- 色を調べて、絵の具の混ぜ方を出す ---------- */
 // 絵の具の色は想定の値（実物を測った値ではない）。名前と色は一般的な絵の具セットを参考に決めた。
@@ -1916,6 +2045,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 render();
+recDraw();
 startCam();
 keepAwake();
 </script>
