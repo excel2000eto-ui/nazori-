@@ -60,6 +60,9 @@
   .btns button { flex:1 1 0; white-space:nowrap; padding:0 8px; }
   .note { color:var(--sub); font-size:12px; margin:4px 0 2px; }
   #tabs { display:flex; gap:2px; padding-top:6px; }
+  #nsteps { display:flex; gap:6px; padding:0 0 6px; }
+  #nsteps button { flex:1 1 0; min-height:38px; padding:0 4px; font-size:13px; white-space:nowrap; border-radius:19px; }
+  .nsec { display:none; } .nsec.on { display:block; }
   .lead { color:var(--sub); font-size:12.5px; margin:0 0 6px; }
   .sub { font-size:13px; font-weight:600; margin:8px 0 0; }
   .sub:first-child { margin-top:0; }
@@ -176,19 +179,36 @@
       <div class="row"><label for="fea">ふちのぼかし</label><input id="fea" type="range" min="0" max="100" value="0" disabled><output id="feaV"></output></div>
     </div>
     <div class="pane" data-pane="nail">
-      <div class="sub">爪の枠<small>爪の形の目印を画面に出します</small></div>
-      <div class="btns"><button id="nailOn">爪の枠を出す</button><button id="nailEdit" disabled>枠を動かす</button></div>
-      <div class="btns"><button id="nailFit" disabled>絵を枠に合わせる</button><button id="nailClip" disabled>枠の中だけ見せる</button></div>
-      <details>
-        <summary>枠の形を変える（太さ・先と根元の丸み）</summary>
-        <div class="row"><label for="nailW">枠の太さ</label><input id="nailW" type="range" min="40" max="120" value="70" disabled><output id="nailWV"></output></div>
-        <div class="row"><label for="nailT">先の丸み</label><input id="nailT" type="range" min="0" max="100" value="60" disabled><output id="nailTV"></output></div>
-        <div class="row"><label for="nailC">根元の丸み</label><input id="nailC" type="range" min="0" max="100" value="25" disabled><output id="nailCV"></output></div>
-      </details>
-      <div class="sub">動きに付いていかせる<small>どちらか一方を使います</small></div>
-      <div class="btns"><button id="otBtn" disabled>爪の輪かくを追う</button></div>
-      <div class="btns"><button id="mkReg">色の点を目印にする</button><button id="mkClr" disabled>目印を消す</button></div>
-      <p class="note" id="mkMsg"></p>
+      <div id="nsteps">
+        <button data-ns="0" class="on">①映す</button><button data-ns="1">②枠</button><button data-ns="2">③絵</button><button data-ns="3">④追う</button>
+      </div>
+      <div class="nsec on" data-nsec="0">
+        <p class="lead">爪を画面の中心に置き、大きく映します。指や台は、動かないように固定します。</p>
+        <div class="row"><label for="vz2">画面の拡大</label><input id="vz2" type="range" min="1" max="6" step="0.1" value="1"><output id="vz2V"></output></div>
+        <div class="btns"><button id="torch2" disabled>ライト</button></div>
+      </div>
+      <div class="nsec" data-nsec="1">
+        <p class="lead">爪の形の枠を出し、指で動かして爪に重ねます。</p>
+        <div class="btns"><button id="nailOn">爪の枠を出す</button><button id="nailEdit" disabled>枠を動かす</button></div>
+        <details>
+          <summary>枠の形を変える（太さ・先と根元の丸み）</summary>
+          <div class="row"><label for="nailW">枠の太さ</label><input id="nailW" type="range" min="40" max="120" value="70" disabled><output id="nailWV"></output></div>
+          <div class="row"><label for="nailT">先の丸み</label><input id="nailT" type="range" min="0" max="100" value="60" disabled><output id="nailTV"></output></div>
+          <div class="row"><label for="nailC">根元の丸み</label><input id="nailC" type="range" min="0" max="100" value="25" disabled><output id="nailCV"></output></div>
+        </details>
+      </div>
+      <div class="nsec" data-nsec="2">
+        <p class="lead">なぞりたい絵を入れ、枠に合わせます。指で動かして細かく直せます。</p>
+        <div class="btns"><button id="pick2">写真を選ぶ</button><button id="nailFit" disabled>絵を枠に合わせる</button></div>
+        <div class="btns"><button id="nailClip" disabled>枠の中だけ見せる</button><button id="line2" disabled>線だけにする</button></div>
+        <div class="row"><label for="op2">絵の濃さ</label><input id="op2" type="range" min="0" max="100" value="50"><output id="op2V"></output></div>
+      </div>
+      <div class="nsec" data-nsec="3">
+        <p class="lead">爪が動いても、絵と枠が付いていくようにします。どちらか一方を使います。</p>
+        <div class="btns"><button id="otBtn" disabled>爪の輪かくを追う</button></div>
+        <div class="btns"><button id="mkReg">色の点を目印にする</button><button id="mkClr" disabled>目印を消す</button></div>
+        <p class="note" id="mkMsg"></p>
+      </div>
     </div>
     <div class="pane" data-pane="cam">
       <div class="row"><label for="vz">画面の拡大</label><input id="vz" type="range" min="1" max="6" step="0.1" value="1"><output id="vzV"></output></div>
@@ -207,7 +227,7 @@
     <button data-tab="pos" class="on">合わせる</button>
     <button data-tab="look">見え方</button>
     <button data-tab="cut">切り抜き</button>
-    <button data-tab="nail">爪</button>
+    <button data-tab="nail">ネイル</button>
     <button data-tab="cam">カメラ</button>
     <button data-tab="tool">道具</button>
     <button id="fold" style="flex:0 0 40px" aria-label="操作らんを閉じる">▼</button>
@@ -309,6 +329,12 @@ function render() {
   $('nailW').value = nw; $('nailWV').textContent = nw + '%';
   $('nailT').value = Math.round(nf.t * 100);        $('nailTV').textContent = Math.round(nf.t * 100) + '%';
   $('vz').value = vz; $('vzV').textContent = vz.toFixed(1) + '倍';
+  // 「ネイル」の項目に置いた同じ道具（拡大・濃さ・ライト・線だけ）を、元の道具と同じ状態にそろえる
+  $('vz2').value = vz; $('vz2V').textContent = vz.toFixed(1) + '倍';
+  $('op2').value = Math.round(st.op * 100); $('op2V').textContent = Math.round(st.op * 100) + '%';
+  $('torch2').disabled = $('torch').disabled; $('torch2').classList.toggle('on', $('torch').classList.contains('on'));
+  const lineOn = st.mode === 'line' || st.mode === 'linew';
+  $('line2').disabled = !src; $('line2').classList.toggle('on', lineOn); $('line2').textContent = lineOn ? '元の写真に戻す' : '線だけにする';
   $('pin').classList.toggle('on', st.pin);  $('pin').disabled = st.lock || !src;
   $('posNote').textContent = st.pin
     ? '丸を動かすと絵の形が変わります。指1本で全体の移動、指2本で全体の大きさと回転ができます。'
@@ -1304,6 +1330,21 @@ $('nailFit').onclick = () => {                // 絵を、枠の中心・向き�
   updatePaper(); fitSize(); render();
 };
 $('vz').oninput = (e) => setZoom(+e.target.value);
+// 「ネイル」の項目：作業の順番（①映す ②枠 ③絵 ④追う）ごとに、使う道具だけを出す
+$('nsteps').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const t of $('nsteps').children) t.classList.toggle('on', t === b);
+  for (const p of document.querySelectorAll('.nsec')) p.classList.toggle('on', p.dataset.nsec === b.dataset.ns);
+};
+$('vz2').oninput = (e) => setZoom(+e.target.value);
+$('op2').oninput = (e) => { st.op = e.target.value / 100; render(); };
+$('pick2').onclick = () => $('file').click();
+$('torch2').onclick = () => $('torch').click();
+$('line2').onclick = () => {                  // 線だけ（黒）と元の写真を切り替える。こまかい種類は「見え方」で選べる
+  const m = st.mode === 'line' || st.mode === 'linew' ? 'photo' : 'line';
+  const b = document.querySelector(`#modes [data-mode="${m}"]`);
+  if (b) b.click();
+};
 
 /* ---------- 目印（色の点）を追いかける ---------- */
 // 指や指置きに付けた色の点を毎コマさがし、その動き（移動・回転・大きさの変化）を絵と爪の枠に同じように当てはめる。
@@ -1855,7 +1896,7 @@ async function startCam() {
 }
 $('face').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCam(); };
 $('torch').onclick = async () => {
-  try { await track.applyConstraints({ advanced: [{ torch: !torchOn }] }); torchOn = !torchOn; $('torch').classList.toggle('on', torchOn); }
+  try { await track.applyConstraints({ advanced: [{ torch: !torchOn }] }); torchOn = !torchOn; $('torch').classList.toggle('on', torchOn); render(); }
   catch (e) { camMsg('ライトを切り替えられませんでした。'); }
 };
 $('zoom').oninput = async (e) => {
