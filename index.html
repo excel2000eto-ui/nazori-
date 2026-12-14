@@ -181,9 +181,10 @@
       <div class="btns"><button id="nailOn">爪の枠を出す</button><button id="nailEdit" disabled>枠を動かす</button></div>
       <div class="btns"><button id="nailFit" disabled>絵を枠に合わせる</button><button id="nailClip" disabled>枠の中だけ見せる</button></div>
       <details>
-        <summary>枠の形を変える（太さ・先の丸み）</summary>
+        <summary>枠の形を変える（太さ・先と根元の丸み）</summary>
         <div class="row"><label for="nailW">枠の太さ</label><input id="nailW" type="range" min="40" max="120" value="70" disabled><output id="nailWV"></output></div>
         <div class="row"><label for="nailT">先の丸み</label><input id="nailT" type="range" min="0" max="100" value="60" disabled><output id="nailTV"></output></div>
+        <div class="row"><label for="nailC">根元の丸み</label><input id="nailC" type="range" min="0" max="100" value="25" disabled><output id="nailCV"></output></div>
       </details>
       <div class="sub">目印で追いかける<small>色の点の動きに、絵と枠を付いていかせます</small></div>
       <div class="btns"><button id="mkReg">目印を登録</button><button id="mkClr" disabled>目印を消す</button></div>
@@ -295,7 +296,8 @@ function render() {
   $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock;
   $('nailClip').classList.toggle('on', nf.clip); $('nailClip').disabled = !nf.on;
   $('nailFit').disabled = !nf.on || !src || st.lock;
-  $('nailW').disabled = $('nailT').disabled = !nf.on || st.lock;
+  $('nailW').disabled = $('nailT').disabled = $('nailC').disabled = !nf.on || st.lock;
+  $('nailC').value = Math.round(nf.c * 100);        $('nailCV').textContent = Math.round(nf.c * 100) + '%';
   const nw = nf.l ? Math.round(100 * nf.w / nf.l) : 70;       // 枠の太さ：長さに対する横幅の割合
   $('nailW').value = nw; $('nailWV').textContent = nw + '%';
   $('nailT').value = Math.round(nf.t * 100);        $('nailTV').textContent = Math.round(nf.t * 100) + '%';
@@ -1237,20 +1239,20 @@ function sxy(e) {                             // 指の位置を、拡大する�
 /* ---------- 爪の枠（小さく動く物に描くための目印） ---------- */
 // 画面の上に置く、爪の形の線。爪に合わせておくと、指がずれたときに元の位置へ戻す目印になる。
 // x・y は中心、w は太さ（横幅）、l は長さ、r は向き（度）、t は先の丸み（0〜1）。
-const nf = { on: false, edit: false, clip: false, x: 0, y: 0, w: 0, l: 0, r: 0, t: 0.6 };
+const nf = { on: false, edit: false, clip: false, x: 0, y: 0, w: 0, l: 0, r: 0, t: 0.6, c: 0.25 };   // c は根元の丸み（0〜1）
 function saveNail() {                         // 画面の大きさが変わっても合うよう、画面の幅・高さに対する割合で覚える
   const W = stage.clientWidth, H = stage.clientHeight;
-  try { localStorage.setItem('nazori.nail', JSON.stringify({ fx: nf.x / W, fy: nf.y / H, fw: nf.w / W, fl: nf.l / W, r: nf.r, t: nf.t })); } catch (e) { /* 覚えられなくても動作は続ける */ }
+  try { localStorage.setItem('nazori.nail', JSON.stringify({ fx: nf.x / W, fy: nf.y / H, fw: nf.w / W, fl: nf.l / W, r: nf.r, t: nf.t, c: nf.c })); } catch (e) { /* 覚えられなくても動作は続ける */ }
 }
 function initNail() {                         // 前に合わせた枠があればそれを使い、なければ画面の中心に置く
   const W = stage.clientWidth, H = stage.clientHeight;
   let v = null;
   try { v = JSON.parse(localStorage.getItem('nazori.nail')); } catch (e) { /* 読めなければ初めの形にする */ }
-  if (v && v.fw > 0 && v.fl > 0) Object.assign(nf, { x: clamp(v.fx, 0, 1) * W, y: clamp(v.fy, 0, 1) * H, w: v.fw * W, l: v.fl * W, r: +v.r || 0, t: clamp(+v.t || 0, 0, 1) });
-  else Object.assign(nf, { x: W / 2, y: H * 0.42, w: W * 0.26, l: W * 0.37, r: 0, t: 0.6 });
+  if (v && v.fw > 0 && v.fl > 0) Object.assign(nf, { x: clamp(v.fx, 0, 1) * W, y: clamp(v.fy, 0, 1) * H, w: v.fw * W, l: v.fl * W, r: +v.r || 0, t: clamp(+v.t || 0, 0, 1), c: v.c === undefined ? 0.25 : clamp(+v.c || 0, 0, 1) });
+  else Object.assign(nf, { x: W / 2, y: H * 0.42, w: W * 0.26, l: W * 0.37, r: 0, t: 0.6, c: 0.25 });
 }
 function nailPath() {                         // 爪の形：両わきはまっすぐ、先と根元は丸い線でつなぐ
-  const a = nf.w / 2, hl = nf.l / 2, cd = Math.min(0.35 * a, nf.l * 0.3), td = Math.min((0.15 + 0.95 * nf.t) * a, nf.l - cd - 2);
+  const a = nf.w / 2, hl = nf.l / 2, cd = Math.min((0.12 + 0.95 * nf.c) * a, nf.l * 0.45), td = Math.min((0.15 + 0.95 * nf.t) * a, nf.l - cd - 2);
   const c = Math.cos(nf.r * Math.PI / 180), sn = Math.sin(nf.r * Math.PI / 180);
   const T = (px, py) => (nf.x + px * c - py * sn).toFixed(1) + ' ' + (nf.y + px * sn + py * c).toFixed(1);
   const r = nf.r.toFixed(1), A = T(-a, hl - cd), B = T(-a, -hl + td), C = T(a, -hl + td), D = T(a, hl - cd);
@@ -1285,6 +1287,7 @@ $('nailEdit').onclick = () => {
 $('nailClip').onclick = () => { nf.clip = !nf.clip; drawNail(); render(); };
 $('nailW').oninput = (e) => { nf.w = nf.l * e.target.value / 100; drawNail(); saveNail(); render(); };
 $('nailT').oninput = (e) => { nf.t = e.target.value / 100; drawNail(); saveNail(); render(); };
+$('nailC').oninput = (e) => { nf.c = e.target.value / 100; drawNail(); saveNail(); render(); };
 $('nailFit').onclick = () => {                // 絵を、枠の中心・向きに合わせ、枠をおおう大きさにする
   const W = stage.clientWidth, H = stage.clientHeight;
   st.pin = false; st.tx = 0; st.ty = 0; st.r = nf.r;
@@ -1406,7 +1409,10 @@ function mkRegister(sp) {                     // 画面でさわった所の色�
   mk.list.push({ c, rad: Math.sqrt(n / Math.PI) * mf.k, area: n * mf.k * mf.k, raw: pos.slice(), s: pos.slice(), ref: pos.slice(), v: [0, 0], ok: true, miss: 0 });
   mk.on = true;
   mkRebase(); mkRings(); render();
-  toast(`目印を登録しました（${mk.list.length}個目）。`);
+  // 白・黒・灰色の点は、まわりの明るい所や暗い所と取り違えやすい（実際の写真での試験でも見失いが出た）
+  toast(Math.hypot(c.cr, c.cb) < 0.12
+    ? `目印を登録しました（${mk.list.length}個目）。白・黒・灰色の点は見失いやすいので、青や緑などのあざやかな色を勧めます。`
+    : `目印を登録しました（${mk.list.length}個目）。`);
   if (!mk.run) { mk.run = true; mkSchedule(); }
 }
 
