@@ -42,6 +42,7 @@
   #top button { background:var(--panel); }
   #top button.on { background:var(--acc); }
   #top .gap { flex:1; pointer-events:none; }
+  #tip button { pointer-events:auto; display:block; margin:6px auto 2px; min-width:8em; background:var(--acc); color:var(--accfg); border-color:var(--acc); font-weight:600; }
 
   #pick { font-weight:600; }
 
@@ -68,6 +69,11 @@
   #clipW { position:absolute; inset:0; }
   #nail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; overflow:visible; filter:drop-shadow(0 0 1px #000); }
   #nail path { fill:none; stroke:var(--acc); stroke-width:calc(2px / var(--z, 1)); }
+  #mkS { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  #mkS circle { fill:none; stroke:#5ac8fa; stroke-width:calc(2px / var(--z, 1)); filter:drop-shadow(0 0 1px #000); }
+  #mkS circle.lost { stroke:#ff5a4f; stroke-dasharray:calc(4px / var(--z, 1)); }
+  #mkDot { display:none; width:12px; height:12px; border-radius:50%; margin:0 auto; background:#3ddc84; box-shadow:0 0 0 2px rgba(0,0,0,.5); }
+  #mkDot.on { display:block; } #mkDot.lost { background:#ff5a4f; }
   #nail #nailG { stroke-width:calc(1px / var(--z, 1)); stroke-dasharray:calc(5px / var(--z, 1)); opacity:.85; }
   #nail.edit #nailP { stroke-width:calc(3.5px / var(--z, 1)); stroke-dasharray:calc(9px / var(--z, 1)) calc(5px / var(--z, 1)); }
   #tabs button { flex:1 1 auto; padding:0 4px; font-size:13px; white-space:nowrap; border-color:transparent; background:transparent; color:var(--sub); }
@@ -122,18 +128,19 @@
   <video id="cam" playsinline muted autoplay></video>
   <div id="clipW"><div id="paper"><canvas id="pic"></canvas></div></div>
   <svg id="nail"><path id="nailP"></path><path id="nailG"></path></svg>
+  <svg id="mkS"></svg>
   <div class="h"></div><div class="h"></div><div class="h"></div><div class="h"></div>
   <div id="hint"><b>なぞりたい絵を入れてください</b><span>左上の「写真を選ぶ」を押します。<br>スマホは台などに固定し、画面ごしに紙を見ながら描きます。</span></div>
 </div>
 
 <div id="top">
   <button id="pick">写真を選ぶ</button>
-  <span class="gap"></span>
+  <span class="gap"><i id="mkDot"></i></span>
   <button id="lock" disabled>固定する</button>
   <button id="hide" disabled>絵をかくす</button>
 </div>
 
-<div id="tip"></div>
+<div id="tip"><span id="tipT"></span><button id="tipDone">終わる</button></div>
 
 <div id="bottom">
   <div id="panel">
@@ -169,12 +176,18 @@
       <div class="row"><label for="fea">ふちのぼかし</label><input id="fea" type="range" min="0" max="100" value="0" disabled><output id="feaV"></output></div>
     </div>
     <div class="pane" data-pane="nail">
-      <p class="lead">爪のように小さく、動きやすい物に描くための目印です。指は台などに当てて止め、「カメラ」の「画面の拡大」と一緒に使います。</p>
+      <p class="lead">爪のように小さく動きやすい物に描くための道具です。「カメラ」の「画面の拡大」と一緒に使います。</p>
+      <div class="sub">爪の枠<small>爪の形の目印を画面に出します</small></div>
       <div class="btns"><button id="nailOn">爪の枠を出す</button><button id="nailEdit" disabled>枠を動かす</button></div>
-      <div class="row"><label for="nailW">枠の太さ</label><input id="nailW" type="range" min="40" max="120" value="70" disabled><output id="nailWV"></output></div>
-      <div class="row"><label for="nailT">先の丸み</label><input id="nailT" type="range" min="0" max="100" value="60" disabled><output id="nailTV"></output></div>
       <div class="btns"><button id="nailFit" disabled>絵を枠に合わせる</button><button id="nailClip" disabled>枠の中だけ見せる</button></div>
-      <p class="note">指がずれたら、爪が枠に重なる位置へ指を戻します。枠の位置と形は、次に開いたときも残ります。</p>
+      <details>
+        <summary>枠の形を変える（太さ・先の丸み）</summary>
+        <div class="row"><label for="nailW">枠の太さ</label><input id="nailW" type="range" min="40" max="120" value="70" disabled><output id="nailWV"></output></div>
+        <div class="row"><label for="nailT">先の丸み</label><input id="nailT" type="range" min="0" max="100" value="60" disabled><output id="nailTV"></output></div>
+      </details>
+      <div class="sub">目印で追いかける<small>色の点の動きに、絵と枠を付いていかせます</small></div>
+      <div class="btns"><button id="mkReg">目印を登録</button><button id="mkClr" disabled>目印を消す</button></div>
+      <p class="note" id="mkMsg"></p>
     </div>
     <div class="pane" data-pane="cam">
       <div class="row"><label for="vz">画面の拡大</label><input id="vz" type="range" min="1" max="6" step="0.1" value="1"><output id="vzV"></output></div>
@@ -251,17 +264,32 @@ let src = null;                              // 元の絵（縮小済み）を�
 let gray = null;                             // 明るさだけにした配列（線の取り出し用）
 
 /* ---------- 絵の表示 ---------- */
-function render() {
+function placePic() {                         // 絵を、今の位置・大きさ・向きで画面に置く
   pic.style.transform = st.pin
     ? `translate(-50%,-50%) scale(${st.flip ? -1 : 1},1)`          // 四すみ合わせの間は、わくの変形だけで形が決まる
     : `translate(-50%,-50%) translate(${st.x}px,${st.y}px) rotate(${st.r}deg) ` +
       `rotateX(${st.tx}deg) rotateY(${st.ty}deg) scale(${st.flip ? -st.s : st.s},${st.s})`;
-  const showH = st.pin && !st.lock && !st.hide && !nf.edit;
+}
+function render() {
+  if (mk.on) mkRebase();                       // 手で動かした結果を、目印の追いかけの新しい基準にする
+  placePic();
+  const showH = st.pin && !st.lock && !st.hide && !nf.edit && !mk.reg;
   paper.classList.toggle('quiet', !showH);
   for (const h of handles) h.style.display = showH ? 'block' : 'none';
-  $('tip').style.display = showH || nf.edit ? 'block' : 'none';
-  $('tip').textContent = nf.edit
-    ? '枠を指1本で動かし、指2本で大きさと向きを変えて、爪の形に合わせます。終わったら「枠を動かす」をもう一度押します。'
+  $('tip').style.display = showH || nf.edit || mk.reg ? 'block' : 'none';
+  const allLost = mk.on && mk.list.every((m) => !m.ok);
+  $('mkDot').className = mk.on ? (allLost ? 'on lost' : 'on') : '';
+  $('mkReg').classList.toggle('on', mk.reg);  $('mkReg').disabled = st.lock;
+  $('mkClr').disabled = !mk.list.length;
+  $('mkMsg').textContent = !mk.list.length
+    ? '指のそばに色のはっきりした点（シールなど）を2〜3個付け、「目印を登録」を押して、画面でその点をさわります。'
+    : allLost ? '目印を見失っています。目印が映るようにしてください。見つかれば自動で再開します。'
+    : `目印 ${mk.list.length} 個を追いかけています（上の緑の点が目印です）。${mk.list.length === 1 ? '1個のときは、移動だけに付いていきます。' : ''}`;
+  $('tipDone').style.display = nf.edit || mk.reg ? '' : 'none';
+  $('tipT').textContent = mk.reg
+    ? '指のそばに付けた色の点を、画面でさわってください（3個まで）。'
+    : nf.edit
+    ? '枠を指1本で動かし、指2本で大きさと向きを変えて、爪の形に合わせます。'
     : '丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。';
   $('nailOn').classList.toggle('on', nf.on);    $('nailOn').textContent = nf.on ? '爪の枠を消す' : '爪の枠を出す';
   $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock;
@@ -389,6 +417,7 @@ handles.forEach((el, i) => {
     const p = sxy(e);
     corners[i] = [clamp(p[0] + off[0], 0, stage.clientWidth), clamp(p[1] + off[1], 0, stage.clientHeight)];
     updatePaper();
+    if (mk.on) mkRebase();
   });
   const end = () => { off = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -1266,11 +1295,223 @@ $('nailFit').onclick = () => {                // 絵を、枠の中心・向き�
 };
 $('vz').oninput = (e) => setZoom(+e.target.value);
 
+/* ---------- 目印（色の点）を追いかける ---------- */
+// 指や指置きに付けた色の点を毎コマさがし、その動き（移動・回転・大きさの変化）を絵と爪の枠に同じように当てはめる。
+// 位置はすべて「拡大する前の画面の上の位置」であつかうので、画面の拡大を変えても合ったままになる。
+const mk = { on: false, reg: false, list: [], m: [1, 0], t: [0, 0], base: null, run: false, last: 0 };
+let mf = null;                               // 調べる1コマ分の映像（今、画面に映っている範囲だけ）
+const mproc = document.createElement('canvas'), mpx = mproc.getContext('2d', { willReadFrequently: true });
+
+function mkGrab() {                           // 画面に映っている範囲の映像を写し取る。拡大中は、その範囲だけを細かく取る
+  const vw = cam.videoWidth, vh = cam.videoHeight, W = stage.clientWidth, H = stage.clientHeight;
+  if (!vw || !vh) return false;
+  const f = 512 / Math.max(W, H), pw = Math.round(W * f), ph = Math.round(H * f);
+  if (mproc.width !== pw || mproc.height !== ph) { mproc.width = pw; mproc.height = ph; }
+  const sc = Math.max(W / vw, H / vh), sw = W / sc / vz, sh = H / sc / vz;
+  if (cam.classList.contains('mirror')) mpx.setTransform(-1, 0, 0, 1, pw, 0); else mpx.setTransform(1, 0, 0, 1, 0, 0);
+  mpx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, pw, ph);
+  mf = { d: mpx.getImageData(0, 0, pw, ph).data, w: pw, h: ph, k: W / vz / pw, x0: W / 2 - W / (2 * vz), y0: H / 2 - H / (2 * vz) };
+  return true;
+}
+const p2s = ([x, y]) => [mf.x0 + (x + 0.5) * mf.k, mf.y0 + (y + 0.5) * mf.k];     // 調べた映像の点の位置 → 画面の位置
+const s2p = ([x, y]) => [(x - mf.x0) / mf.k - 0.5, (y - mf.y0) / mf.k - 0.5];
+
+// 点の色が、目印の色からどれだけ離れているか（1未満なら同じ色）。色合いを主に見て、明るさの変化には広く合わせる
+function mkD(i, c) {
+  const d = mf.d, r = d[i], g = d[i + 1], b = d[i + 2], L = (r + 2 * g + b) / 4;
+  if (L < 6) return c.dark ? Math.abs(L / c.l - 1) / c.bl : 9;
+  return Math.max(Math.abs((r - g) / L - c.cr) / c.bc, Math.abs((b - g) / L - c.cb) / c.bc, Math.abs(L / c.l - 1) / c.bl);
+}
+function mkModel(r, g, b) {                   // 色の覚え方。あざやかな色は色合いで、白・黒・灰色は明るさで見分ける
+  const L = Math.max(1, (r + 2 * g + b) / 4), cr = (r - g) / L, cb = (b - g) / L, mag = Math.hypot(cr, cb);
+  return mag < 0.12 ? { l: L, cr, cb, bc: 0.15, bl: 0.3, dark: L < 40 } : { l: L, cr, cb, bc: Math.max(0.1, 0.4 * mag), bl: 0.55, dark: false };
+}
+
+// ある位置のまわり（半径 rad）で目印の色の点を集め、その中心を求める。数回くり返して、色のかたまりの中心へ寄せる
+function mkCentre(c, cx, cy, rad, need) {
+  const w = mf.w, h = mf.h;
+  let n = 0;
+  for (let it = 0; it < 4; it++) {
+    const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(w - 1, Math.ceil(cx + rad)), y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(h - 1, Math.ceil(cy + rad));
+    let sw = 0, sx = 0, sy = 0;
+    n = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > rad * rad) continue;
+      const D = mkD((y * w + x) * 4, c);
+      if (D >= 1) continue;
+      const wt = 1 - D * D;                    // 色が近い点ほど重く数える（位置を細かく求めるため）
+      sw += wt; sx += wt * x; sy += wt * y; n++;
+    }
+    if (n < need) return null;
+    const nx = sx / sw, ny = sy / sw, mv = Math.hypot(nx - cx, ny - cy);
+    cx = nx; cy = ny;
+    if (mv < 0.05) break;
+  }
+  return [cx, cy, n];
+}
+
+function mkFind(m) {                          // 目印1個を、前の位置の近くでさがす。見つからない間は、さがす範囲を広げる
+  const r = Math.max(1.5, m.rad / mf.k), need = Math.max(3, 0.25 * Math.PI * r * r);
+  const pred = s2p([m.raw[0] + m.v[0], m.raw[1] + m.v[1]]);
+  const R = Math.min(Math.max(mf.w, mf.h), r * 2.5 + 4 + m.miss * 4), w = mf.w, h = mf.h;
+  const x0 = Math.max(0, Math.floor(pred[0] - R)), x1 = Math.min(w - 1, Math.ceil(pred[0] + R)), y0 = Math.max(0, Math.floor(pred[1] - R)), y1 = Math.min(h - 1, Math.ceil(pred[1] + R));
+  const tried = [];
+  for (let attempt = 0; attempt < 6; attempt++) {
+    let best = -1, bd = 1e18;                  // 見込みの位置にいちばん近い、目印の色の点から始める
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const dd = (x - pred[0]) * (x - pred[0]) + (y - pred[1]) * (y - pred[1]);
+      if (dd >= bd || dd > R * R) continue;
+      if (tried.some((t) => (x - t[0]) * (x - t[0]) + (y - t[1]) * (y - t[1]) < 4 * r * r + 9)) continue;   // すでに調べて外れた所はとばす
+      if (mkD((y * w + x) * 4, m.c) < 1) { bd = dd; best = y * w + x; }
+    }
+    if (best < 0) return null;
+    const bx = best % w, by = (best / w) | 0, got = mkCentre(m.c, bx, by, r * 1.8 + 2, need);
+    // 大きすぎる面や、ほとんどかくれた点は目印として使わない
+    if (got && got[2] < 6 * Math.PI * r * r + 30 && got[2] * mf.k * mf.k > 0.3 * m.area) return got;
+    tried.push([bx, by]);
+  }
+  return null;
+}
+
+function mkRegister(sp) {                     // 画面でさわった所の色の点を、目印として登録する
+  if (mk.list.length >= 3) { toast('目印は3個までです。'); return; }
+  if (!mkGrab()) { toast('カメラの映像がまだ出ていません。'); return; }
+  const p = s2p(sp), w = mf.w, h = mf.h, px = Math.round(p[0]), py = Math.round(p[1]);
+  if (px < 2 || py < 2 || px >= w - 2 || py >= h - 2) { toast('画面のはしすぎます。もう少し内側の点をさわってください。'); return; }
+  let r = 0, g = 0, b = 0;
+  for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const i = ((py + v) * w + px + u) * 4; r += mf.d[i]; g += mf.d[i + 1]; b += mf.d[i + 2]; }
+  let c = mkModel(r / 9, g / 9, b / 9);
+  // さわった点から、同じ色がつながっている範囲を広げて、点の大きさと中心を求める
+  const lim = 46, seen = new Uint8Array((2 * lim + 1) * (2 * lim + 1)), stack = [[px, py]];
+  let n = 0, sx = 0, sy = 0, sr = 0, sg = 0, sb = 0, edge = false;
+  seen[lim * (2 * lim + 1) + lim] = 1;
+  while (stack.length) {
+    const [x, y] = stack.pop(), i = (y * w + x) * 4;
+    n++; sx += x; sy += y; sr += mf.d[i]; sg += mf.d[i + 1]; sb += mf.d[i + 2];
+    for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const X = x + u, Y = y + v, dx = X - px, dy = Y - py;
+      if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+      if (Math.abs(dx) > lim || Math.abs(dy) > lim) { edge = true; continue; }
+      const q = (dy + lim) * (2 * lim + 1) + dx + lim;
+      if (seen[q]) continue;
+      seen[q] = 1;
+      if (mkD((Y * w + X) * 4, c) < 1) stack.push([X, Y]);
+    }
+  }
+  if (n < 4) { toast('点が小さすぎて登録できません。もう少し大きな点にするか、画面を拡大してください。'); return; }
+  if (edge || n > 2600) { toast('まわりと色の区別が付きません。まわりと違う、はっきりした色の点をさわってください。'); return; }
+  c = mkModel(sr / n, sg / n, sb / n);
+  const pos = p2s([sx / n, sy / n]);
+  if (mk.list.some((m) => Math.hypot(m.raw[0] - pos[0], m.raw[1] - pos[1]) < 6 * mf.k)) { toast('その点は、もう登録してあります。'); return; }
+  mk.list.push({ c, rad: Math.sqrt(n / Math.PI) * mf.k, area: n * mf.k * mf.k, raw: pos.slice(), s: pos.slice(), ref: pos.slice(), v: [0, 0], ok: true, miss: 0 });
+  mk.on = true;
+  mkRebase(); mkRings(); render();
+  toast(`目印を登録しました（${mk.list.length}個目）。`);
+  if (!mk.run) { mk.run = true; mkSchedule(); }
+}
+
+function mkRebase() {                         // 今の目印の位置と、今の絵・枠の状態を「基準」として覚え直す
+  for (const m of mk.list) m.ref = m.s.slice();
+  mk.m = [1, 0]; mk.t = [0, 0];
+  mk.base = { pin: st.pin, st: { x: st.x, y: st.y, s: st.s, r: st.r }, corners: corners.map((p) => p.slice()), nf: { x: nf.x, y: nf.y, w: nf.w, l: nf.l, r: nf.r } };
+}
+
+function mkSolve() {                          // 基準の位置から今の位置への動き（移動・回転・大きさ）を、見えている目印から求める
+  const F = mk.list.filter((m) => m.ok && m.use !== false);
+  if (!F.length) return false;
+  if (F.length === 1) {                        // 1個だけのときは、回転と大きさは前のままにして、移動だけを合わせる
+    const [mr, mi] = mk.m, R = F[0].ref, C = F[0].s;
+    mk.t = [C[0] - (mr * R[0] - mi * R[1]), C[1] - (mi * R[0] + mr * R[1])];
+    return true;
+  }
+  let rx = 0, ry = 0, cx = 0, cy = 0;
+  for (const m of F) { rx += m.ref[0]; ry += m.ref[1]; cx += m.s[0]; cy += m.s[1]; }
+  rx /= F.length; ry /= F.length; cx /= F.length; cy /= F.length;
+  let a = 0, b = 0, den = 0;                   // 目印どうしの並び方の変わり具合から、回転と大きさの変化を求める
+  for (const m of F) {
+    const ux = m.ref[0] - rx, uy = m.ref[1] - ry, vx = m.s[0] - cx, vy = m.s[1] - cy;
+    a += vx * ux + vy * uy; b += vy * ux - vx * uy; den += ux * ux + uy * uy;
+  }
+  if (den < 1) return false;
+  const mr = a / den, mi = b / den, sc = Math.hypot(mr, mi);
+  if (sc < 0.3 || sc > 3.5) return false;      // 急に何倍にもなるような動きは、見間違いとして使わない
+  mk.m = [mr, mi]; mk.t = [cx - (mr * rx - mi * ry), cy - (mi * rx + mr * ry)];
+  return true;
+}
+
+function mkApply() {                          // 求めた動きを、絵と爪の枠に当てはめる
+  const b = mk.base, [mr, mi] = mk.m, [tx, ty] = mk.t, sc = Math.hypot(mr, mi), da = Math.atan2(mi, mr) * 180 / Math.PI;
+  const W = stage.clientWidth, H = stage.clientHeight, T = ([x, y]) => [mr * x - mi * y + tx, mi * x + mr * y + ty];
+  if (b.nf.w) { const c = T([b.nf.x, b.nf.y]); nf.x = c[0]; nf.y = c[1]; nf.w = b.nf.w * sc; nf.l = b.nf.l * sc; nf.r = wrap(b.nf.r + da); drawNail(); }
+  if (!src) return;
+  if (st.pin && b.pin && b.corners.length === 4) { corners = b.corners.map(T); updatePaper(); }
+  else if (!st.pin) {
+    const c = T([b.st.x + W / 2, b.st.y + H / 2]);
+    st.x = c[0] - W / 2; st.y = c[1] - H / 2; st.s = b.st.s * sc; st.r = wrap(b.st.r + da);
+    placePic();
+  }
+}
+
+function mkRings() {                          // 目印の場所に輪を出す（追えている間は水色、見失うと赤の点線）
+  const svg = $('mkS');
+  while (svg.childElementCount > mk.list.length) svg.lastElementChild.remove();
+  while (svg.childElementCount < mk.list.length) svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'circle'));
+  mk.list.forEach((m, i) => {
+    const c = svg.children[i];
+    c.setAttribute('cx', m.s[0].toFixed(1)); c.setAttribute('cy', m.s[1].toFixed(1)); c.setAttribute('r', (m.rad + 6 / vz).toFixed(1));
+    c.setAttribute('class', m.ok ? '' : 'lost');
+  });
+}
+
+function mkStep() {                           // 1コマ分：目印をさがし、動きを求めて当てはめる
+  let state = '';
+  for (const m of mk.list) {
+    const got = mkFind(m);
+    if (got) {
+      const pos = p2s(got), was = m.ok;
+      m.v = was && m.miss === 0 ? [pos[0] - m.raw[0], pos[1] - m.raw[1]] : [0, 0];
+      m.raw = pos; m.ok = true; m.miss = 0;
+      m.part = got[2] * mf.k * mf.k < 0.62 * m.area;     // 筆などで一部がかくれている（中心が少しずれている）
+      const d = Math.hypot(pos[0] - m.s[0], pos[1] - m.s[1]) * vz;      // 画面上で何点動いたか
+      const a = was ? clamp((d - 0.3) / 3, 0.2, 1) : 1;                 // 止まっているときは細かいゆれをおさえ、動いたらすぐ付いていく
+      m.s[0] += a * (pos[0] - m.s[0]); m.s[1] += a * (pos[1] - m.s[1]);
+    } else { m.ok = false; m.miss++; m.v = [0, 0]; }
+    state += m.ok ? '1' : '0';
+  }
+  // 一部がかくれた点は、ほかに全部見えている点が2個以上あれば、動きの計算から外す
+  const full = mk.list.filter((m) => m.ok && !m.part).length;
+  for (const m of mk.list) m.use = m.ok && (!m.part || full < 2);
+  if (mkSolve()) mkApply();
+  mkRings();
+  return state;
+}
+
+function mkSchedule() { if (cam.requestVideoFrameCallback) cam.requestVideoFrameCallback(mkTick); else requestAnimationFrame(mkTick); }
+let mkState = '';
+function mkTick() {
+  if (!mk.on) { mk.run = false; return; }
+  mkSchedule();
+  const now = performance.now();
+  if (cs || se || mx || now - mk.last < 25) return;        // ほかの画面を開いている間は休む。調べるのは1秒に約30回まで
+  mk.last = now;
+  if (!mkGrab()) return;
+  const state = mkStep();
+  if (state !== mkState) { mkState = state; render(); }     // 説明や上の点の色の切り替えは、状態が変わったときだけ行う
+}
+$('mkReg').onclick = () => {
+  mk.reg = !mk.reg; nf.edit = false; pts.clear();
+  if (mk.reg) setFold(true);                   // 映像が見えるように操作らんを閉じる
+  drawNail(); render();
+};
+$('tipDone').onclick = () => { nf.edit = false; mk.reg = false; pts.clear(); drawNail(); render(); };   // 枠の調整や目印の登録を終える
+$('mkClr').onclick = () => { mk.list = []; mk.on = false; mk.reg = false; mkState = ''; mkRings(); render(); };
+
 /* ---------- 指での操作 ---------- */
 const pts = new Map();
 const wrap = (deg) => ((deg + 180) % 360 + 360) % 360 - 180;
 
 stage.addEventListener('pointerdown', (e) => {
+  if (mk.reg) { if (!st.lock) mkRegister(sxy(e)); return; }           // 目印を登録している間は、さわった所の色の点を登録する
   if (nf.edit ? st.lock : (!src || st.lock || st.hide)) return;      // 爪の枠を動かしている間は、絵がなくても枠を動かせる
   if (pts.size >= 2) return;
   stage.setPointerCapture(e.pointerId);
@@ -1321,7 +1562,7 @@ for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEvent
 /* ---------- 操作らん ---------- */
 $('pick').onclick = () => $('file').click();
 $('file').onchange = (e) => { const f = e.target.files[0]; if (f) loadImage(f); e.target.value = ''; };
-$('lock').onclick = () => { st.lock = !st.lock; if (st.lock) nf.edit = false; pts.clear(); drawNail(); render(); };
+$('lock').onclick = () => { st.lock = !st.lock; if (st.lock) { nf.edit = false; mk.reg = false; } pts.clear(); drawNail(); render(); };
 $('hide').onclick = () => { st.hide = !st.hide; pts.clear(); render(); };
 $('op').oninput = (e) => { st.op = e.target.value / 100; render(); };
 $('size').oninput = (e) => { st.s = Math.pow(4, e.target.value / 100); render(); };
