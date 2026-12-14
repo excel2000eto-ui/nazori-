@@ -49,7 +49,7 @@
   #bottom { position:absolute; left:0; right:0; bottom:0; background:var(--panel); border-top:1px solid var(--line);
     -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     padding:0 calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
-  #panel { padding:10px 2px 4px; max-height:42vh; overflow-y:auto; touch-action:pan-y; }
+  #panel { padding:10px 2px 4px; max-height:46vh; overflow-y:auto; touch-action:pan-y; }
   #panel.closed { display:none; }
   .pane { display:none; } .pane.on { display:block; }
   .row { display:flex; align-items:center; gap:10px; min-height:44px; }
@@ -176,7 +176,6 @@
       <div class="row"><label for="fea">ふちのぼかし</label><input id="fea" type="range" min="0" max="100" value="0" disabled><output id="feaV"></output></div>
     </div>
     <div class="pane" data-pane="nail">
-      <p class="lead">爪のように小さく動きやすい物に描くための道具です。「カメラ」の「画面の拡大」と一緒に使います。</p>
       <div class="sub">爪の枠<small>爪の形の目印を画面に出します</small></div>
       <div class="btns"><button id="nailOn">爪の枠を出す</button><button id="nailEdit" disabled>枠を動かす</button></div>
       <div class="btns"><button id="nailFit" disabled>絵を枠に合わせる</button><button id="nailClip" disabled>枠の中だけ見せる</button></div>
@@ -186,8 +185,9 @@
         <div class="row"><label for="nailT">先の丸み</label><input id="nailT" type="range" min="0" max="100" value="60" disabled><output id="nailTV"></output></div>
         <div class="row"><label for="nailC">根元の丸み</label><input id="nailC" type="range" min="0" max="100" value="25" disabled><output id="nailCV"></output></div>
       </details>
-      <div class="sub">目印で追いかける<small>色の点の動きに、絵と枠を付いていかせます</small></div>
-      <div class="btns"><button id="mkReg">目印を登録</button><button id="mkClr" disabled>目印を消す</button></div>
+      <div class="sub">動きに付いていかせる<small>どちらか一方を使います</small></div>
+      <div class="btns"><button id="otBtn" disabled>爪の輪かくを追う</button></div>
+      <div class="btns"><button id="mkReg">色の点を目印にする</button><button id="mkClr" disabled>目印を消す</button></div>
       <p class="note" id="mkMsg"></p>
     </div>
     <div class="pane" data-pane="cam">
@@ -273,17 +273,24 @@ function placePic() {                         // 絵を、今の位置・大き�
 }
 function render() {
   if (mk.on) mkRebase();                       // 手で動かした結果を、目印の追いかけの新しい基準にする
+  if (ot.on) otRebase();
   placePic();
   const showH = st.pin && !st.lock && !st.hide && !nf.edit && !mk.reg;
   paper.classList.toggle('quiet', !showH);
   for (const h of handles) h.style.display = showH ? 'block' : 'none';
   $('tip').style.display = showH || nf.edit || mk.reg ? 'block' : 'none';
   const allLost = mk.on && mk.list.every((m) => !m.ok);
-  $('mkDot').className = mk.on ? (allLost ? 'on lost' : 'on') : '';
+  const otLost = ot.on && ot.lost > 8;
+  $('mkDot').className = mk.on ? (allLost ? 'on lost' : 'on') : ot.on ? (otLost ? 'on lost' : 'on') : '';
+  $('otBtn').classList.toggle('on', ot.on);  $('otBtn').disabled = !nf.on || st.lock;
+  $('otBtn').textContent = ot.on ? '輪かくを追うのをやめる' : '爪の輪かくを追う';
   $('mkReg').classList.toggle('on', mk.reg);  $('mkReg').disabled = st.lock;
   $('mkClr').disabled = !mk.list.length;
-  $('mkMsg').textContent = !mk.list.length
-    ? '指のそばに色のはっきりした点（シールなど）を2〜3個付け、「目印を登録」を押して、画面でその点をさわります。'
+  $('mkMsg').textContent = ot.on
+    ? (otLost ? '爪を見失っています。爪を枠の近くに戻すと、自動で再開します。' : `爪の輪かくを追いかけています（輪かくの ${Math.round(100 * ot.use / ot.M)}% を手がかりにしています）。`)
+    : ot.msg ? ot.msg
+    : !mk.list.length
+    ? '輪かく：枠を爪に合わせてから押します。色の点：青や緑の点を2〜3個付け、押してから画面でさわります。'
     : allLost ? '目印を見失っています。目印が映るようにしてください。見つかれば自動で再開します。'
     : `目印 ${mk.list.length} 個を追いかけています（上の緑の点が目印です）。${mk.list.length === 1 ? '1個のときは、移動だけに付いていきます。' : ''}`;
   $('tipDone').style.display = nf.edit || mk.reg ? '' : 'none';
@@ -293,10 +300,10 @@ function render() {
     ? '枠を指1本で動かし、指2本で大きさと向きを変えて、爪の形に合わせます。'
     : '丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。';
   $('nailOn').classList.toggle('on', nf.on);    $('nailOn').textContent = nf.on ? '爪の枠を消す' : '爪の枠を出す';
-  $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock;
+  $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock || ot.on;
   $('nailClip').classList.toggle('on', nf.clip); $('nailClip').disabled = !nf.on;
   $('nailFit').disabled = !nf.on || !src || st.lock;
-  $('nailW').disabled = $('nailT').disabled = $('nailC').disabled = !nf.on || st.lock;
+  $('nailW').disabled = $('nailT').disabled = $('nailC').disabled = !nf.on || st.lock || ot.on;   // 輪かくを追っている間は、枠の形を変えない
   $('nailC').value = Math.round(nf.c * 100);        $('nailCV').textContent = Math.round(nf.c * 100) + '%';
   const nw = nf.l ? Math.round(100 * nf.w / nf.l) : 70;       // 枠の太さ：長さに対する横幅の割合
   $('nailW').value = nw; $('nailWV').textContent = nw + '%';
@@ -1276,7 +1283,7 @@ function drawNail() {
 $('nailOn').onclick = () => {
   nf.on = !nf.on;
   if (nf.on && !nf.w) initNail();
-  if (!nf.on) nf.edit = false;
+  if (!nf.on) { nf.edit = false; ot.on = false; }
   pts.clear(); drawNail(); render();
 };
 $('nailEdit').onclick = () => {
@@ -1445,10 +1452,10 @@ function mkSolve() {                          // 基準の位置から今の位�
   return true;
 }
 
-function mkApply() {                          // 求めた動きを、絵と爪の枠に当てはめる
-  const b = mk.base, [mr, mi] = mk.m, [tx, ty] = mk.t, sc = Math.hypot(mr, mi), da = Math.atan2(mi, mr) * 180 / Math.PI;
+function followApply(b, mr, mi, tx, ty, moveNail) {   // 求めた動き（移動・回転・大きさ）を、絵（と爪の枠）に当てはめる
+  const sc = Math.hypot(mr, mi), da = Math.atan2(mi, mr) * 180 / Math.PI;
   const W = stage.clientWidth, H = stage.clientHeight, T = ([x, y]) => [mr * x - mi * y + tx, mi * x + mr * y + ty];
-  if (b.nf.w) { const c = T([b.nf.x, b.nf.y]); nf.x = c[0]; nf.y = c[1]; nf.w = b.nf.w * sc; nf.l = b.nf.l * sc; nf.r = wrap(b.nf.r + da); drawNail(); }
+  if (moveNail && b.nf.w) { const c = T([b.nf.x, b.nf.y]); nf.x = c[0]; nf.y = c[1]; nf.w = b.nf.w * sc; nf.l = b.nf.l * sc; nf.r = wrap(b.nf.r + da); drawNail(); }
   if (!src) return;
   if (st.pin && b.pin && b.corners.length === 4) { corners = b.corners.map(T); updatePaper(); }
   else if (!st.pin) {
@@ -1457,6 +1464,7 @@ function mkApply() {                          // 求めた動きを、絵と爪�
     placePic();
   }
 }
+function mkApply() { followApply(mk.base, mk.m[0], mk.m[1], mk.t[0], mk.t[1], true); }
 
 function mkRings() {                          // 目印の場所に輪を出す（追えている間は水色、見失うと赤の点線）
   const svg = $('mkS');
@@ -1494,23 +1502,208 @@ function mkStep() {                           // 1コマ分：目印をさがし
 
 function mkSchedule() { if (cam.requestVideoFrameCallback) cam.requestVideoFrameCallback(mkTick); else requestAnimationFrame(mkTick); }
 let mkState = '';
-function mkTick() {
-  if (!mk.on) { mk.run = false; return; }
+function mkTick() {                           // 色の点か、爪の輪かくか、使っている方を1コマ分進める
+  if (!mk.on && !ot.on) { mk.run = false; return; }
   mkSchedule();
   const now = performance.now();
   if (cs || se || mx || now - mk.last < 25) return;        // ほかの画面を開いている間は休む。調べるのは1秒に約30回まで
   mk.last = now;
   if (!mkGrab()) return;
-  const state = mkStep();
+  const state = mk.on ? mkStep() : otStep();
   if (state !== mkState) { mkState = state; render(); }     // 説明や上の点の色の切り替えは、状態が変わったときだけ行う
 }
 $('mkReg').onclick = () => {
   mk.reg = !mk.reg; nf.edit = false; pts.clear();
+  if (mk.reg && ot.on) { ot.on = false; ot.msg = ''; }      // 色の点と輪かくは、どちらか一方だけを使う
   if (mk.reg) setFold(true);                   // 映像が見えるように操作らんを閉じる
   drawNail(); render();
 };
 $('tipDone').onclick = () => { nf.edit = false; mk.reg = false; pts.clear(); drawNail(); render(); };   // 枠の調整や目印の登録を終える
 $('mkClr').onclick = () => { mk.list = []; mk.on = false; mk.reg = false; mkState = ''; mkRings(); render(); };
+
+/* ---------- 爪の輪かくを追う（目印なし） ---------- */
+// 枠のふちに沿って「爪の外側の色」を場所ごとに覚え、外側の色が終わる所（＝爪の輪かく）を毎コマさがす。
+// 手がかりを外側の色にするのは、描いている間に爪の中の色が絵の具で変わるためである。
+const ot = { on: false, M: 64, pts: null, use: 0, pose: null, base: null, lost: 0, msg: '' };
+let cL = 0, cR = 0, cB = 0;                    // 直前に調べた位置の明るさと色合い
+function mcol(x, y) {                         // 調べる映像のある位置の色（点と点の間はなめらかにつなぐ）
+  const w = mf.w, h = mf.h;
+  if (!(x >= 0 && y >= 0 && x < w - 1 && y < h - 1)) return false;
+  const d = mf.d, x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = (y0 * w + x0) * 4, j = i + w * 4;
+  const a = (1 - fx) * (1 - fy), b = fx * (1 - fy), c = (1 - fx) * fy, e = fx * fy;
+  const r = d[i] * a + d[i + 4] * b + d[j] * c + d[j + 4] * e, g = d[i + 1] * a + d[i + 5] * b + d[j + 1] * c + d[j + 5] * e, bl = d[i + 2] * a + d[i + 6] * b + d[j + 2] * c + d[j + 6] * e;
+  cL = Math.max(1, (r + 2 * g + bl) / 4); cR = (r - g) / cL; cB = (bl - g) / cL;
+  return true;
+}
+const otFloor = (l) => 14 * clamp((90 - l) / 60, 0, 1);      // 明るさの差の量の下限。背景が暗いときだけ付ける
+// 外側の色からの離れ具合（1未満なら外側の色）。
+// 暗い所は、色合いの値が大きくゆれ、明るさも割合で見ると差が大きく出る。そこで暗いほど色合いをゆるく見て、明るさには差の「量」の下限を付ける
+function otD(m) {
+  const dk = Math.max(1, 70 / Math.min(cL, m.l)), bc = m.bc * dk;
+  return Math.max(Math.abs(cR - m.cr) / bc, Math.abs(cB - m.cb) / bc, Math.abs(cL - m.l) / (m.bl * m.l + otFloor(m.l)));
+}
+
+function otOutline() {                        // 枠の線の上に点を並べる（枠の中心からの位置と、外向きの向き。枠を回す前の形で）
+  const a = nf.w / 2, hl = nf.l / 2, cd = Math.min((0.12 + 0.95 * nf.c) * a, nf.l * 0.45), td = Math.min((0.15 + 0.95 * nf.t) * a, nf.l - cd - 2);
+  const side = Math.max(0, nf.l - cd - td), arcT = Math.PI * (a + td) / 2, arcC = Math.PI * (a + cd) / 2, total = 2 * side + arcT + arcC, out = [];
+  for (let k = 0; k < ot.M; k++) {
+    let u = (k + 0.5) / ot.M * total;
+    if (u < side) { out.push([-a, hl - cd - u, -1, 0, 0]); continue; }                   // 左のわき（根元から先へ）。5つ目の数は、どの辺かの番号
+    u -= side;
+    if (u < arcT) { const th = Math.PI + Math.PI * u / arcT, cx = Math.cos(th), sn = Math.sin(th), n = Math.hypot(cx / a, sn / td); out.push([a * cx, -hl + td + td * sn, cx / a / n, sn / td / n, 1]); continue; }   // 先の丸み
+    u -= arcT;
+    if (u < side) { out.push([a, -hl + td + u, 1, 0, 2]); continue; }                    // 右のわき
+    u -= side;
+    const th = Math.PI * u / arcC, cx = Math.cos(th), sn = Math.sin(th), n = Math.hypot(cx / a, sn / cd);
+    out.push([a * cx, hl - cd + cd * sn, cx / a / n, sn / cd / n, 3]);                   // 根元の丸み
+  }
+  return out;
+}
+function otPlace(o, P) {                      // 枠の上の点を、調べる映像の上の位置と向きに直す
+  const c = Math.cos(P.r * Math.PI / 180), sn = Math.sin(P.r * Math.PI / 180), k = P.l / ot.l0;   // k：覚えたときの大きさに対する今の大きさ
+  const p = s2p([P.x + k * (o[0] * c - o[1] * sn), P.y + k * (o[0] * sn + o[1] * c)]);
+  return [p[0], p[1], o[2] * c - o[3] * sn, o[2] * sn + o[3] * c];
+}
+// 1点について、外側から内側へ色を調べ、「外側の色が2点続いたあと、外側でない色が3点続く所」を輪かくとする。
+// 外側が筆や手でかくれている点は、外側の色が見つからないので自然に外れる。
+function otScan(q, m, R) {
+  const K = 2 * R + 1, D = new Float32Array(K);
+  for (let k = 0; k < K; k++) { const d = R - k; D[k] = mcol(q[0] + d * q[2], q[1] + d * q[3]) ? otD(m) : NaN; }
+  let best = null, bd = 1e9;
+  for (let k = 2; k < K - 2; k++) {
+    if (!(D[k - 2] < 1 && D[k - 1] < 1 && D[k] >= 1 && D[k + 1] >= 1 && D[k + 2] >= 1)) continue;
+    const pos = (R - k) + 1 - clamp((1 - D[k - 1]) / (D[k] - D[k - 1]), 0, 1);     // 点と点の間の細かい位置
+    if (Math.abs(pos) < bd) { bd = Math.abs(pos); best = pos; }                    // 見込みの位置にいちばん近い境目を選ぶ
+  }
+  return best;
+}
+
+function otLearn() {                          // 今の枠のまわりで、外側の色と輪かくの位置を点ごとに覚える
+  const O = otOutline(), P = { x: nf.x, y: nf.y, l: nf.l, r: nf.r }, pts = [], resL = [], resC = [];
+  for (const o of O) {                         // 1回目：枠の少し外側の色を点ごとに集め、色のばらつき（背景のざらつき）も測る
+    const q = otPlace(o, P), it = { o, q, ok: false }, sm = [];
+    for (const d of [5, 7, 9, 11]) if (mcol(q[0] + d * q[2], q[1] + d * q[3])) sm.push([cL, cR, cB]);
+    if (sm.length === 4) {
+      const l = (sm[0][0] + sm[1][0] + sm[2][0] + sm[3][0]) / 4, r = (sm[0][1] + sm[1][1] + sm[2][1] + sm[3][1]) / 4, b = (sm[0][2] + sm[1][2] + sm[2][2] + sm[3][2]) / 4;
+      it.m = { l, cr: r, cb: b };
+      const dk = Math.max(1, 70 / l);            // 暗い所の色合いのゆれは、その分だけ割り引いて数える
+      for (const v of sm) { resL.push(Math.max(0, Math.abs(v[0] - l) - otFloor(l)) / l); resC.push(Math.abs(v[1] - r) / dk, Math.abs(v[2] - b) / dk); }
+    }
+    pts.push(it);
+  }
+  const med = (a) => a.length ? a.slice().sort((p, r) => p - r)[a.length >> 1] : 0;
+  const sdL = 1.48 * med(resL), sdC = 1.48 * med(resC);      // ばらつきの目安（かたよった値にだまされにくい求め方）
+  // 背景がなめらかなら細かい色の差でも見分け、ざらついているなら広めに取る
+  const bl = clamp(4 * sdL + 0.035, 0.07, 0.24), bc = clamp(4 * sdC + 0.02, 0.035, 0.2);
+  let use = 0;
+  for (const it of pts) {                      // 2回目：内側の色が外側の色と十分ちがう点だけを、手がかりに使う
+    if (!it.m) continue;
+    it.m.bl = bl; it.m.bc = bc;
+    const q = it.q;
+    let inside = true;
+    for (const d of [-5, -8]) if (!mcol(q[0] + d * q[2], q[1] + d * q[3]) || otD(it.m) < 1.5) inside = false;
+    const d0 = inside ? otScan(q, it.m, 7) : null;
+    if (d0 !== null) { it.ok = true; it.off = d0; use++; }       // 枠と実際の輪かくのずれも覚え、以後はその形のまま追う
+    delete it.q;
+  }
+  return { pts, use };
+}
+
+function otFit(P, R) {                        // 輪かくの点の集まりから、枠の動き（移動・回転・大きさ）を求める
+  const rows = [], cp = s2p([P.x, P.y]);
+  for (const it of ot.pts) {
+    if (!it.ok) continue;
+    const q = otPlace(it.o, P), d = otScan(q, it.m, R);
+    if (d === null) continue;
+    const rx = q[0] - cp[0], ry = q[1] - cp[1];
+    rows.push([q[2], q[3], q[2] * rx + q[3] * ry, -q[2] * ry + q[3] * rx, d - it.off, it]);
+  }
+  if (rows.length < Math.max(8, 0.3 * ot.use)) return null;
+  // 輪かくが4つの辺（左・先・右・根元）のうち3つ以上で見えているときだけ、回転と大きさも求める。
+  // 片寄っているとき（一部が画面の外、または大きくかくれている）は、移動だけを合わせる
+  const seg = [0, 0, 0, 0];
+  for (const r of rows) seg[r[5].o[4]]++;
+  const full = seg.filter((v) => v >= 3).length >= 3, nU = full ? 4 : 2;
+  let x = [0, 0, 0, 0], wts = rows.map(() => 1);
+  for (let iter = 0; iter < 4; iter++) {       // 外れた点（筆や絵の具の線による間違い）の重みを下げながら、くり返し解く
+    const A = [], b = [];
+    for (let u = 0; u < nU; u++) { A.push(new Array(nU).fill(0)); b.push(0); }
+    rows.forEach((r, i) => { for (let u = 0; u < nU; u++) { b[u] += wts[i] * r[u] * r[4]; for (let v = 0; v < nU; v++) A[u][v] += wts[i] * r[u] * r[v]; } });
+    for (let u = 0; u < nU; u++) A[u][u] += 0.02 * rows.length;      // 手がかりのない向きには動かさない
+    const sol = solve(A, b);
+    if (!sol) return null;
+    x = [sol[0], sol[1], full ? sol[2] : 0, full ? sol[3] : 0];
+    wts = rows.map((r) => { const e = Math.abs(r[0] * x[0] + r[1] * x[1] + r[2] * x[2] + r[3] * x[3] - r[4]); return e < 1.2 ? 1 : e < 4 ? 1.2 / e : 0; });
+  }
+  let inl = 0;
+  const good = [];
+  rows.forEach((r, i) => { if (wts[i] >= 0.6) { inl++; good.push(r[5]); } });
+  if (inl < Math.max(8, 0.3 * ot.use) || Math.abs(x[2]) > 0.06 || Math.abs(x[3]) > 0.08) return null;   // 手がかりが少ない、または急すぎる変化は信用しない
+  return { x: P.x + x[0] * mf.k, y: P.y + x[1] * mf.k, l: P.l * (1 + x[2]), r: P.r + x[3] * 180 / Math.PI, good };
+}
+
+// 見失ったときの探し直し：枠を上下左右に少しずつずらした位置を順に試し、輪かくにいちばん多く重なる位置をさがす
+function otRecover() {
+  const P = ot.pose, lim = Math.min(80, 30 + ot.lost), step = 5, O = ot.pts.filter((it) => it.ok);
+  let best = null, bn = 0;
+  for (const dr of [0, -6, 6]) for (let dy = -lim; dy <= lim; dy += step) for (let dx = -lim; dx <= lim; dx += step) {   // 向きも少し変えて試す
+    const Q = { x: P.x + dx * mf.k, y: P.y + dy * mf.k, l: P.l, r: P.r + dr };
+    let n = 0;
+    for (let i = 0; i < O.length; i += 2) {      // 1つおきの点で、ざっと数える
+      const q = otPlace(O[i].o, Q), d = otScan(q, O[i].m, 5);
+      if (d !== null && Math.abs(d - O[i].off) < 4.5) n++;
+    }
+    if (n > bn) { bn = n; best = Q; }
+  }
+  if (!best || bn < 0.4 * O.length / 2) return null;         // 4割ほどが重なる位置がなければ、まだ見つかっていない
+  return otFit(best, 10) || otFit(best, 16);
+}
+
+function otRebase() {                         // 今の絵と枠の状態を「基準」として覚え直す
+  ot.base = { pin: st.pin, st: { x: st.x, y: st.y, s: st.s, r: st.r }, corners: corners.map((p) => p.slice()), nf: { x: nf.x, y: nf.y, w: nf.w, l: nf.l, r: nf.r } };
+}
+
+function otStep() {                           // 1コマ分：輪かくをさがし、枠と絵を動かす
+  let P = ot.pose, ok = false;
+  const R1 = Math.min(40, 12 + ot.lost * 2);   // 見失っている間は、さがす範囲を少しずつ広げる
+  let a = otFit(P, R1);
+  if (!a && ot.lost > 3 && ot.lost % 3 === 0) a = otRecover();       // 見失いが続いたら、3コマに1回、まわりを広く探し直す
+  const b = a && otFit(a, 5);
+  if (b && b.l > ot.l0 * 0.4 && b.l < ot.l0 * 2.5) {
+    ok = true; ot.pose = { x: b.x, y: b.y, l: b.l, r: b.r }; ot.lost = 0;
+    for (const it of b.good) {                 // 外側の色の変化（照明など）に、ゆっくり合わせる
+      const q = otPlace(it.o, ot.pose);
+      if (mcol(q[0] + (it.off + 6) * q[2], q[1] + (it.off + 6) * q[3]) && otD(it.m) < 1) { it.m.l += 0.05 * (cL - it.m.l); it.m.cr += 0.05 * (cR - it.m.cr); it.m.cb += 0.05 * (cB - it.m.cb); }
+    }
+    // 画面に出す枠は、止まっているときの細かいゆれをおさえ、動いたらすぐ付いていく
+    const k = ot.pose.l / nf.l, d = Math.hypot(ot.pose.x - nf.x, ot.pose.y - nf.y) * vz, al = clamp((d - 0.3) / 3, 0.25, 1);
+    nf.x += al * (ot.pose.x - nf.x); nf.y += al * (ot.pose.y - nf.y);
+    nf.r = wrap(nf.r + al * wrap(ot.pose.r - nf.r));
+    const nl = nf.l * (1 + al * (k - 1)); nf.w *= nl / nf.l; nf.l = nl;
+    drawNail();
+    const B = ot.base, sc = nf.l / B.nf.l, da = (nf.r - B.nf.r) * Math.PI / 180, mr = sc * Math.cos(da), mi = sc * Math.sin(da);
+    followApply(B, mr, mi, nf.x - (mr * B.nf.x - mi * B.nf.y), nf.y - (mi * B.nf.x + mr * B.nf.y), false);
+  } else ot.lost++;
+  return ok ? 'ok' : ot.lost > 8 ? 'lost' : 'ok';
+}
+
+$('otBtn').onclick = () => {
+  if (ot.on) { ot.on = false; ot.msg = ''; mkState = ''; render(); return; }
+  if (!mkGrab()) { ot.msg = 'カメラの映像がまだ出ていません。'; render(); return; }
+  ot.l0 = nf.l;                                // 覚えるときの枠の長さ（大きさの基準）
+  const L = otLearn();
+  if (L.use < 0.35 * ot.M) {
+    ot.msg = '爪とまわりの色の差が小さく、輪かくを追えません。枠を爪に合わせ直すか、爪とちがう色の台や布の上で試してください。色の点を目印にする方法も使えます。';
+    render(); return;
+  }
+  mk.list = []; mk.on = false; mk.reg = false; nf.edit = false; mkRings();       // 色の点と輪かくは、どちらか一方だけを使う
+  ot.pts = L.pts; ot.use = L.use; ot.msg = ''; ot.lost = 0;
+  ot.pose = { x: nf.x, y: nf.y, l: nf.l, r: nf.r };
+  // 覚えた枠の形（太さ・丸み）は、追っている間は変えない。大きさは長さ l で表し、太さは同じ割合で変える
+  ot.on = true; mkState = 'ok';
+  otRebase(); render();
+  if (!mk.run) { mk.run = true; mkSchedule(); }
+};
 
 /* ---------- 指での操作 ---------- */
 const pts = new Map();
