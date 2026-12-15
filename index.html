@@ -76,6 +76,26 @@
     border:3px solid #5ac8fa; background:rgba(90,200,250,.18); box-shadow:0 0 0 1px rgba(0,0,0,.6); transform:scale(calc(1 / var(--z, 1))); }
   .ph::after { content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:#5ac8fa; }
   #plS { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; display:none; }
+  #plS path { fill:none; stroke:#5ac8fa; stroke-width:calc(1px / var(--z, 1)); opacity:.55; }
+  .cards { display:flex; gap:8px; padding:4px 0; }
+  .card { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 4px 7px; min-height:98px; white-space:normal; line-height:1.3; }
+  .card svg { width:72px; height:46px; flex:none; }
+  .card b { font-size:13px; } .card small { font-size:11px; color:var(--sub); }
+  .card.on small { color:inherit; }
+  #plRow { display:none; } #plRow.on { display:flex; }
+  #plRow select { flex:1.4 1 0; }
+  #plInfo { white-space:pre-line; margin:2px 0; }
+  #plInfo.warn { color:var(--acc); }
+  .fig { display:block; width:100%; height:auto; margin:4px 0; }
+  .fig text { font:11px -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; fill:#f2f2f0; }
+  .topv { text-align:center; font-size:10.5px; color:var(--sub); line-height:1.3; flex:none; }
+  .topv canvas { display:block; margin:0 auto 2px; border-radius:6px; background:#0c0d10; border:1px solid var(--line); }
+  #tip.figrow { display:flex !important; gap:10px; align-items:center; text-align:left; }
+  #tip.figrow button { margin:6px 0 0; }
+  #plTopB { position:absolute; right:10px; top:calc(62px + env(safe-area-inset-top)); display:none; pointer-events:none;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 6px 4px; }
+  #loupe { position:fixed; width:124px; height:124px; border-radius:50%; display:none; pointer-events:none; z-index:20;
+    border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.7), 0 4px 14px rgba(0,0,0,.5); background:#111; }
   #plS polygon { fill:none; stroke:#5ac8fa; stroke-width:calc(1.5px / var(--z, 1)); filter:drop-shadow(0 0 1px #000); }
   #mkS { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
   #mkS circle { fill:none; stroke:#5ac8fa; stroke-width:calc(2px / var(--z, 1)); filter:drop-shadow(0 0 1px #000); }
@@ -142,7 +162,7 @@
   <div id="clipW"><div id="paper"><canvas id="pic"></canvas></div></div>
   <svg id="nail"><path id="nailP"></path><path id="nailG"></path></svg>
   <svg id="mkS"></svg>
-  <svg id="plS"><polygon points=""></polygon></svg>
+  <svg id="plS"><path id="plG" d=""></path><polygon points=""></polygon></svg>
   <div class="ph"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div>
   <div class="h"></div><div class="h"></div><div class="h"></div><div class="h"></div>
   <div id="hint"><b>なぞりたい絵を入れてください</b><span>左上の「写真を選ぶ」を押します。<br>スマホは台などに固定し、画面ごしに紙を見ながら描きます。</span></div>
@@ -155,27 +175,55 @@
   <button id="hide" disabled>絵をかくす</button>
 </div>
 
-<div id="tip"><span id="tipT"></span><button id="tipDone">終わる</button></div>
+<div id="tip"><div class="topv" id="plTopA" style="display:none"><canvas></canvas>真上から見た図</div><div><span id="tipT"></span><button id="tipDone">終わる</button></div></div>
+<div class="topv" id="plTopB"><canvas></canvas>真上から見た図</div>
+<canvas id="loupe" width="248" height="248"></canvas>
 
 <div id="bottom">
   <div id="panel">
     <div class="pane on" data-pane="pos">
       <p class="lead" id="posNote"></p>
-      <div class="btns"><button id="pin" disabled>絵の四すみを動かして合わせる</button></div>
-      <div class="btns"><button id="plBtn" disabled>斜め用：紙の面に置く</button><button id="plEdit" disabled>紙の四すみを直す</button></div>
-      <p class="note" id="plInfo" style="margin:0"></p>
+      <div class="cards">
+        <button id="pin" class="card" disabled>
+          <svg viewBox="0 0 72 46" aria-hidden="true"><polygon points="12,9 56,5 64,38 6,41" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="1.2"/><circle cx="12" cy="9" r="4" fill="#f2b63c"/><circle cx="56" cy="5" r="4" fill="#f2b63c"/><circle cx="64" cy="38" r="4" fill="#f2b63c"/><circle cx="6" cy="41" r="4" fill="#f2b63c"/></svg>
+          <b>絵の四すみを動かす</b><small>絵の形を手で自由に変える</small>
+        </button>
+        <button id="plBtn" class="card" disabled>
+          <svg viewBox="0 0 72 46" aria-hidden="true"><polygon points="22,6 50,6 66,41 6,41" fill="rgba(255,255,255,.85)"/><polygon points="28,14 44,14 50,33 22,33" fill="#f2b63c"/><circle cx="22" cy="6" r="3.5" fill="#5ac8fa"/><circle cx="50" cy="6" r="3.5" fill="#5ac8fa"/><circle cx="66" cy="41" r="3.5" fill="#5ac8fa"/><circle cx="6" cy="41" r="3.5" fill="#5ac8fa"/></svg>
+          <b id="plBtnT">紙の面に置く</b><small>斜めから見ても絵が伸びない</small>
+        </button>
+      </div>
+      <div class="btns" id="plRow"><button id="plEdit" disabled>紙の四すみを直す</button><select id="plShape" aria-label="紙の形">
+        <option value="auto">紙の形：自動</option>
+        <option value="210x297">A4 たて長</option><option value="297x210">A4 よこ長</option>
+        <option value="182x257">B5 たて長</option><option value="257x182">B5 よこ長</option>
+        <option value="148x210">A5 たて長</option><option value="210x148">A5 よこ長</option>
+        <option value="257x364">B4 たて長</option><option value="364x257">B4 よこ長</option>
+        <option value="100x148">はがき たて長</option><option value="148x100">はがき よこ長</option>
+        <option value="sq">正方形</option><option value="custom">自分で決める</option></select></div>
+      <div class="row" id="plCRow" style="display:none"><label for="plC">たての長さ</label><input id="plC" type="range" min="40" max="250" value="141"><output id="plCV"></output></div>
+      <p class="note" id="plInfo"></p>
       <div class="row"><label for="size">大きさ</label><input id="size" type="range" min="-100" max="100" value="0"><output id="sizeV"></output></div>
       <div class="row"><label for="rot">回転</label><input id="rot" type="range" min="-180" max="180" step="0.5" value="0"><output id="rotV"></output></div>
       <div class="btns"><button id="flip">左右を反転</button><button id="reset">最初の位置に戻す</button></div>
       <details id="plD">
-        <summary>斜め用：紙の形を選ぶ</summary>
-        <p class="note">「紙の面に置く」は、紙の四すみから見ている角度を計算し、絵を紙の上に本来の形のまま置きます。スマホを手前に傾けただけの見え方では、紙の形を一度選ぶと正確になります（以後は自動で求まります）。</p>
-        <div class="row"><label for="plShape">紙の形</label><select id="plShape">
-          <option value="auto">自動で求める</option>
-          <option value="0.7071">A4・B5など（たて長）</option><option value="1.4142">A4・B5など（よこ長）</option>
-          <option value="0.6757">はがき（たて長）</option><option value="1.48">はがき（よこ長）</option>
-          <option value="1">正方形</option><option value="custom">自分で決める</option></select></div>
-        <div class="row" id="plCRow" style="display:none"><label for="plC">たての長さ</label><input id="plC" type="range" min="40" max="250" value="141"><output id="plCV"></output></div>
+        <summary>図で見る：2つの置き方の違い</summary>
+        <svg class="fig" viewBox="0 0 348 150" role="img" aria-label="斜めから見たときの、2つの置き方の違い">
+          <text x="4" y="12">画面での見え方（斜めから）</text><text x="186" y="12">真上から見た描き上がり</text>
+          <polygon points="34,24 96,24 122,68 8,68" fill="rgba(255,255,255,.85)"/><polygon points="50,32 80,32 90,58 40,58" fill="#f2b63c"/>
+          <circle cx="50" cy="32" r="3" fill="#f2b63c" stroke="#000"/><circle cx="80" cy="32" r="3" fill="#f2b63c" stroke="#000"/><circle cx="90" cy="58" r="3" fill="#f2b63c" stroke="#000"/><circle cx="40" cy="58" r="3" fill="#f2b63c" stroke="#000"/>
+          <text x="4" y="82">絵の四すみを目で合わせる</text>
+          <path d="M132 46 H176" stroke="#a8adb5" stroke-width="1.5" marker-end="url(#ar)"/>
+          <rect x="196" y="20" width="44" height="60" fill="rgba(255,255,255,.85)"/><rect x="208" y="26" width="20" height="46" fill="#f2b63c"/>
+          <text x="248" y="42" fill="#f2b63c">たてに伸びる</text><text x="248" y="57">奥行きの縮み方が</text><text x="248" y="71">目では分からない</text>
+          <polygon points="34,96 96,96 122,140 8,140" fill="rgba(255,255,255,.85)"/><polygon points="52,106 78,106 85,128 45,128" fill="#f2b63c"/>
+          <circle cx="34" cy="96" r="3" fill="#5ac8fa" stroke="#000"/><circle cx="96" cy="96" r="3" fill="#5ac8fa" stroke="#000"/><circle cx="122" cy="140" r="3" fill="#5ac8fa" stroke="#000"/><circle cx="8" cy="140" r="3" fill="#5ac8fa" stroke="#000"/>
+          <path d="M132 118 H176" stroke="#a8adb5" stroke-width="1.5" marker-end="url(#ar)"/>
+          <rect x="196" y="90" width="44" height="60" fill="rgba(255,255,255,.85)"/><rect x="206" y="104" width="24" height="32" fill="#f2b63c"/>
+          <text x="248" y="110" fill="#5ac8fa">本来の形のまま</text><text x="248" y="125">紙の四すみから</text><text x="248" y="139">角度を計算する</text>
+          <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#a8adb5"/></marker></defs>
+        </svg>
+        <p class="note">下の段が「紙の面に置く」です。水色の丸を紙の四すみに合わせるだけで、絵の形は計算で決まります。スマホを手前に傾けただけの見え方では、紙の形を一度選ぶと正確になります。</p>
       </details>
       <details>
         <summary>傾きを手で付ける（細かい調整用）</summary>
@@ -344,12 +392,18 @@ function render() {
   for (const h of pHandles) h.style.display = plE ? 'block' : 'none';
   $('plS').style.display = plE ? 'block' : 'none';
   $('plBtn').classList.toggle('on', pl.on);   $('plBtn').disabled = st.lock || !src;
-  $('plBtn').textContent = pl.on ? '紙の面をやめる' : '斜め用：紙の面に置く';
+  $('plBtnT').textContent = pl.on ? '紙の面をやめる' : '紙の面に置く';
+  $('plRow').classList.toggle('on', pl.on);
   $('plEdit').classList.toggle('on', plE);    $('plEdit').disabled = st.lock || !pl.on;
   $('plShape').disabled = st.lock;            $('plShape').value = pl.shape;
   $('plCRow').style.display = pl.shape === 'custom' ? '' : 'none';
   $('plC').value = Math.round(100 / pl.custom); $('plCV').textContent = (1 / pl.custom).toFixed(2);
-  $('plInfo').textContent = pl.on ? `紙の形：よこ 1 ： たて ${(1 / pl.a).toFixed(2)}（${pl.how}）` : '';
+  $('plInfo').textContent = pl.on ? plInfoText() : '';
+  $('plInfo').classList.toggle('warn', pl.on && pl.guess);
+  $('tip').classList.toggle('figrow', plE);
+  $('plTopA').style.display = plE ? '' : 'none';
+  $('plTopB').style.display = pl.on && !plE && !st.lock && !st.hide && !nf.edit && !mk.reg ? 'block' : 'none';
+  if (pl.on) plTopDraw();
   if (plE) $('tip').style.display = 'block';
   $('tipDone').style.display = nf.edit || mk.reg || plE ? '' : 'none';
   $('tipT').textContent = plE
@@ -383,8 +437,9 @@ function render() {
     : '指1本で移動、指2本で大きさと回転。紙を斜めから見るときは「紙の面に置く」を使うと、絵が伸びません。';
   pic.style.opacity = st.hide ? 0 : st.op;
   $('op').value = Math.round(st.op * 100);            $('opV').textContent = Math.round(st.op * 100) + '%';
-  $('size').value = Math.log(st.s) / Math.log(4) * 100; $('sizeV').textContent = Math.round(st.s * 100) + '%';
-  $('rot').value = st.r;                               $('rotV').textContent = st.r.toFixed(1) + '°';
+  const vs = pl.on ? pl.s : st.s, vr = pl.on ? pl.r : st.r;        // 紙の面に置いている間は、紙の上での大きさと回転を表す
+  $('size').value = Math.log(vs) / Math.log(4) * 100; $('sizeV').textContent = Math.round(vs * 100) + '%';
+  $('rot').value = vr;                                 $('rotV').textContent = vr.toFixed(1) + '°';
   $('tx').value = st.tx;                               $('txV').textContent = st.tx + '°';
   $('ty').value = st.ty;                               $('tyV').textContent = st.ty + '°';
   $('amtV').textContent = st.amt;
@@ -392,7 +447,8 @@ function render() {
   $('lock').classList.toggle('on', st.lock);  $('lock').textContent = st.lock ? '固定中' : '固定する';
   $('hide').classList.toggle('on', st.hide);  $('hide').textContent = st.hide ? '絵を出す' : '絵をかくす';
   for (const id of ['flip', 'reset']) $(id).disabled = st.lock || !src;
-  for (const id of ['size', 'rot', 'tx', 'ty']) $(id).disabled = st.lock || !src || st.pin;
+  for (const id of ['tx', 'ty']) $(id).disabled = st.lock || !src || st.pin;
+  for (const id of ['size', 'rot']) $(id).disabled = st.lock || !src || (st.pin && !pl.on);
   $('amt').disabled = !(st.mode === 'line' || st.mode === 'linew');
   $('cropBtn').disabled = st.lock || !orig;
   $('saveBtn').disabled = !src;
@@ -496,8 +552,9 @@ handles.forEach((el, i) => {
     corners[i] = [clamp(p[0] + off[0], 0, stage.clientWidth), clamp(p[1] + off[1], 0, stage.clientHeight)];
     updatePaper();
     if (mk.on) mkRebase();
+    loupeShow(corners[i], e, [corners[(i + 3) % 4], corners[(i + 1) % 4]], '#f2b63c');
   });
-  const end = () => { off = null; };
+  const end = () => { off = null; loupeHide(); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 });
 
@@ -1441,7 +1498,7 @@ $('mixPal').onclick = () => { $('pal').classList.toggle('on'); $('mixPal').class
 // こうすると、どの角度から見ていても、描き終えた絵を真上から見たときに正しい形になる。
 // 紙の面の上の位置は、横幅を1000とした目盛りであつかう（たては、紙の縦横の比で決まる）。
 const PLW = 1000;
-const pl = { on: false, edit: false, q: [], shape: 'auto', custom: 0.7071, a: 0.7071, how: '', H: null, Hi: null, x: 0, y: 0, s: 1, r: 0 };
+const pl = { on: false, edit: false, q: [], shape: 'auto', custom: 0.7071, a: 0.7071, how: '', guess: false, mm: 0, f: 0, H: null, Hi: null, x: 0, y: 0, s: 1, r: 0 };
 const hap = (h, [x, y]) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
 const plHH = () => PLW / pl.a;                // 紙の面のたての長さ（目盛り）
 
@@ -1451,6 +1508,14 @@ function plScale() {                          // カメラの映像の長い辺�
 }
 function plFocal() {                          // 覚えてあるカメラの画角（映像の長い辺に対する割合）。なければ null
   try { const v = +localStorage.getItem('nazori.f.' + facing); return v > 0.3 && v < 4 ? v : null; } catch (e) { return null; }
+}
+function plCommit() {                         // 四すみを合わせ終えたときに、求まったカメラの画角を覚える
+  if (!pl.on || !pl.cand) return;
+  try {
+    // 紙の形を選んで求めた値は確かなので、四すみの形だけから求めた値では上書きしない
+    if (pl.cand.from === 'geo' && localStorage.getItem('nazori.fsrc.' + facing) === 'shape') return;
+    localStorage.setItem('nazori.f.' + facing, pl.cand.v); localStorage.setItem('nazori.fsrc.' + facing, pl.cand.from);
+  } catch (e) { /* 覚えられなくても続ける */ }
 }
 function plOrder(P) {                         // 4つの点を、左上から時計回りの順に並べる
   const cx = (P[0][0] + P[1][0] + P[2][0] + P[3][0]) / 4, cy = (P[0][1] + P[1][1] + P[2][1] + P[3][1]) / 4;
@@ -1474,27 +1539,63 @@ function plSolve() {
   const a2 = n2[0] * n2[0] + n2[1] * n2[1], a3 = n3[0] * n3[0] + n3[1] * n3[1];
   const ratio = (f) => Math.sqrt((a2 / (f * f) + n2[2] * n2[2]) / (a3 / (f * f) + n3[2] * n3[2]));
   const okF = (f) => f > 0.3 * L && f < 4 * L;
-  const keep = (f) => { try { localStorage.setItem('nazori.f.' + facing, (f / L).toFixed(4)); } catch (e) { /* 覚えられなくても続ける */ } };
+  // 求めた画角は、ここでは覚えない。四すみを動かしている途中の形はまだ合っていないので、合わせ終えたとき（plCommit）にだけ覚える
+  pl.cand = null;
+  const keep = (f, from) => { pl.cand = { v: +(f / L).toFixed(4), from }; };
   const stored = plFocal();
   let a, how;
+  let fUse = (stored || 0.82) * L;
+  pl.guess = false; pl.mm = 0;
   if (pl.shape !== 'auto') {
-    a = pl.shape === 'custom' ? pl.custom : +pl.shape;
+    const sz = plSize(pl.shape);
+    a = sz.a; pl.mm = sz.mm;
     how = '選んだ形を使用';
     const den = a * a * n3[2] * n3[2] - n2[2] * n2[2], f = den !== 0 ? Math.sqrt(Math.max(0, (a2 - a * a * a3) / den)) : 0;
-    if ((p2 > 0.05 || p3 > 0.05) && okF(f)) { keep(f); how = '選んだ形を使用。カメラの画角も覚えました'; }
+    if ((p2 > 0.05 || p3 > 0.05) && okF(f)) { keep(f, 'shape'); fUse = f; how = '選んだ形を使用。カメラの画角も求まりました'; }
   } else {
     const f2 = p2 > 0.04 && p3 > 0.04 ? -(n2[0] * n3[0] + n2[1] * n3[1]) / (n2[2] * n3[2]) : 0, fg = f2 > 0 ? Math.sqrt(f2) : 0;
-    if (okF(fg)) { a = ratio(fg); how = '四すみの形から計算'; if (p2 > 0.08 && p3 > 0.08) keep(fg); }
+    if (okF(fg)) { a = ratio(fg); fUse = fg; how = '四すみの形から計算'; if (p2 > 0.1 && p3 > 0.1) keep(fg, 'geo'); }
     else if (stored) { a = ratio(stored * L); how = '覚えたカメラの画角で計算'; }
-    else { a = ratio(0.82 * L); how = 'カメラの画角を仮の値で計算。紙の形を一度選ぶと正確になります'; }
+    else { a = ratio(0.82 * L); how = 'カメラの画角を仮の値で計算'; pl.guess = true; }
   }
-  pl.a = clamp(a || 1, 0.2, 5); pl.how = how;
+  pl.a = clamp(a || 1, 0.2, 5); pl.how = how; pl.f = fUse;
   pl.y *= plHH() / old;                        // 紙のたての長さが変わった分、絵の位置も同じ割合で動かす
   plRefresh();
+}
+function plSize(v) {                          // 選んだ紙の形から、縦横の比（よこ÷たて）と、よこ幅（ミリ。分からなければ0）を返す
+  if (v === 'custom') return { a: pl.custom, mm: 0 };
+  if (v === 'sq') return { a: 1, mm: 0 };
+  const m = /^(\d+)x(\d+)$/.exec(v);
+  if (m) return { a: m[1] / m[2], mm: +m[1] };
+  return { a: +v > 0 ? +v : 1, mm: 0 };       // 以前の形式（比だけ）で覚えた設定にも対応する
+}
+function plTilt() {                           // 紙を、真上から何度かたむいた向きから見ているか
+  if (!pl.H || !pl.f) return null;
+  const h = pl.H, cx = stage.clientWidth / 2, cy = stage.clientHeight / 2, f = pl.f;
+  const r1 = [(h[0] - cx * h[6]) / f, (h[3] - cy * h[6]) / f, h[6]], r2 = [(h[1] - cx * h[7]) / f, (h[4] - cy * h[7]) / f, h[7]];
+  const n = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]], len = Math.hypot(n[0], n[1], n[2]);
+  return len > 0 ? Math.acos(clamp(Math.abs(n[2]) / len, 0, 1)) * 180 / Math.PI : null;
+}
+function plInfoText() {                       // 今の計算の中身を、数字で知らせる
+  const t = plTilt(), L = [`紙の形：よこ 1 ： たて ${(1 / pl.a).toFixed(2)}（${pl.how}）`];
+  if (pl.guess) L.push('→ 紙の形を一度選ぶと正確になります（右の「紙の形」から）。');
+  if (t !== null) L.push(`見ている角度：真上から約 ${Math.round(t)} 度`);
+  if (src) {
+    const [bw, bh] = plBase(), fw = bw * pl.s / PLW;
+    L.push(`絵の大きさ：紙のよこ幅の ${Math.round(fw * 100)}%` + (pl.mm ? `（約 よこ${Math.round(fw * pl.mm)}mm × たて${Math.round(bh * pl.s / PLW * pl.mm)}mm）` : ''));
+  }
+  return L.join('\n');
 }
 function plRefresh() {                        // 紙の面と画面を行き来するための係数を作り直す（縦横の比は変えない）
   const q = plOrder(pl.q), R = [[0, 0], [PLW, 0], [PLW, plHH()], [0, plHH()]];
   pl.H = homog(R, q); pl.Hi = homog(q, R);
+  if (pl.H) {                                  // 紙の面に方眼を重ねる。1ますは、実際の紙の上では正方形（よこ幅の4分の1）になる
+    const g = PLW / 4, hh = plHH(), P = (x, y) => { const p = hap(pl.H, [x, y]); return p[0].toFixed(1) + ' ' + p[1].toFixed(1); };
+    let d = '';
+    for (let x = g; x < PLW - 1; x += g) d += `M ${P(x, 0)} L ${P(x, hh)} `;
+    for (let y = g; y < hh - 1; y += g) d += `M ${P(0, y)} L ${P(PLW, y)} `;
+    $('plG').setAttribute('d', d);
+  }
   pHandles.forEach((el, i) => { if (pl.q[i]) { el.style.left = pl.q[i][0] + 'px'; el.style.top = pl.q[i][1] + 'px'; } });
   $('plS').firstElementChild.setAttribute('points', q.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
 }
@@ -1509,6 +1610,7 @@ function plCorners() {                        // 紙の面の上の絵の四す�
   corners = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => hap(pl.H, [pl.x + x * c - y * sn, pl.y + x * sn + y * c]));
   st.pin = true;
   updatePaper();
+  plTopDraw();
 }
 function plGesture(prev, now, other) {        // 指の動きを紙の面の上の動きに直して、絵を動かす（形は変えない）
   if (!pl.Hi) return;
@@ -1527,6 +1629,56 @@ function plGesture(prev, now, other) {        // 指の動きを紙の面の上�
   pl.x = clamp(pl.x, -0.5 * PLW, 1.5 * PLW); pl.y = clamp(pl.y, -0.5 * plHH(), 1.5 * plHH());   // 紙から遠くへ行きすぎないようにする
   plCorners();
 }
+// 「真上から見た図」：紙と絵を、真上から見た形で小さく描く。描き上がりの形を、置く前に確かめるためのもの
+function plTopDraw() {
+  if (!pl.on || !src) return;
+  for (const id of ['plTopA', 'plTopB']) {
+    const box = $(id);
+    if (box.style.display === 'none') continue;
+    const cv = box.firstElementChild, hh = plHH(), k = Math.min(84 / PLW, 104 / hh), w = Math.round(PLW * k), h = Math.round(hh * k), d = 2;
+    if (cv.width !== (w + 8) * d || cv.height !== (h + 8) * d) { cv.width = (w + 8) * d; cv.height = (h + 8) * d; cv.style.width = w + 8 + 'px'; cv.style.height = h + 8 + 'px'; }
+    const x = cv.getContext('2d');
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w + 8, h + 8);
+    x.translate(4, 4);
+    x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, w, h);                      // 紙
+    x.save(); x.beginPath(); x.rect(0, 0, w, h); x.clip();
+    const [bw, bh] = plBase();
+    x.translate(pl.x * k, pl.y * k); x.rotate(pl.r * Math.PI / 180); x.scale(st.flip ? -1 : 1, 1);
+    x.drawImage(pic, -bw * pl.s * k / 2, -bh * pl.s * k / 2, bw * pl.s * k, bh * pl.s * k);   // 絵（今の見え方のまま）
+    x.strokeStyle = '#f2b63c'; x.lineWidth = 1; x.strokeRect(-bw * pl.s * k / 2, -bh * pl.s * k / 2, bw * pl.s * k, bh * pl.s * k);
+    x.restore();
+    x.strokeStyle = '#5ac8fa'; x.lineWidth = 1.5; x.strokeRect(0, 0, w, h);
+  }
+}
+
+// 拡大鏡：丸を動かしている間、指でかくれる角のまわりを大きく映す。紙の角にぴったり合わせるためのもの
+function loupeShow(pt, e, nbr, col) {
+  const lp = $('loupe'), x = lp.getContext('2d'), S = 248, M = 3, W = stage.clientWidth, H = stage.clientHeight;
+  const rs = 62 / (M * vz);                    // 映す範囲の半径（拡大する前の画面の上の点の数）
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#16181c'; x.fillRect(0, 0, S, S);
+  const vw = cam.videoWidth, vh = cam.videoHeight;
+  if (vw && vh) {                              // カメラの映像の、その場所を切り出して映す
+    const sc = Math.max(W / vw, H / vh), mir = cam.classList.contains('mirror');
+    const vx = vw / 2 + (mir ? -1 : 1) * (pt[0] - W / 2) / sc, vy = vh / 2 + (pt[1] - H / 2) / sc, rv = rs / sc;
+    x.save();
+    if (mir) { x.translate(S, 0); x.scale(-1, 1); }
+    try { x.drawImage(cam, vx - rv, vy - rv, 2 * rv, 2 * rv, 0, 0, S, S); } catch (err) { /* 映像がまだ出ていないときは線だけを描く */ }
+    x.restore();
+  }
+  const k = S / (2 * rs), to = (p) => [S / 2 + (p[0] - pt[0]) * k, S / 2 + (p[1] - pt[1]) * k];
+  x.lineWidth = 3; x.strokeStyle = col; x.beginPath();                    // この角から、となりの角へのびる辺
+  for (const n of nbr) { const q = to(n); x.moveTo(S / 2, S / 2); x.lineTo(q[0], q[1]); }
+  x.stroke();
+  x.lineWidth = 2; x.strokeStyle = '#fff'; x.beginPath();                 // 中心の十字（丸の正確な位置）
+  x.moveTo(S / 2 - 16, S / 2); x.lineTo(S / 2 - 4, S / 2); x.moveTo(S / 2 + 4, S / 2); x.lineTo(S / 2 + 16, S / 2);
+  x.moveTo(S / 2, S / 2 - 16); x.lineTo(S / 2, S / 2 - 4); x.moveTo(S / 2, S / 2 + 4); x.lineTo(S / 2, S / 2 + 16);
+  x.stroke();
+  const top = e.clientY - 170 > 8 ? e.clientY - 170 : e.clientY + 50;     // ふだんは指の上に、画面の上はしでは指の下に出す
+  lp.style.left = clamp(e.clientX - 62, 6, window.innerWidth - 130) + 'px'; lp.style.top = top + 'px';
+  lp.style.borderColor = col; lp.style.display = 'block';
+}
+function loupeHide() { $('loupe').style.display = 'none'; }
+
 $('plBtn').onclick = () => {
   if (pl.on) { pl.on = false; pl.edit = false; pts.clear(); render(); return; }   // やめても、絵は今の形のまま残る（四すみ合わせの状態になる）
   if (!src) return;
@@ -1536,9 +1688,10 @@ $('plBtn').onclick = () => {
   plSolve(); plReset(); plCorners();
   setFold(true); fitSize(); render();
 };
-$('plEdit').onclick = () => { pl.edit = !pl.edit; if (pl.edit) setFold(true); render(); };
-$('plShape').onchange = (e) => { pl.shape = e.target.value; if (pl.on) { plSolve(); plCorners(); } render(); };
+$('plEdit').onclick = () => { if (pl.edit) plCommit(); pl.edit = !pl.edit; if (pl.edit) setFold(true); render(); };
+$('plShape').onchange = (e) => { pl.shape = e.target.value; if (pl.on) { plSolve(); plCorners(); if (!pl.edit) plCommit(); } render(); };
 $('plC').oninput = (e) => { pl.custom = 100 / e.target.value; if (pl.on) { plSolve(); plCorners(); } render(); };
+$('plC').onchange = () => { if (pl.on && !pl.edit) plCommit(); };
 pHandles.forEach((el, i) => {
   let off = null;
   el.addEventListener('pointerdown', (e) => {
@@ -1551,8 +1704,9 @@ pHandles.forEach((el, i) => {
     const p = sxy(e);
     pl.q[i] = [clamp(p[0] + off[0], 0, stage.clientWidth), clamp(p[1] + off[1], 0, stage.clientHeight)];
     plSolve(); plCorners(); render();         // 紙の四すみを動かすたびに、角度を計算し直して絵を置き直す
+    loupeShow(pl.q[i], e, [pl.q[(i + 3) % 4], pl.q[(i + 1) % 4]], '#5ac8fa');
   });
-  const end = () => { off = null; };
+  const end = () => { off = null; loupeHide(); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 });
 
@@ -1861,7 +2015,7 @@ $('mkReg').onclick = () => {
   if (mk.reg) setFold(true);                   // 映像が見えるように操作らんを閉じる
   drawNail(); render();
 };
-$('tipDone').onclick = () => { nf.edit = false; mk.reg = false; pl.edit = false; pts.clear(); drawNail(); render(); };   // 枠の調整や目印の登録を終える
+$('tipDone').onclick = () => { if (pl.edit) plCommit(); nf.edit = false; mk.reg = false; pl.edit = false; pts.clear(); drawNail(); render(); };   // 枠の調整や目印の登録を終える
 $('mkClr').onclick = () => { mk.list = []; mk.on = false; mk.reg = false; mkState = ''; mkRings(); render(); };
 
 /* ---------- 爪の輪かくを追う（目印なし） ---------- */
@@ -2111,11 +2265,11 @@ for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEvent
 /* ---------- 操作らん ---------- */
 $('pick').onclick = () => $('file').click();
 $('file').onchange = (e) => { const f = e.target.files[0]; if (f) loadImage(f); e.target.value = ''; };
-$('lock').onclick = () => { st.lock = !st.lock; if (st.lock) { nf.edit = false; mk.reg = false; pl.edit = false; } pts.clear(); drawNail(); render(); };
+$('lock').onclick = () => { st.lock = !st.lock; if (st.lock) { if (pl.edit) plCommit(); nf.edit = false; mk.reg = false; pl.edit = false; } pts.clear(); drawNail(); render(); };
 $('hide').onclick = () => { st.hide = !st.hide; pts.clear(); render(); };
 $('op').oninput = (e) => { st.op = e.target.value / 100; render(); };
-$('size').oninput = (e) => { st.s = Math.pow(4, e.target.value / 100); render(); };
-$('rot').oninput = (e) => { st.r = +e.target.value; render(); };
+$('size').oninput = (e) => { const v = Math.pow(4, e.target.value / 100); if (pl.on) { pl.s = v; plCorners(); } else st.s = v; render(); };
+$('rot').oninput = (e) => { if (pl.on) { pl.r = +e.target.value; plCorners(); } else st.r = +e.target.value; render(); };
 $('tx').oninput = (e) => { st.tx = +e.target.value; render(); };
 $('ty').oninput = (e) => { st.ty = +e.target.value; render(); };
 $('flip').onclick = () => { st.flip = !st.flip; render(); };
