@@ -26,7 +26,7 @@
   #cam { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   #cam.mirror { transform:scaleX(-1); }
   #pic { position:absolute; left:50%; top:50%; transform-origin:center; will-change:transform, opacity; display:none; }
-  #hint { position:absolute; left:24px; right:24px; top:50%; transform:translateY(-50%); text-align:center; pointer-events:none;
+  #hint { position:absolute; left:24px; right:24px; top:30%; transform:translateY(-50%); text-align:center; pointer-events:none;
     background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
   #hint b { display:block; font-size:17px; margin-bottom:6px; }
   #hint span { color:var(--sub); font-size:14px; }
@@ -34,12 +34,38 @@
   button { font:inherit; color:var(--fg); background:rgba(255,255,255,.1); border:1px solid var(--line); border-radius:10px;
     min-height:44px; padding:0 14px; touch-action:manipulation; }
   button.on { background:var(--acc); color:var(--accfg); border-color:var(--acc); font-weight:600; }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+  .ic { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .box { border:1px solid var(--line); border-radius:12px; padding:5px 8px 3px; margin:0 0 6px; background:rgba(255,255,255,.03); }
+  .boxh { display:flex; align-items:center; gap:10px; }
+  .boxh svg.fg { width:62px; height:40px; flex:none; }
+  .boxh b { font-size:13.5px; display:block; } .boxh small { font-size:11.5px; color:var(--sub); display:block; line-height:1.35; }
+  .mcards { display:flex; gap:6px; padding:4px 0; }
+  .mcards button { flex:1 1 0; min-width:0; flex-direction:column; gap:3px; padding:5px 2px 6px; min-height:74px; font-size:12px; white-space:nowrap; }
+  .mcards svg { width:46px; height:32px; border-radius:5px; flex:none; }
+  .ends { display:flex; align-items:center; gap:6px; flex:1; min-width:0; }
+  .ends input { flex:1; min-width:0; }
+  .ends i { width:18px; height:18px; flex:none; border-radius:4px; display:block; }
+  .e-op0 { background:repeating-conic-gradient(#555 0% 25%, #333 0% 50%) 50% / 9px 9px; box-shadow:inset 0 0 0 9px rgba(242,182,60,.15); }
+  .e-op1 { background:#f2b63c; }
+  .e-fe0 { background:radial-gradient(circle, #f2b63c 0 62%, transparent 64%); }
+  .e-fe1 { background:radial-gradient(circle, #f2b63c 0 12%, transparent 70%); }
+  .e-zm0 { background:radial-gradient(circle, #cfd3da 0 28%, transparent 31%); }
+  .e-zm1 { background:radial-gradient(circle, #cfd3da 0 62%, transparent 65%); }
+  .leadf { display:flex; align-items:center; gap:10px; margin:0 0 6px; }
+  .leadf svg { width:62px; height:42px; flex:none; }
+  .leadf p { margin:0; }
+  #hsteps { display:flex; gap:6px; margin-top:12px; }
+  #hsteps div { flex:1 1 0; background:rgba(255,255,255,.06); border-radius:10px; padding:8px 2px 7px; font-size:11.5px; color:var(--fg); line-height:1.35; }
+  #hsteps .ic { width:26px; height:26px; display:block; margin:0 auto 3px; color:var(--acc); }
+  #hsteps em { font-style:normal; color:var(--acc); font-weight:700; }
   button:disabled { opacity:.4; }
 
   #top { position:absolute; left:0; right:0; top:0; display:flex; gap:8px; align-items:center;
     padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left)); pointer-events:none; }
   #top > * { pointer-events:auto; }
-  #top button { background:var(--panel); }
+  #top button { background:var(--panel); padding:0 10px; font-size:14px; gap:5px; }
+  #top .ic { width:17px; height:17px; }
   #top button.on { background:var(--acc); }
   #top .gap { flex:1; pointer-events:none; }
   #tip button { pointer-events:auto; display:block; margin:6px auto 2px; min-width:8em; background:var(--acc); color:var(--accfg); border-color:var(--acc); font-weight:600; }
@@ -78,6 +104,7 @@
   #plS { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; display:none; }
   #plS path { fill:none; stroke:#5ac8fa; stroke-width:calc(1px / var(--z, 1)); opacity:.55; }
   .cards { display:flex; gap:8px; padding:4px 0; }
+  .card, .rec, .chip, #nsteps button { }
   .card { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 4px 7px; min-height:98px; white-space:normal; line-height:1.3; }
   .card svg { width:72px; height:46px; flex:none; }
   .card b { font-size:13px; } .card small { font-size:11px; color:var(--sub); }
@@ -104,7 +131,8 @@
   #mkDot.on { display:block; } #mkDot.lost { background:#ff5a4f; }
   #nail #nailG { stroke-width:calc(1px / var(--z, 1)); stroke-dasharray:calc(5px / var(--z, 1)); opacity:.85; }
   #nail.edit #nailP { stroke-width:calc(3.5px / var(--z, 1)); stroke-dasharray:calc(9px / var(--z, 1)) calc(5px / var(--z, 1)); }
-  #tabs button { flex:1 1 auto; padding:0 4px; font-size:13px; white-space:nowrap; border-color:transparent; background:transparent; color:var(--sub); }
+  #tabs button { flex:1 1 auto; flex-direction:column; gap:1px; min-height:50px; padding:4px 2px 3px; font-size:11.5px; white-space:nowrap; border-color:transparent; background:transparent; color:var(--sub); }
+  #tabs .ic { width:21px; height:21px; }
   #tabs button.on { background:rgba(255,255,255,.12); color:var(--fg); font-weight:600; }
   #tip { position:absolute; left:10px; right:10px; top:calc(60px + env(safe-area-inset-top)); display:none; pointer-events:none; text-align:center;
     background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:13px; }
@@ -125,8 +153,10 @@
   #saveBox { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; border-radius:8px;
     background:repeating-conic-gradient(#2a2d33 0% 25%, #1f2227 0% 50%) 50% / 24px 24px; }   /* すき通った部分が分かる市松もよう */
   #saveImg { max-width:100%; max-height:100%; object-fit:contain; -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto; }
-  #recs { display:flex; gap:8px; padding:4px 0; }
-  .rec { flex:1 1 0; min-width:0; height:74px; min-height:0; padding:0; font-size:12px; color:var(--sub);
+  .recrow { display:flex; gap:8px; padding:4px 0 2px; }
+  .recrow > .rec { flex:1 1 0; flex-direction:column; gap:2px; color:var(--fg); }
+  #recs { display:flex; gap:8px; flex:4 1 0; min-width:0; }
+  .rec { flex:1 1 0; min-width:0; height:62px; min-height:0; padding:0; font-size:12px; color:var(--sub);
     background:#1a1c20 center / contain no-repeat; }
   .rec.cur { border:2px solid var(--acc); }
   .rec:disabled { opacity:.55; }
@@ -157,6 +187,7 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.6 8L20 18M8.6 16L20 6"/></symbol><symbol id="i-nail" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10"/><path d="M9.5 15.5V11.5a2.5 2.5 0 0 1 5 0v4a2.5 1.2 0 0 1-5 0z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><circle cx="16.5" cy="16.5" r="3.5"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></symbol><symbol id="i-selrect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" stroke-dasharray="3 2.5"/></symbol><symbol id="i-lasso" viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.6 8 5.6S16.5 15 12 15s-8-2.4-8-5.4S7 4 12 4z" stroke-dasharray="3 2.5"/><path d="M9 15c-1.5 2.5 0 5 2.5 5"/></symbol><symbol id="i-oval" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></symbol><symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" opacity=".45"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7l-5 5 5 5z"/><path d="M15 7l5 5-5 5z" fill="currentColor"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></symbol><symbol id="i-torch" viewBox="0 0 24 24"><path d="M8.5 3h7v4l-2 3v10h-3V10l-2-3z"/><path d="M8.5 7h7"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 0 1 13-2.5L20 8M20 4v4h-4M19 15a7.5 7.5 0 0 1-13 2.5L4 16M4 20v-4h4"/></symbol><symbol id="i-dropper" viewBox="0 0 24 24"><path d="M14 4l6 6-2.5 2.5-6-6zM13 9l-8 8v3h3l8-8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol><symbol id="i-track" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10" stroke-dasharray="3 2.5"/><path d="M15 5l5-2-1.5 5M20 3l-5 5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="13" r="2.6" fill="currentColor" stroke="none"/><circle cx="17.5" cy="7" r="2.6" fill="currentColor" stroke="none"/><circle cx="15.5" cy="18" r="2.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z"/><path d="M12 9v9M9 13l3-4 3 4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" fill="currentColor" stroke="none"/><rect x="2.5" y="3" width="19" height="19" rx="1.5" opacity=".45" stroke-dasharray="3 2.5"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 18c2-9 5-9 7-3s5 3 9-9"/></symbol><symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" stroke-dasharray="3 2.5"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11M12 11V7.5a1.5 1.5 0 0 1 3 0V12M15 12v-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.3-2.4L4 14.5a1.5 1.5 0 0 1 2.5-1.6L9 15"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-corner" viewBox="0 0 24 24"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></defs></svg>
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
   <div id="clipW"><div id="paper"><canvas id="pic"></canvas></div></div>
@@ -165,17 +196,17 @@
   <svg id="plS"><path id="plG" d=""></path><polygon points=""></polygon></svg>
   <div class="ph"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div>
   <div class="h"></div><div class="h"></div><div class="h"></div><div class="h"></div>
-  <div id="hint"><b>なぞりたい絵を入れてください</b><span>左上の「写真を選ぶ」を押します。<br>スマホは台などに固定し、画面ごしに紙を見ながら描きます。</span></div>
+  <div id="hint"><b>なぞりたい絵を入れてください</b><span>左上の「写真を選ぶ」を押します。スマホは台などに固定します。</span><div id="hsteps"><div><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg><em>1</em> 写真を選ぶ</div><div><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg><em>2</em> 紙に合わせる</div><div><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><em>3</em> 固定して描く</div></div></div>
 </div>
 
 <div id="top">
-  <button id="pick">写真を選ぶ</button>
+  <button id="pick"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg><span class="t">写真を選ぶ</span></button>
   <span class="gap"><i id="mkDot"></i></span>
-  <button id="lock" disabled>固定する</button>
-  <button id="hide" disabled>絵をかくす</button>
+  <button id="lock" disabled><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span class="t">固定する</span></button>
+  <button id="hide" disabled><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span class="t">絵をかくす</span></button>
 </div>
 
-<div id="tip"><div class="topv" id="plTopA" style="display:none"><canvas></canvas>真上から見た図</div><div><span id="tipT"></span><button id="tipDone">終わる</button></div></div>
+<div id="tip"><div class="topv" id="plTopA" style="display:none"><canvas></canvas>真上から見た図</div><div><span id="tipT"></span><button id="tipDone"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="t">終わる</span></button></div></div>
 <div class="topv" id="plTopB"><canvas></canvas>真上から見た図</div>
 <canvas id="loupe" width="248" height="248"></canvas>
 
@@ -193,7 +224,7 @@
           <b id="plBtnT">紙の面に置く</b><small>斜めから見ても絵が伸びない</small>
         </button>
       </div>
-      <div class="btns" id="plRow"><button id="plEdit" disabled>紙の四すみを直す</button><select id="plShape" aria-label="紙の形">
+      <div class="btns" id="plRow"><button id="plEdit" disabled><svg class="ic" aria-hidden="true"><use href="#i-corner"/></svg><span class="t">紙の四すみを直す</span></button><select id="plShape" aria-label="紙の形">
         <option value="auto">紙の形：自動</option>
         <option value="210x297">A4 たて長</option><option value="297x210">A4 よこ長</option>
         <option value="182x257">B5 たて長</option><option value="257x182">B5 よこ長</option>
@@ -205,7 +236,7 @@
       <p class="note" id="plInfo"></p>
       <div class="row"><label for="size">大きさ</label><input id="size" type="range" min="-100" max="100" value="0"><output id="sizeV"></output></div>
       <div class="row"><label for="rot">回転</label><input id="rot" type="range" min="-180" max="180" step="0.5" value="0"><output id="rotV"></output></div>
-      <div class="btns"><button id="flip">左右を反転</button><button id="reset">最初の位置に戻す</button></div>
+      <div class="btns"><button id="flip"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg><span class="t">左右を反転</span></button><button id="reset"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span class="t">最初の位置に戻す</span></button></div>
       <details id="plD">
         <summary>図で見る：2つの置き方の違い</summary>
         <svg class="fig" viewBox="0 0 348 150" role="img" aria-label="斜めから見たときの、2つの置き方の違い">
@@ -232,36 +263,42 @@
       </details>
     </div>
     <div class="pane" data-pane="look">
-      <p class="lead">絵の見え方を変えます。うすくすると紙と手がよく見えます。</p>
-      <div class="row"><label for="op">絵の濃さ</label><input id="op" type="range" min="0" max="100" value="50"><output id="opV"></output></div>
+      <div class="row"><label for="op">絵の濃さ</label><span class="ends"><i class="e-op0" title="うすい"></i><input id="op" type="range" min="0" max="100" value="50"><i class="e-op1" title="濃い"></i></span><output id="opV"></output></div>
+      <p class="note">左へ：うすくなり、紙と手がよく見える。右へ：濃くなり、絵がよく見える。</p>
       <div class="sub">絵の種類<small>「線だけ」は輪かくを取り出します</small></div>
-      <div class="btns" id="modes">
-        <button data-mode="photo" class="on">元の写真</button>
-        <button data-mode="gray">白黒</button>
-        <button data-mode="line">線だけ(黒)</button>
-        <button data-mode="linew">線だけ(白)</button>
+      <div class="mcards" id="modes">
+        <button data-mode="photo" class="on"><svg viewBox="0 0 46 32" aria-hidden="true"><rect width="46" height="32" fill="#7fb4e6"/><circle cx="33" cy="10" r="5" fill="#f6d24a"/><path d="M0 32L14 14l9 10 6-6 17 14z" fill="#4f9d5b"/></svg><span class="t">元の写真</span></button>
+        <button data-mode="gray"><svg viewBox="0 0 46 32" aria-hidden="true"><rect width="46" height="32" fill="#b3b3b3"/><circle cx="33" cy="10" r="5" fill="#e6e6e6"/><path d="M0 32L14 14l9 10 6-6 17 14z" fill="#6f6f6f"/></svg><span class="t">白黒</span></button>
+        <button data-mode="line"><svg viewBox="0 0 46 32" aria-hidden="true"><rect width="46" height="32" fill="#ffffff"/><circle cx="33" cy="10" r="5" fill="none" stroke="#111" stroke-width="1.6"/><path d="M0 31L14 14l9 10 6-6 16 13" fill="none" stroke="#111" stroke-width="1.6"/></svg><span class="t">線だけ(黒)</span></button>
+        <button data-mode="linew"><svg viewBox="0 0 46 32" aria-hidden="true"><rect width="46" height="32" fill="#2a2d33"/><circle cx="33" cy="10" r="5" fill="none" stroke="#ffffff" stroke-width="1.6"/><path d="M0 31L14 14l9 10 6-6 16 13" fill="none" stroke="#ffffff" stroke-width="1.6"/></svg><span class="t">線だけ(白)</span></button>
       </div>
       <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
     </div>
     <div class="pane" data-pane="cut">
-      <div class="sub">形を切る<small>絵そのものが小さくなります</small></div>
-      <div class="btns"><button id="cropBtn" disabled>絵を切り取る</button><button id="cropUndo" disabled>切り取りを戻す</button></div>
-      <div class="sub">一部だけ見せる<small>絵の大きさと位置は変わりません</small></div>
-      <div class="btns"><button id="selBtn" disabled>範囲を選ぶ</button><button id="selTog" disabled>範囲だけ表示</button><button id="selClr" disabled>範囲を消す</button></div>
-      <div class="row"><label for="fea">ふちのぼかし</label><input id="fea" type="range" min="0" max="100" value="0" disabled><output id="feaV"></output></div>
+      <div class="box">
+        <div class="boxh"><svg class="fg" viewBox="0 0 62 40" aria-hidden="true"><rect x="2" y="4" width="26" height="32" fill="none" stroke="#a8adb5" stroke-dasharray="3 2.5"/><rect x="9" y="12" width="12" height="16" fill="#f2b63c"/><path d="M31 20h8" stroke="#a8adb5" stroke-width="1.5"/><path d="M37 17l3 3-3 3" fill="none" stroke="#a8adb5" stroke-width="1.5"/><rect x="45" y="10" width="14" height="20" fill="#f2b63c"/></svg>
+          <div><b>形を切る</b><small>囲んだ所だけが残り、絵そのものが小さくなります</small></div></div>
+        <div class="btns"><button id="cropBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-crop"/></svg><span class="t">絵を切り取る</span></button><button id="cropUndo" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="t">切り取りを戻す</span></button></div>
+      </div>
+      <div class="box">
+        <div class="boxh"><svg class="fg" viewBox="0 0 62 40" aria-hidden="true"><rect x="2" y="4" width="26" height="32" fill="#f2b63c"/><path d="M31 20h8" stroke="#a8adb5" stroke-width="1.5"/><path d="M37 17l3 3-3 3" fill="none" stroke="#a8adb5" stroke-width="1.5"/><rect x="34" y="4" width="26" height="32" fill="none" stroke="#a8adb5" stroke-dasharray="3 2.5"/><rect x="42" y="13" width="11" height="14" fill="#f2b63c"/></svg>
+          <div><b>一部だけ見せる</b><small>絵の大きさと位置はそのまま。選んだ所の外を見えなくします</small></div></div>
+        <div class="btns"><button id="selBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-selrect"/></svg><span class="t">範囲を選ぶ</span></button><button id="selTog" disabled><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg><span class="t">範囲だけ表示</span></button><button id="selClr" disabled><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="t">消す</span></button></div>
+        <div class="row"><label for="fea">ふちのぼかし</label><span class="ends"><i class="e-fe0" title="くっきり"></i><input id="fea" type="range" min="0" max="100" value="0" disabled><i class="e-fe1" title="ぼかす"></i></span><output id="feaV"></output></div>
+      </div>
     </div>
     <div class="pane" data-pane="nail">
       <div id="nsteps">
-        <button data-ns="0" class="on">①映す</button><button data-ns="1">②枠</button><button data-ns="2">③絵</button><button data-ns="3">④追う</button>
+        <button data-ns="0" class="on"><svg class="ic" aria-hidden="true"><use href="#i-zoom"/></svg><span class="t">①映す</span></button><button data-ns="1"><svg class="ic" aria-hidden="true"><use href="#i-frame"/></svg><span class="t">②枠</span></button><button data-ns="2"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg><span class="t">③絵</span></button><button data-ns="3"><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">④追う</span></button>
       </div>
       <div class="nsec on" data-nsec="0">
-        <p class="lead">爪を画面の中心に置き、大きく映します。指や台は、動かないように固定します。</p>
-        <div class="row"><label for="vz2">画面の拡大</label><input id="vz2" type="range" min="1" max="6" step="0.1" value="1"><output id="vz2V"></output></div>
-        <div class="btns"><button id="torch2" disabled>ライト</button></div>
+        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M22 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.55)"/><path d="M25.5 26v-6a5.5 5.5 0 0 1 11 0v6a5.5 2.5 0 0 1-11 0z" fill="#f5d6d0"/><circle cx="31" cy="20" r="15" fill="none" stroke="#f2b63c" stroke-width="2"/><path d="M42 31l9 9" stroke="#f2b63c" stroke-width="3" stroke-linecap="round"/></svg><p class="lead">爪を画面の中心に置き、大きく映します。指や台は、動かないように固定します。</p></div>
+        <div class="row"><label for="vz2">画面の拡大</label><span class="ends"><i class="e-zm0"></i><input id="vz2" type="range" min="1" max="6" step="0.1" value="1"><i class="e-zm1"></i></span><output id="vz2V"></output></div>
+        <div class="btns"><button id="torch2" disabled><svg class="ic" aria-hidden="true"><use href="#i-torch"/></svg><span class="t">ライト</span></button></div>
       </div>
       <div class="nsec" data-nsec="1">
-        <p class="lead">爪の形の枠を出し、指で動かして爪に重ねます。</p>
-        <div class="btns"><button id="nailOn">爪の枠を出す</button><button id="nailEdit" disabled>枠を動かす</button></div>
+        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M20 42V18a11 11 0 0 1 22 0v24" fill="rgba(226,178,150,.55)"/><path d="M24 28V18a7 7 0 0 1 14 0v10a7 3 0 0 1-14 0z" fill="#f5d6d0"/><path d="M22 30V17a9 9 0 0 1 18 0v13a9 4 0 0 1-18 0z" fill="none" stroke="#f2b63c" stroke-width="1.8" stroke-dasharray="4 3"/></svg><p class="lead">爪の形の枠を出し、指で動かして爪に重ねます。</p></div>
+        <div class="btns"><button id="nailOn"><svg class="ic" aria-hidden="true"><use href="#i-frame"/></svg><span class="t">爪の枠を出す</span></button><button id="nailEdit" disabled><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg><span class="t">枠を動かす</span></button></div>
         <details>
           <summary>枠の形を変える（太さ・先と根元の丸み）</summary>
           <div class="row"><label for="nailW">枠の太さ</label><input id="nailW" type="range" min="40" max="120" value="70" disabled><output id="nailWV"></output></div>
@@ -270,41 +307,50 @@
         </details>
       </div>
       <div class="nsec" data-nsec="2">
-        <p class="lead">なぞりたい絵を入れ、枠に合わせます。指で動かして細かく直せます。</p>
-        <div class="btns"><button id="pick2">写真を選ぶ</button><button id="nailFit" disabled>絵を枠に合わせる</button></div>
-        <div class="btns"><button id="nailClip" disabled>枠の中だけ見せる</button><button id="line2" disabled>線だけにする</button></div>
-        <div class="row"><label for="op2">絵の濃さ</label><input id="op2" type="range" min="0" max="100" value="50"><output id="op2V"></output></div>
+        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M20 42V18a11 11 0 0 1 22 0v24" fill="rgba(226,178,150,.55)"/><path d="M24 28V18a7 7 0 0 1 14 0v10a7 3 0 0 1-14 0z" fill="#f5d6d0"/><circle cx="31" cy="18" r="3.5" fill="#e0508c"/><path d="M27 26c2-3 6-3 8 0" fill="none" stroke="#3a62c4" stroke-width="1.8"/><rect x="2" y="6" width="13" height="16" rx="1.5" fill="none" stroke="#a8adb5"/><path d="M16 14h5" stroke="#a8adb5" stroke-width="1.5"/><path d="M19 11.5l3 2.5-3 2.5" fill="none" stroke="#a8adb5" stroke-width="1.5"/></svg><p class="lead">なぞりたい絵を入れ、枠に合わせます。指で動かして細かく直せます。</p></div>
+        <div class="btns"><button id="pick2"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg><span class="t">写真を選ぶ</span></button><button id="nailFit" disabled><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg><span class="t">絵を枠に合わせる</span></button></div>
+        <div class="btns"><button id="nailClip" disabled><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span class="t">枠の中だけ見せる</span></button><button id="line2" disabled><svg class="ic" aria-hidden="true"><use href="#i-line"/></svg><span class="t">線だけにする</span></button></div>
+        <div class="row"><label for="op2">絵の濃さ</label><span class="ends"><i class="e-op0"></i><input id="op2" type="range" min="0" max="100" value="50"><i class="e-op1"></i></span><output id="op2V"></output></div>
       </div>
       <div class="nsec" data-nsec="3">
-        <p class="lead">爪が動いても、絵と枠が付いていくようにします。どちらか一方を使います。</p>
-        <div class="btns"><button id="otBtn" disabled>爪の輪かくを追う</button></div>
-        <div class="btns"><button id="mkReg">色の点を目印にする</button><button id="mkClr" disabled>目印を消す</button></div>
+        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M10 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.3)"/><path d="M30 42V18a9 9 0 0 1 18 0v24" fill="rgba(226,178,150,.6)"/><path d="M33 27v-9a6 6 0 0 1 12 0v9a6 2.6 0 0 1-12 0z" fill="#f5d6d0" stroke="#f2b63c" stroke-width="1.6"/><path d="M17 8h14" stroke="#f2b63c" stroke-width="1.8"/><path d="M28 4.5l4 3.5-4 3.5" fill="none" stroke="#f2b63c" stroke-width="1.8"/><circle cx="52" cy="30" r="2.6" fill="#5ac8fa"/><circle cx="27" cy="33" r="2.6" fill="#5ac8fa"/></svg><p class="lead">爪が動いても、絵と枠が付いていくようにします。どちらか一方を使います。</p></div>
+        <div class="btns"><button id="otBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">爪の輪かくを追う</span></button></div>
+        <div class="btns"><button id="mkReg"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg><span class="t">色の点を目印にする</span></button><button id="mkClr" disabled><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="t">目印を消す</span></button></div>
         <p class="note" id="mkMsg"></p>
       </div>
     </div>
     <div class="pane" data-pane="cam">
-      <div class="row"><label for="vz">画面の拡大</label><input id="vz" type="range" min="1" max="6" step="0.1" value="1"><output id="vzV"></output></div>
-      <div class="btns"><button id="face">内側カメラに切り替え</button><button id="torch" disabled>ライト</button></div>
+      <div class="row"><label for="vz">画面の拡大</label><span class="ends"><i class="e-zm0"></i><input id="vz" type="range" min="1" max="6" step="0.1" value="1"><i class="e-zm1"></i></span><output id="vzV"></output></div>
+      <p class="note">カメラの映像と絵を一緒に大きく映します。小さな物に描くときに使います。</p>
+      <div class="btns"><button id="face"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span class="t">内側カメラに切り替え</span></button><button id="torch" disabled><svg class="ic" aria-hidden="true"><use href="#i-torch"/></svg><span class="t">ライト</span></button></div>
       <div class="row"><label for="zoom">カメラ拡大</label><input id="zoom" type="range" min="1" max="2" step="0.1" value="1" disabled><output id="zoomV"></output></div>
       <p class="note" id="camMsg">カメラを準備しています。</p>
     </div>
     <div class="pane" data-pane="tool">
-      <div class="sub">色を調べる<small>写真の色を取り出し、絵の具の混ぜ方を出します</small></div>
-      <div class="btns"><button id="mixBtn" disabled>写真の色を調べる</button></div>
-      <div class="sub">画像を保存<small>切り抜きや変形を焼き付けた画像にします</small></div>
-      <div class="btns"><button id="saveBtn" disabled>今の形のまま画像を保存</button></div>
-      <div class="sub">最近使った設定<small>絵と、切り抜き・位置などを4つまで覚えます</small></div>
-      <div class="btns"><button id="recSave" disabled>今の絵と設定を覚える</button></div>
-      <div id="recs"></div>
+      <div class="box">
+        <div class="boxh"><svg class="fg" viewBox="0 0 62 40" aria-hidden="true"><circle cx="14" cy="20" r="10" fill="#c98a5a"/><path d="M27 20h6" stroke="#a8adb5" stroke-width="1.5"/><path d="M31 17l3 3-3 3" fill="none" stroke="#a8adb5" stroke-width="1.5"/><rect x="37" y="13" width="12" height="14" fill="#f5f5f0"/><rect x="49" y="13" width="7" height="14" fill="#c8962e"/><rect x="56" y="13" width="4" height="14" fill="#c8202f"/></svg>
+          <div><b>色を調べる</b><small>写真の色から、絵の具を混ぜる割合を出します</small></div></div>
+        <div class="btns"><button id="mixBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-dropper"/></svg><span class="t">写真の色を調べる</span></button></div>
+      </div>
+      <div class="box">
+        <div class="boxh"><svg class="fg" viewBox="0 0 62 40" aria-hidden="true"><path d="M10 6l22 3-3 26-22-4z" fill="#f2b63c"/><path d="M36 20h6" stroke="#a8adb5" stroke-width="1.5"/><path d="M40 17l3 3-3 3" fill="none" stroke="#a8adb5" stroke-width="1.5"/><rect x="46" y="8" width="14" height="24" rx="2" fill="none" stroke="#f2f2f0"/><path d="M53 13v10M49.5 20l3.5 3.5 3.5-3.5" fill="none" stroke="#f2f2f0" stroke-width="1.5"/></svg>
+          <div><b>画像を保存</b><small>切り抜きや変形を焼き付けた画像にします</small></div></div>
+        <div class="btns"><button id="saveBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span class="t">今の形のまま画像を保存</span></button></div>
+      </div>
+      <div class="box">
+        <div class="boxh"><svg class="fg" viewBox="0 0 62 40" aria-hidden="true"><rect x="3" y="9" width="12" height="22" rx="2" fill="#f2b63c"/><rect x="18" y="9" width="12" height="22" rx="2" fill="rgba(242,182,60,.65)"/><rect x="33" y="9" width="12" height="22" rx="2" fill="rgba(242,182,60,.4)"/><rect x="48" y="9" width="12" height="22" rx="2" fill="rgba(242,182,60,.2)"/></svg>
+          <div><b>最近使った設定</b><small>絵と設定を、新しい順に4つまで覚えます</small></div></div>
+        <div class="recrow"><button id="recSave" class="rec" disabled aria-label="今の絵と設定を覚える"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="t">覚える</span></button><div id="recs"></div></div>
+      </div>
     </div>
   </div>
   <div id="tabs">
-    <button data-tab="pos" class="on">合わせる</button>
-    <button data-tab="look">見え方</button>
-    <button data-tab="cut">切り抜き</button>
-    <button data-tab="nail">ネイル</button>
-    <button data-tab="cam">カメラ</button>
-    <button data-tab="tool">道具</button>
+    <button data-tab="pos" class="on"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg><span class="t">合わせる</span></button>
+    <button data-tab="look"><svg class="ic" aria-hidden="true"><use href="#i-look"/></svg><span class="t">見え方</span></button>
+    <button data-tab="cut"><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg><span class="t">切り抜き</span></button>
+    <button data-tab="nail"><svg class="ic" aria-hidden="true"><use href="#i-nail"/></svg><span class="t">ネイル</span></button>
+    <button data-tab="cam"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span class="t">カメラ</span></button>
+    <button data-tab="tool"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="t">道具</span></button>
     <button id="fold" style="flex:0 0 40px" aria-label="操作らんを閉じる">▼</button>
   </div>
 </div>
@@ -312,23 +358,23 @@
   <div id="cropTip"></div>
   <canvas id="cropC"></canvas>
   <div class="btns" id="shapes">
-    <button data-shape="rect">四角</button><button data-shape="oval">丸</button><button data-shape="free">自由に囲む</button>
+    <button data-shape="rect"><svg class="ic" aria-hidden="true"><use href="#i-rect"/></svg><span class="t">四角</span></button><button data-shape="oval"><svg class="ic" aria-hidden="true"><use href="#i-oval"/></svg><span class="t">丸</span></button><button data-shape="free"><svg class="ic" aria-hidden="true"><use href="#i-lasso"/></svg><span class="t">自由に囲む</span></button>
   </div>
-  <div class="btns"><button id="cropNo">やめる</button><button id="cropOk" class="on">この形で切り取る</button></div>
+  <div class="btns"><button id="cropNo"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg><span class="t">やめる</span></button><button id="cropOk" class="on"><svg class="ic" aria-hidden="true"><use href="#i-crop"/></svg><span class="t">この形で切り取る</span></button></div>
 </div>
 <div id="toast"></div>
 <div id="selE">
   <div id="selTip"></div>
   <canvas id="selC"></canvas>
-  <div class="btns" id="selShapes"><button data-kind="rect">四角で選ぶ</button><button data-kind="free">縄で囲む</button></div>
-  <div class="btns"><button id="selBack">1つ戻す</button><button id="selWipe">全部消す</button></div>
-  <div class="btns"><button id="selNo">やめる</button><button id="selOk" class="on">この範囲だけ表示</button></div>
+  <div class="btns" id="selShapes"><button data-kind="rect"><svg class="ic" aria-hidden="true"><use href="#i-selrect"/></svg><span class="t">四角で選ぶ</span></button><button data-kind="free"><svg class="ic" aria-hidden="true"><use href="#i-lasso"/></svg><span class="t">縄で囲む</span></button></div>
+  <div class="btns"><button id="selBack"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="t">1つ戻す</span></button><button id="selWipe"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="t">全部消す</span></button></div>
+  <div class="btns"><button id="selNo"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg><span class="t">やめる</span></button><button id="selOk" class="on"><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg><span class="t">この範囲だけ表示</span></button></div>
 </div>
 <div id="save">
   <div id="saveTip">この画像を保存します。まわりの市松もようの部分は、すき通っています。</div>
   <div id="saveBox"><img id="saveImg" alt="保存する画像"></div>
   <p class="note" id="saveMsg">次回この画像を「写真を選ぶ」で読み込むと、今と同じ位置に置かれます。「保存する」でうまくいかないときは、画像を長押しして保存してください。</p>
-  <div class="btns"><button id="saveNo">とじる</button><button id="saveGo" class="on">保存する</button></div>
+  <div class="btns"><button id="saveNo"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg><span class="t">とじる</span></button><button id="saveGo" class="on"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span class="t">保存する</span></button></div>
 </div>
 <div id="mix">
   <div id="mixTip">写真をさわって、調べたい色の場所を選びます。指2本で拡大と移動ができます。</div>
@@ -346,6 +392,8 @@
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
+// ボタンの文字だけを変える（絵記号はそのまま残す）
+function setT(id, text) { const b = $(id), t = b.querySelector('.t'); (t || b).textContent = text; }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const stage = $('stage'), cam = $('cam'), pic = $('pic'), hint = $('hint'), paper = $('paper');
 const handles = [...document.querySelectorAll('.h')], pHandles = [...document.querySelectorAll('.ph')];
@@ -378,7 +426,7 @@ function render() {
   const otLost = ot.on && ot.lost > 8;
   $('mkDot').className = mk.on ? (allLost ? 'on lost' : 'on') : ot.on ? (otLost ? 'on lost' : 'on') : '';
   $('otBtn').classList.toggle('on', ot.on);  $('otBtn').disabled = !nf.on || st.lock;
-  $('otBtn').textContent = ot.on ? '輪かくを追うのをやめる' : '爪の輪かくを追う';
+  setT('otBtn', ot.on ? '輪かくを追うのをやめる' : '爪の輪かくを追う');
   $('mkReg').classList.toggle('on', mk.reg);  $('mkReg').disabled = st.lock;
   $('mkClr').disabled = !mk.list.length;
   $('mkMsg').textContent = ot.on
@@ -413,7 +461,7 @@ function render() {
     : nf.edit
     ? '枠を指1本で動かし、指2本で大きさと向きを変えて、爪の形に合わせます。'
     : '丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。';
-  $('nailOn').classList.toggle('on', nf.on);    $('nailOn').textContent = nf.on ? '爪の枠を消す' : '爪の枠を出す';
+  $('nailOn').classList.toggle('on', nf.on);    setT('nailOn', nf.on ? '爪の枠を消す' : '爪の枠を出す');
   $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock || ot.on;
   $('nailClip').classList.toggle('on', nf.clip); $('nailClip').disabled = !nf.on;
   $('nailFit').disabled = !nf.on || !src || st.lock;
@@ -428,13 +476,13 @@ function render() {
   $('op2').value = Math.round(st.op * 100); $('op2V').textContent = Math.round(st.op * 100) + '%';
   $('torch2').disabled = $('torch').disabled; $('torch2').classList.toggle('on', $('torch').classList.contains('on'));
   const lineOn = st.mode === 'line' || st.mode === 'linew';
-  $('line2').disabled = !src; $('line2').classList.toggle('on', lineOn); $('line2').textContent = lineOn ? '元の写真に戻す' : '線だけにする';
+  $('line2').disabled = !src; $('line2').classList.toggle('on', lineOn); setT('line2', lineOn ? '元の写真に戻す' : '線だけにする');
   $('pin').classList.toggle('on', st.pin && !pl.on);  $('pin').disabled = st.lock || !src || pl.on;
   $('posNote').textContent = pl.on
     ? '絵は紙の面の上にあります。指1本で紙の上を移動、指2本で大きさと回転を変えられます。形は本来のまま変わりません。'
     : st.pin
     ? '丸を動かすと絵の形が変わります。指1本で全体の移動、指2本で全体の大きさと回転ができます。'
-    : '指1本で移動、指2本で大きさと回転。紙を斜めから見るときは「紙の面に置く」を使うと、絵が伸びません。';
+    : '指1本で移動、指2本で大きさと回転を変えられます。';
   pic.style.opacity = st.hide ? 0 : st.op;
   $('op').value = Math.round(st.op * 100);            $('opV').textContent = Math.round(st.op * 100) + '%';
   const vs = pl.on ? pl.s : st.s, vr = pl.on ? pl.r : st.r;        // 紙の面に置いている間は、紙の上での大きさと回転を表す
@@ -444,8 +492,8 @@ function render() {
   $('ty').value = st.ty;                               $('tyV').textContent = st.ty + '°';
   $('amtV').textContent = st.amt;
   $('flip').classList.toggle('on', st.flip);
-  $('lock').classList.toggle('on', st.lock);  $('lock').textContent = st.lock ? '固定中' : '固定する';
-  $('hide').classList.toggle('on', st.hide);  $('hide').textContent = st.hide ? '絵を出す' : '絵をかくす';
+  $('lock').classList.toggle('on', st.lock);  setT('lock', st.lock ? '固定中' : '固定する');
+  $('hide').classList.toggle('on', st.hide);  setT('hide', st.hide ? '絵を出す' : '絵をかくす');
   for (const id of ['flip', 'reset']) $(id).disabled = st.lock || !src;
   for (const id of ['tx', 'ty']) $(id).disabled = st.lock || !src || st.pin;
   for (const id of ['size', 'rot']) $(id).disabled = st.lock || !src || (st.pin && !pl.on);
@@ -906,7 +954,7 @@ $('cropUndo').onclick = () => { cropDef = null; setSrc(orig, [0, 0, orig.width, 
 $('cropNo').onclick = closeCrop;
 $('cropOk').onclick = applyCrop;
 $('shapes').onclick = (e) => {
-  const sh = e.target.dataset.shape; if (!sh || !cs) return;
+  const bt = e.target.closest('[data-shape]'), sh = bt && bt.dataset.shape; if (!sh || !cs) return;
   cs.shape = sh; cs.drag = null; cs.drawing = false;
   paintCrop();
 };
@@ -1001,7 +1049,7 @@ const selEnd = (e) => {
 };
 selC.addEventListener('pointerup', selEnd);
 selC.addEventListener('pointercancel', selEnd);
-$('selShapes').onclick = (e) => { const k = e.target.dataset.kind; if (!k || !se) return; se.kind = k; se.cur = null; se.id = null; paintSel(); };
+$('selShapes').onclick = (e) => { const bt = e.target.closest('[data-kind]'), k = bt && bt.dataset.kind; if (!k || !se) return; se.kind = k; se.cur = null; se.id = null; paintSel(); };
 $('selBack').onclick = () => { se.list.pop(); paintSel(); };
 $('selWipe').onclick = () => { se.list = []; paintSel(); };
 $('selNo').onclick = closeSel;
@@ -2286,9 +2334,9 @@ $('amt').oninput = (e) => {
   if (!drawQueued) { drawQueued = true; requestAnimationFrame(() => { drawQueued = false; draw(); }); }
 };
 $('modes').onclick = (e) => {
-  const m = e.target.dataset.mode; if (!m) return;
+  const bt = e.target.closest('[data-mode]'), m = bt && bt.dataset.mode; if (!m) return;   // 中の絵や文字を押しても、そのボタンとして扱う
   st.mode = m;
-  for (const b of $('modes').children) b.classList.toggle('on', b === e.target);
+  for (const b of $('modes').children) b.classList.toggle('on', b === bt);
   draw(); render();
 };
 $('tabs').onclick = (e) => {
@@ -2345,7 +2393,7 @@ async function startCam() {
       z.value = (track.getSettings().zoom) || cap.zoom.min; z.disabled = false;
       $('zoomV').textContent = (+z.value).toFixed(1) + '倍';
     } else { z.disabled = true; $('zoomV').textContent = ''; }
-    $('face').textContent = facing === 'user' ? '外側カメラに切り替え' : '内側カメラに切り替え';
+    setT('face', facing === 'user' ? '外側カメラに切り替え' : '内側カメラに切り替え');
     camMsg((cap.torch ? '' : 'この機種・ブラウザではライトを操作できません。') + (z.disabled ? 'カメラ拡大も操作できません。' : '') || 'カメラは動いています。');
   } catch (e) {
     const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
