@@ -75,6 +75,15 @@
   #bottom { position:absolute; left:0; right:0; bottom:0; background:var(--panel); border-top:1px solid var(--line);
     -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     padding:0 calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  #cqBar { display:none; align-items:center; gap:6px; padding:8px 0 2px; }
+  #cqBar.on { display:flex; }
+  #cqBar > button { flex:none; min-height:40px; padding:0 9px; font-size:13px; }
+  #cqPal { flex:1; min-width:0; display:flex; gap:6px; overflow-x:auto; touch-action:pan-x; padding:2px 1px; scrollbar-width:none; }
+  #cqPal::-webkit-scrollbar { display:none; }
+  .cq { flex:none; width:40px; min-height:40px; padding:0; border-radius:10px; font-size:12px; font-weight:700; flex-direction:column; gap:0; line-height:1.15; border:2px solid rgba(255,255,255,.25); }
+  .cq small { font-size:9.5px; font-weight:400; }
+  .cq.on { border-color:#fff; box-shadow:0 0 0 2px var(--acc); }
+  .cq.all { background:conic-gradient(#e2502b, #f7c416, #7db83a, #1f8fc8, #5b2d82, #e2502b); color:#fff; text-shadow:0 0 3px #000; }
   #panel { padding:10px 2px 4px; max-height:46vh; overflow-y:auto; touch-action:pan-y; }
   #panel.closed { display:none; }
   .pane { display:none; } .pane.on { display:block; }
@@ -187,7 +196,7 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.6 8L20 18M8.6 16L20 6"/></symbol><symbol id="i-nail" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10"/><path d="M9.5 15.5V11.5a2.5 2.5 0 0 1 5 0v4a2.5 1.2 0 0 1-5 0z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><circle cx="16.5" cy="16.5" r="3.5"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></symbol><symbol id="i-selrect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" stroke-dasharray="3 2.5"/></symbol><symbol id="i-lasso" viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.6 8 5.6S16.5 15 12 15s-8-2.4-8-5.4S7 4 12 4z" stroke-dasharray="3 2.5"/><path d="M9 15c-1.5 2.5 0 5 2.5 5"/></symbol><symbol id="i-oval" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></symbol><symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" opacity=".45"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7l-5 5 5 5z"/><path d="M15 7l5 5-5 5z" fill="currentColor"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></symbol><symbol id="i-torch" viewBox="0 0 24 24"><path d="M8.5 3h7v4l-2 3v10h-3V10l-2-3z"/><path d="M8.5 7h7"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 0 1 13-2.5L20 8M20 4v4h-4M19 15a7.5 7.5 0 0 1-13 2.5L4 16M4 20v-4h4"/></symbol><symbol id="i-dropper" viewBox="0 0 24 24"><path d="M14 4l6 6-2.5 2.5-6-6zM13 9l-8 8v3h3l8-8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol><symbol id="i-track" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10" stroke-dasharray="3 2.5"/><path d="M15 5l5-2-1.5 5M20 3l-5 5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="13" r="2.6" fill="currentColor" stroke="none"/><circle cx="17.5" cy="7" r="2.6" fill="currentColor" stroke="none"/><circle cx="15.5" cy="18" r="2.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z"/><path d="M12 9v9M9 13l3-4 3 4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" fill="currentColor" stroke="none"/><rect x="2.5" y="3" width="19" height="19" rx="1.5" opacity=".45" stroke-dasharray="3 2.5"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 18c2-9 5-9 7-3s5 3 9-9"/></symbol><symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" stroke-dasharray="3 2.5"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11M12 11V7.5a1.5 1.5 0 0 1 3 0V12M15 12v-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.3-2.4L4 14.5a1.5 1.5 0 0 1 2.5-1.6L9 15"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-corner" viewBox="0 0 24 24"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.6 8L20 18M8.6 16L20 6"/></symbol><symbol id="i-nail" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10"/><path d="M9.5 15.5V11.5a2.5 2.5 0 0 1 5 0v4a2.5 1.2 0 0 1-5 0z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><circle cx="16.5" cy="16.5" r="3.5"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></symbol><symbol id="i-selrect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" stroke-dasharray="3 2.5"/></symbol><symbol id="i-lasso" viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.6 8 5.6S16.5 15 12 15s-8-2.4-8-5.4S7 4 12 4z" stroke-dasharray="3 2.5"/><path d="M9 15c-1.5 2.5 0 5 2.5 5"/></symbol><symbol id="i-oval" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></symbol><symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" opacity=".45"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7l-5 5 5 5z"/><path d="M15 7l5 5-5 5z" fill="currentColor"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></symbol><symbol id="i-torch" viewBox="0 0 24 24"><path d="M8.5 3h7v4l-2 3v10h-3V10l-2-3z"/><path d="M8.5 7h7"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 0 1 13-2.5L20 8M20 4v4h-4M19 15a7.5 7.5 0 0 1-13 2.5L4 16M4 20v-4h4"/></symbol><symbol id="i-dropper" viewBox="0 0 24 24"><path d="M14 4l6 6-2.5 2.5-6-6zM13 9l-8 8v3h3l8-8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol><symbol id="i-track" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10" stroke-dasharray="3 2.5"/><path d="M15 5l5-2-1.5 5M20 3l-5 5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="13" r="2.6" fill="currentColor" stroke="none"/><circle cx="17.5" cy="7" r="2.6" fill="currentColor" stroke="none"/><circle cx="15.5" cy="18" r="2.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z"/><path d="M12 9v9M9 13l3-4 3 4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" fill="currentColor" stroke="none"/><rect x="2.5" y="3" width="19" height="19" rx="1.5" opacity=".45" stroke-dasharray="3 2.5"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 18c2-9 5-9 7-3s5 3 9-9"/></symbol><symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" stroke-dasharray="3 2.5"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11M12 11V7.5a1.5 1.5 0 0 1 3 0V12M15 12v-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.3-2.4L4 14.5a1.5 1.5 0 0 1 2.5-1.6L9 15"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-corner" viewBox="0 0 24 24"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></defs></svg>
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
   <div id="clipW"><div id="paper"><canvas id="pic"></canvas></div></div>
@@ -211,6 +220,7 @@
 <canvas id="loupe" width="248" height="248"></canvas>
 
 <div id="bottom">
+  <div id="cqBar"><button id="cqPrev" aria-label="前の色">◀</button><div id="cqPal"></div><button id="cqNext" aria-label="次の色">▶</button><button id="cqHi">強調</button></div>
   <div id="panel">
     <div class="pane on" data-pane="pos">
       <p class="lead" id="posNote"></p>
@@ -273,6 +283,12 @@
         <button data-mode="linew"><svg viewBox="0 0 46 32" aria-hidden="true"><rect width="46" height="32" fill="#2a2d33"/><circle cx="33" cy="10" r="5" fill="none" stroke="#ffffff" stroke-width="1.6"/><path d="M0 31L14 14l9 10 6-6 16 13" fill="none" stroke="#ffffff" stroke-width="1.6"/></svg><span class="t">線だけ(白)</span></button>
       </div>
       <div class="row"><label for="amt">線の量</label><input id="amt" type="range" min="0" max="100" value="60" disabled><output id="amtV"></output></div>
+      <div class="box" style="margin-top:6px">
+        <div class="boxh"><svg class="fg" viewBox="0 0 62 40" aria-hidden="true"><rect x="2" y="5" width="22" height="30" fill="#f6d9c8"/><rect x="2" y="5" width="22" height="11" fill="#5b3a2a"/><circle cx="13" cy="24" r="3" fill="#3a62c4"/><path d="M27 20h6" stroke="#a8adb5" stroke-width="1.5"/><path d="M31 17l3 3-3 3" fill="none" stroke="#a8adb5" stroke-width="1.5"/><rect x="38" y="5" width="22" height="30" fill="none" stroke="#a8adb5" stroke-dasharray="3 2.5"/><rect x="38" y="5" width="22" height="11" fill="#5b3a2a"/></svg>
+          <div><b>色ごとに見る</b><small>絵を色の面に分け、1色ずつ見せます。塗る順番が分かります</small></div></div>
+        <div class="btns"><button id="cqBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="t">色ごとに見る</span></button></div>
+        <div class="row"><label for="cqK">色の数</label><input id="cqK" type="range" min="2" max="12" value="7"><output id="cqKV"></output></div>
+      </div>
     </div>
     <div class="pane" data-pane="cut">
       <div class="box">
@@ -310,6 +326,7 @@
         <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M20 42V18a11 11 0 0 1 22 0v24" fill="rgba(226,178,150,.55)"/><path d="M24 28V18a7 7 0 0 1 14 0v10a7 3 0 0 1-14 0z" fill="#f5d6d0"/><circle cx="31" cy="18" r="3.5" fill="#e0508c"/><path d="M27 26c2-3 6-3 8 0" fill="none" stroke="#3a62c4" stroke-width="1.8"/><rect x="2" y="6" width="13" height="16" rx="1.5" fill="none" stroke="#a8adb5"/><path d="M16 14h5" stroke="#a8adb5" stroke-width="1.5"/><path d="M19 11.5l3 2.5-3 2.5" fill="none" stroke="#a8adb5" stroke-width="1.5"/></svg><p class="lead">なぞりたい絵を入れ、枠に合わせます。指で動かして細かく直せます。</p></div>
         <div class="btns"><button id="pick2"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg><span class="t">写真を選ぶ</span></button><button id="nailFit" disabled><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg><span class="t">絵を枠に合わせる</span></button></div>
         <div class="btns"><button id="nailClip" disabled><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span class="t">枠の中だけ見せる</span></button><button id="line2" disabled><svg class="ic" aria-hidden="true"><use href="#i-line"/></svg><span class="t">線だけにする</span></button></div>
+        <div class="btns"><button id="cqBtn2" disabled><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="t">色ごとに見る</span></button></div>
         <div class="row"><label for="op2">絵の濃さ</label><span class="ends"><i class="e-op0"></i><input id="op2" type="range" min="0" max="100" value="50"><i class="e-op1"></i></span><output id="op2V"></output></div>
       </div>
       <div class="nsec" data-nsec="3">
@@ -500,6 +517,12 @@ function render() {
   $('amt').disabled = !(st.mode === 'line' || st.mode === 'linew');
   $('cropBtn').disabled = st.lock || !orig;
   $('saveBtn').disabled = !src;
+  $('cqBtn').disabled = $('cqBtn2').disabled = !src;
+  for (const id of ['cqBtn', 'cqBtn2']) { $(id).classList.toggle('on', cq.on); setT(id, cq.on ? '色ごとをやめる' : '色ごとに見る'); }
+  $('cqK').value = cq.k; $('cqKV').textContent = cq.k + '色';
+  $('cqBar').classList.toggle('on', cq.on && !!src);
+  $('cqHi').classList.toggle('on', cq.hi);
+  if (cq.on && src) cqPalette();
   $('recSave').disabled = !src;
   $('selBtn').disabled = st.lock || !src;
   $('selTog').disabled = !sel.shapes.length;  $('selTog').classList.toggle('on', sel.on && sel.shapes.length > 0);
@@ -619,6 +642,7 @@ async function loadImage(file) {
     src.height = Math.max(1, Math.round(img.naturalHeight * k));
     src.getContext('2d').drawImage(img, 0, 0, src.width, src.height);
     orig = src; sr = [0, 0, src.width, src.height];
+    cq.lab = null; cq.sel = -1;                  // 新しい絵は、色を分け直す
     cropDef = null; recCur = null;               // 新しく読み込んだ絵は、まだどの枠にも覚えていない
     recDraw();
     sel.shapes = []; sel.on = false;            // 新しい絵には、前の絵の範囲は当てはまらない（ぼかしの強さは残す）
@@ -759,6 +783,7 @@ function drawBase() {
   if (!src) return;
   const w = src.width, h = src.height, ctx = pic.getContext('2d');
   ctx.clearRect(0, 0, w, h);
+  if (cq.on) { cqPaint(ctx, w, h); return; }   // 色ごとに見ている間は、色の面に分けた絵を描く
   if (st.mode === 'photo') { ctx.drawImage(src, 0, 0); return; }
   const out = ctx.createImageData(w, h), o = out.data;
   if (st.mode === 'gray') {
@@ -790,7 +815,7 @@ function setSrc(c, rect) {
     const u = plBase()[0] * pl.s / src.width, rad = pl.r * Math.PI / 180, fl = st.flip ? -1 : 1;
     const dx = ((rect[0] + rect[2]) / 2 - (sr[0] + sr[2]) / 2) * u * fl, dy = ((rect[1] + rect[3]) / 2 - (sr[1] + sr[3]) / 2) * u;
     pl.x += dx * Math.cos(rad) - dy * Math.sin(rad); pl.y += dx * Math.sin(rad) + dy * Math.cos(rad);
-    src = c; sr = rect; gray = null;
+    src = c; sr = rect; gray = null; cq.lab = null;
     pic.width = c.width; pic.height = c.height;
     pl.s = u * c.width / plBase()[0];
     plCorners(); fitSize(); draw(); render();
@@ -804,7 +829,7 @@ function setSrc(c, rect) {
       return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w];
     }) : cornersFromState();
   }
-  src = c; sr = rect; gray = null;
+  src = c; sr = rect; gray = null; cq.lab = null;        // 絵が変わったら、色の分け方も作り直す
   pic.width = c.width; pic.height = c.height;
   updatePaper(); fitSize(); draw(); render();
 }
@@ -1069,6 +1094,133 @@ $('fea').oninput = (e) => {                   // ふちのぼかしの強さ。�
 $('selTog').onclick = () => { sel.on = !sel.on; draw(); render(); };                 // 範囲は覚えたまま、表示だけを入・切する
 $('selClr').onclick = () => { sel.shapes = []; sel.on = false; draw(); render(); };
 
+/* ---------- 色ごとに見る（塗る順番を助ける） ---------- */
+// 絵の色を、近い色どうしでまとめて数色に分ける。1色ずつ選ぶと、その色の面だけをはっきり見せる。
+// 並べる順は、明るい色から暗い色。暗い輪かくの線が最後になるので、下から順に重ねて塗る手順に合う。
+const cq = { on: false, k: 7, sel: -1, hi: false, lab: null, al: null, cents: [], drawn: '' };
+
+function cqBuild() {                          // 今の絵を色の面に分ける
+  const w = src.width, h = src.height, n = w * h, d = src.getContext('2d').getImageData(0, 0, w, h).data;
+  // 1) 絵の中から点をまんべんなく取り出し、目の感じ方に近い色の表し方に直す
+  const step = Math.max(1, Math.floor(n / 16000)), S = [];
+  for (let i = 0; i < n; i += step) { const p = i * 4; if (d[p + 3] > 128) S.push(toLab(lin(d[p]), lin(d[p + 1]), lin(d[p + 2]))); }
+  if (S.length < 8) { cq.cents = []; cq.lab = new Int8Array(n).fill(-1); cq.al = new Uint8Array(n); return; }
+  const d2 = (a, b) => (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]);
+  // 2) 代表の色を k 個選ぶ。たがいに離れた色から始め、まとまりの中心へ少しずつ寄せる
+  let seed = 20240, C = [S[0].slice()];
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const near = S.map((v) => d2(v, C[0]));
+  while (C.length < cq.k) {
+    let tot = 0; for (const v of near) tot += v;
+    if (tot < 1e-6) break;
+    let r = rnd() * tot, pick = 0;
+    for (let i = 0; i < S.length; i++) { r -= near[i]; if (r <= 0) { pick = i; break; } }
+    C.push(S[pick].slice());
+    for (let i = 0; i < S.length; i++) near[i] = Math.min(near[i], d2(S[i], C[C.length - 1]));
+  }
+  let cnt = [];
+  for (let it = 0; it < 14; it++) {
+    const sum = C.map(() => [0, 0, 0]); cnt = C.map(() => 0);
+    for (const v of S) { let b = 0, bd = 1e18; for (let c = 0; c < C.length; c++) { const e = d2(v, C[c]); if (e < bd) { bd = e; b = c; } } sum[b][0] += v[0]; sum[b][1] += v[1]; sum[b][2] += v[2]; cnt[b]++; }
+    for (let c = 0; c < C.length; c++) if (cnt[c]) C[c] = [sum[c][0] / cnt[c], sum[c][1] / cnt[c], sum[c][2] / cnt[c]];
+  }
+  // 3) ごくわずかしか使われていない色と、ほとんど同じ色はまとめる
+  let K = C.map((c, i) => ({ lab: c, n: cnt[i] })).filter((c) => c.n >= 0.004 * S.length);
+  for (let a = 0; a < K.length; a++) for (let b = K.length - 1; b > a; b--) if (Math.sqrt(d2(K[a].lab, K[b].lab)) < 7) {
+    const t = K[a].n + K[b].n; K[a].lab = K[a].lab.map((v, i) => (v * K[a].n + K[b].lab[i] * K[b].n) / t); K[a].n = t; K.splice(b, 1);
+  }
+  K.sort((p, q) => q.lab[0] - p.lab[0]);         // 明るい色から暗い色の順
+  // 4) すべての点を、いちばん近い代表の色に振り分ける（同じ色の計算をくり返さないよう、結果を覚えておく）
+  const lut = new Int8Array(32768).fill(-1), lab = new Int8Array(n), al = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = i * 4; al[i] = d[p + 3];
+    if (d[p + 3] < 8) { lab[i] = -1; continue; }
+    const key = (d[p] >> 3) << 10 | (d[p + 1] >> 3) << 5 | (d[p + 2] >> 3);
+    let b = lut[key];
+    if (b < 0) {
+      const v = toLab(lin((d[p] & 248) + 4), lin((d[p + 1] & 248) + 4), lin((d[p + 2] & 248) + 4));
+      let bd = 1e18; b = 0;
+      for (let c = 0; c < K.length; c++) { const e = d2(v, K[c].lab); if (e < bd) { bd = e; b = c; } }
+      lut[key] = b;
+    }
+    lab[i] = b;
+  }
+  // 5) 色の境目にできる細かいごみ（となりと1点もつながらない点）を、まわりの色にそろえる
+  const out = new Int8Array(lab);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x, v = lab[i];
+    if (v < 0) continue;
+    const a = lab[i - 1], b = lab[i + 1], c = lab[i - w], e = lab[i + w];
+    if ((a === v) + (b === v) + (c === v) + (e === v) >= 2) continue;
+    out[i] = a === b || a === c || a === e ? a : b === c || b === e ? b : c === e ? c : v;
+    if (out[i] < 0) out[i] = v;
+  }
+  const area = K.map(() => 0); let tot = 0;
+  for (let i = 0; i < n; i++) if (out[i] >= 0) { area[out[i]]++; tot++; }
+  // 代表の色は、振り分けた点の実際の色の平均にする（見本の色を、絵の色に近づけるため）
+  const acc = K.map(() => [0, 0, 0]);
+  for (let i = 0; i < n; i += step) { const v = out[i]; if (v >= 0) { const p = i * 4; acc[v][0] += d[p]; acc[v][1] += d[p + 1]; acc[v][2] += d[p + 2]; acc[v][3] = (acc[v][3] || 0) + 1; } }
+  cq.cents = K.map((c, i) => ({ rgb: acc[i][3] ? [0, 1, 2].map((j) => Math.round(acc[i][j] / acc[i][3])) : [128, 128, 128], pct: tot ? 100 * area[i] / tot : 0 }));
+  cq.lab = out; cq.al = al;
+  if (cq.sel >= cq.cents.length) cq.sel = -1;
+}
+
+function cqPaint(ctx, w, h) {                 // 色の面に分けた絵を描く。選んだ色ははっきり、ほかの色はごくうすく
+  if (!cq.lab || cq.lab.length !== w * h) cqBuild();
+  const out = ctx.createImageData(w, h), o = out.data, L = cq.lab, A = cq.al, C = cq.cents, sel = cq.sel;
+  for (let i = 0, p = 0; i < L.length; i++, p += 4) {
+    const v = L[i];
+    if (v < 0) continue;
+    const c = C[v].rgb;
+    if (sel < 0 || v === sel) {
+      if (cq.hi && v === sel) { o[p] = 255; o[p + 1] = 20; o[p + 2] = 190; }      // 強調：絵の色のままでは見えにくいとき、目立つ色で見せる
+      else { o[p] = c[0]; o[p + 1] = c[1]; o[p + 2] = c[2]; }
+      o[p + 3] = A[i];
+    } else { o[p] = c[0]; o[p + 1] = c[1]; o[p + 2] = c[2]; o[p + 3] = A[i] * 0.16; }
+  }
+  ctx.putImageData(out, 0, 0);
+}
+
+function cqPalette() {                        // 色の並びを作る（変わったときだけ作り直す）
+  if (!cq.lab || cq.lab.length !== src.width * src.height) cqBuild();
+  const sig = cq.cents.map((c) => c.rgb.join(',')).join('|') + '#' + cq.sel;
+  if (sig === cq.drawn) return;
+  cq.drawn = sig;
+  const box = $('cqPal');
+  box.textContent = '';
+  const mk = (i, label, sub, bg, fg) => {
+    const b = document.createElement('button');
+    b.className = 'cq' + (i < 0 ? ' all' : '') + (cq.sel === i ? ' on' : '');
+    if (bg) { b.style.background = bg; b.style.color = fg; }
+    b.appendChild(document.createTextNode(label));
+    if (sub) { const sm = document.createElement('small'); sm.textContent = sub; b.appendChild(sm); }
+    b.setAttribute('aria-label', i < 0 ? '全部の色' : `${i + 1}番目の色`);
+    b.onclick = () => cqSelect(i);
+    box.appendChild(b);
+    return b;
+  };
+  mk(-1, '全部');
+  cq.cents.forEach((c, i) => mk(i, String(i + 1), (c.pct < 1 ? c.pct.toFixed(1) : Math.round(c.pct)) + '%', css(c.rgb), ink(c.rgb)));
+  const on = box.querySelector('.on');
+  if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function cqSelect(i) { cq.sel = i; draw(); render(); }
+function cqToggle() {
+  cq.on = !cq.on;
+  if (cq.on) cq.drawn = '';
+  draw(); render();
+}
+$('cqBtn').onclick = cqToggle;
+$('cqBtn2').onclick = cqToggle;
+$('cqPrev').onclick = () => cqSelect(cq.sel <= -1 ? cq.cents.length - 1 : cq.sel - 1);      // 全部 → 最後の色、の順にも回れる
+$('cqNext').onclick = () => cqSelect(cq.sel >= cq.cents.length - 1 ? -1 : cq.sel + 1);
+$('cqHi').onclick = () => { cq.hi = !cq.hi; draw(); render(); };
+let cqQueued = false;
+$('cqK').oninput = (e) => {                   // 色の数を変えたら、分け直す
+  cq.k = +e.target.value; $('cqKV').textContent = cq.k + '色';
+  if (!cqQueued) { cqQueued = true; setTimeout(() => { cqQueued = false; cq.lab = null; cq.sel = -1; cq.drawn = ''; if (cq.on) draw(); render(); }, 150); }
+};
+
 /* ---------- 今の形のまま画像を保存する ---------- */
 let saved = null;                            // 保存する画像（ファイルと表示用の住所）
 let toastT = 0;
@@ -1236,7 +1388,7 @@ async function recLoad(rec) {                 // 覚えた絵と設定を開く
     const c = document.createElement('canvas');
     c.width = im.naturalWidth; c.height = im.naturalHeight;
     c.getContext('2d').drawImage(im, 0, 0);
-    orig = src = c; sr = [0, 0, c.width, c.height]; gray = null; cropDef = null;
+    orig = src = c; sr = [0, 0, c.width, c.height]; gray = null; cropDef = null; cq.lab = null; cq.on = false;
     if (rec.crop) { const out = buildCrop(rec.crop); if (out) { src = out.c; sr = out.rect; cropDef = rec.crop; } }   // 同じ形で切り取り直す
     sel.shapes = JSON.parse(JSON.stringify(rec.sel.shapes)); sel.on = rec.sel.on; sel.feather = rec.sel.feather;
     // 画面の大きさが覚えたときと違う場合は、画面の中心を基準に、同じ割合の位置へ置く
@@ -2335,7 +2487,7 @@ $('amt').oninput = (e) => {
 };
 $('modes').onclick = (e) => {
   const bt = e.target.closest('[data-mode]'), m = bt && bt.dataset.mode; if (!m) return;   // 中の絵や文字を押しても、そのボタンとして扱う
-  st.mode = m;
+  st.mode = m; cq.on = false;                  // 絵の種類を選んだら、色ごとの表示は終える
   for (const b of $('modes').children) b.classList.toggle('on', b === bt);
   draw(); render();
 };
