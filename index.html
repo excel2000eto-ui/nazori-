@@ -320,13 +320,15 @@
         <button data-ns="0" class="on"><svg class="ic" aria-hidden="true"><use href="#i-zoom"/></svg><span class="t">①映す</span></button><button data-ns="1"><svg class="ic" aria-hidden="true"><use href="#i-frame"/></svg><span class="t">②枠</span></button><button data-ns="2"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg><span class="t">③絵</span></button><button data-ns="3"><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">④追う</span></button>
       </div>
       <div class="nsec on" data-nsec="0">
-        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M22 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.55)"/><path d="M25.5 26v-6a5.5 5.5 0 0 1 11 0v6a5.5 2.5 0 0 1-11 0z" fill="#f5d6d0"/><circle cx="31" cy="20" r="15" fill="none" stroke="#f2b63c" stroke-width="2"/><path d="M42 31l9 9" stroke="#f2b63c" stroke-width="3" stroke-linecap="round"/></svg><p class="lead">爪を画面の中心に置き、大きく映します。指や台は、動かないように固定します。</p></div>
+        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M22 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.55)"/><path d="M25.5 26v-6a5.5 5.5 0 0 1 11 0v6a5.5 2.5 0 0 1-11 0z" fill="#f5d6d0"/><circle cx="31" cy="20" r="15" fill="none" stroke="#f2b63c" stroke-width="2"/><path d="M42 31l9 9" stroke="#f2b63c" stroke-width="3" stroke-linecap="round"/></svg><p class="lead">塗るチップ（爪）を画面の中心に置き、大きく映します。台や指は、動かないように固定します。</p></div>
         <div class="row"><label for="vz2">画面の拡大</label><span class="ends"><i class="e-zm0"></i><input id="vz2" type="range" min="1" max="6" step="0.1" value="1"><i class="e-zm1"></i></span><output id="vz2V"></output></div>
         <div class="btns"><button id="torch2" disabled><svg class="ic" aria-hidden="true"><use href="#i-torch"/></svg><span class="t">ライト</span></button></div>
       </div>
       <div class="nsec" data-nsec="1">
-        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M20 42V18a11 11 0 0 1 22 0v24" fill="rgba(226,178,150,.55)"/><path d="M24 28V18a7 7 0 0 1 14 0v10a7 3 0 0 1-14 0z" fill="#f5d6d0"/><path d="M22 30V17a9 9 0 0 1 18 0v13a9 4 0 0 1-18 0z" fill="none" stroke="#f2b63c" stroke-width="1.8" stroke-dasharray="4 3"/></svg><p class="lead">枠を出し、爪（チップ）におおまかに重ねます。「形に合わせる」は、絵を描く前のチップで使います。</p></div>
-        <div class="btns"><button id="hdBtn"><svg class="ic" aria-hidden="true"><use href="#i-fingers"/></svg><span class="t">指と爪を自動で見つける</span></button></div>
+        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M20 42V18a11 11 0 0 1 22 0v24" fill="rgba(226,178,150,.55)"/><path d="M24 28V18a7 7 0 0 1 14 0v10a7 3 0 0 1-14 0z" fill="#f5d6d0"/><path d="M22 30V17a9 9 0 0 1 18 0v13a9 4 0 0 1-18 0z" fill="none" stroke="#f2b63c" stroke-width="1.8" stroke-dasharray="4 3"/></svg><p class="lead">枠を出し、塗るチップ（爪）におおまかに重ねます。「形に合わせる」は、絵を描く前のチップで使います。</p></div>
+        <p class="note" style="margin-bottom:4px">何に塗りますか</p>
+        <div class="btns" style="margin-bottom:8px"><button id="tgC"><svg class="ic" aria-hidden="true"><use href="#i-frame"/></svg><span class="t">チップ</span></button><button id="tgN"><svg class="ic" aria-hidden="true"><use href="#i-fingers"/></svg><span class="t">自分の爪</span></button></div>
+        <div class="btns" id="hdRow"><button id="hdBtn"><svg class="ic" aria-hidden="true"><use href="#i-fingers"/></svg><span class="t">指と爪を自動で見つける</span></button></div>
         <p class="note" id="hdMsg"></p>
         <div class="btns"><button id="nailOn"><svg class="ic" aria-hidden="true"><use href="#i-frame"/></svg><span class="t">爪の枠を出す</span></button><button id="nailEdit" disabled><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg><span class="t">枠を動かす</span></button></div>
         <div class="btns"><button id="snapBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg><span class="t">枠をチップの形に合わせる</span></button></div>
@@ -346,7 +348,7 @@
         <div class="row"><label for="op2">絵の濃さ</label><span class="ends"><i class="e-op0"></i><input id="op2" type="range" min="0" max="100" value="50"><i class="e-op1"></i></span><output id="op2V"></output></div>
       </div>
       <div class="nsec" data-nsec="3">
-        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M10 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.3)"/><path d="M30 42V18a9 9 0 0 1 18 0v24" fill="rgba(226,178,150,.6)"/><path d="M33 27v-9a6 6 0 0 1 12 0v9a6 2.6 0 0 1-12 0z" fill="#f5d6d0" stroke="#f2b63c" stroke-width="1.6"/><path d="M17 8h14" stroke="#f2b63c" stroke-width="1.8"/><path d="M28 4.5l4 3.5-4 3.5" fill="none" stroke="#f2b63c" stroke-width="1.8"/><circle cx="52" cy="30" r="2.6" fill="#5ac8fa"/><circle cx="27" cy="33" r="2.6" fill="#5ac8fa"/></svg><p class="lead">爪が動いても、絵と枠が付いていくようにします。どれか1つを使います。</p></div>
+        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M10 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.3)"/><path d="M30 42V18a9 9 0 0 1 18 0v24" fill="rgba(226,178,150,.6)"/><path d="M33 27v-9a6 6 0 0 1 12 0v9a6 2.6 0 0 1-12 0z" fill="#f5d6d0" stroke="#f2b63c" stroke-width="1.6"/><path d="M17 8h14" stroke="#f2b63c" stroke-width="1.8"/><path d="M28 4.5l4 3.5-4 3.5" fill="none" stroke="#f2b63c" stroke-width="1.8"/><circle cx="52" cy="30" r="2.6" fill="#5ac8fa"/><circle cx="27" cy="33" r="2.6" fill="#5ac8fa"/></svg><p class="lead">チップ（爪）が動いても、絵と枠が付いていくようにします。どれか1つを使います。</p></div>
         <div class="btns"><button id="q3Btn" disabled><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">3つの角度を覚えて追う</span></button></div>
         <div class="btns"><button id="otBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">爪の輪かくを追う</span></button><button id="hdFol" disabled><svg class="ic" aria-hidden="true"><use href="#i-fingers"/></svg><span class="t">指の形で追う</span></button></div>
         <div class="btns"><button id="mkReg"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg><span class="t">色の点を目印にする</span></button><button id="mkClr" disabled><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="t">目印を消す</span></button></div>
@@ -466,21 +468,24 @@ function render() {
   $('hdBtn').classList.toggle('on', hd.show);  $('hdBtn').disabled = st.lock || hd.wait;
   setT('hdBtn', hd.show ? '見つけるのをやめる' : '指と爪を自動で見つける');
   $('hdMsg').textContent = hd.msg;
+  const own = tg.v === 'nail';                 // チップに塗るときは、自分の爪をさがす機能を出さない
+  $('tgC').classList.toggle('on', !own); $('tgN').classList.toggle('on', own); $('tgC').disabled = $('tgN').disabled = st.lock;
+  $('hdRow').style.display = $('hdMsg').style.display = $('hdFol').style.display = own ? '' : 'none';
   $('hdFol').classList.toggle('on', hd.fol);   $('hdFol').disabled = !nf.on || st.lock || hd.wait;
   setT('hdFol', hd.fol ? '指で追うのをやめる' : '指の形で追う');
   $('q3Btn').disabled = !nf.on || st.lock;    setT('q3Btn', nf.q3 ? '角度を覚え直して追う' : '3つの角度を覚えて追う');
   $('otBtn').classList.toggle('on', ot.on);  $('otBtn').disabled = !nf.on || st.lock;
-  setT('otBtn', ot.on ? '輪かくを追うのをやめる' : '爪の輪かくを追う');
+  setT('otBtn', ot.on ? '輪かくを追うのをやめる' : tgW() + 'の輪かくを追う');
   $('mkReg').classList.toggle('on', mk.reg);  $('mkReg').disabled = st.lock;
   $('mkClr').disabled = !mk.list.length;
   $('mkMsg').textContent = hd.fol
     ? (hdLost ? '指を見失っています。手全体が映るようにすると、自動で再開します。' : `${hd.key.right ? '右手' : '左手'}の${HFN[hd.key.i]}を、指の形で追いかけています。手全体（手首から指先）が映っている必要があります。`)
     : hd.fmsg ? hd.fmsg
     : ot.on
-    ? (otLost ? ot.lost > 8 ? '爪を見失っています。爪を枠の近くに戻すと、自動で再開します。' : '角度がはっきり読めていません。爪を正面に戻すか、筆や手をどけてください。直らなければ「3つの角度を覚えて追う」をやり直してください。' : `爪の輪かくを追いかけています（輪かくの ${Math.round(100 * ot.use / ot.M)}% を手がかりにしています）。`)
+    ? (otLost ? ot.lost > 8 ? (ot.own ? 'チップではなく、自分の指が枠の所に映っているようです。指をどけると、チップを自動でさがし直します。' : `${tgW()}を見失っています。${tgW()}を枠の近くに戻すと、自動で再開します。`) : `角度がはっきり読めていません。${tgW()}を正面に戻すか、筆や手をどけてください。直らなければ「3つの角度を覚えて追う」をやり直してください。` : `${tgW()}の輪かくを追いかけています（輪かくの ${Math.round(100 * ot.use / ot.M)}% を手がかりにしています）。`)
     : ot.msg ? ot.msg
     : !mk.list.length
-    ? '枠を爪に合わせてから押します。いちばん正確なのは「3つの角度を覚えて追う」です。色の点：青や緑の点を2〜3個付け、押してから画面でさわります。'
+    ? '枠を'+tgW()+'に合わせてから押します。いちばん正確なのは「3つの角度を覚えて追う」です。色の点：青や緑の点を2〜3個付け、押してから画面でさわります。'
     : allLost ? '目印を見失っています。目印が映るようにしてください。見つかれば自動で再開します。'
     : `目印 ${mk.list.length} 個を追いかけています（上の緑の点が目印です）。${mk.list.length === 1 ? '1個のときは、移動だけに付いていきます。' : ''}`;
   const plE = pl.on && pl.edit && !st.lock;
@@ -2535,7 +2540,7 @@ function otFit(P, R) {                        // 輪かくの候補の集まり�
 function otRecover() {
   const P = ot.pose, lim = Math.min(80, 30 + ot.lost), step = 5, O = ot.pts.filter((it) => it.ok);
   const RR = {}; if (P.R) for (const dr of [0, -6, 6]) RR[dr] = m3mul(m3exp(0, 0, dr * Math.PI / 180), P.R);
-  let best = null, bn = 0;
+  let best = null, bn = 0; const top = [];
   for (const dr of [0, -6, 6]) for (let dy = -lim; dy <= lim; dy += step) for (let dx = -lim; dx <= lim; dx += step) {   // 向きも少し変えて試す
     const Q = { x: P.x + dx * mf.k, y: P.y + dy * mf.k, l: P.l, r: P.r + dr, R: P.R && RR[dr] };
     let n = 0;
@@ -2545,9 +2550,18 @@ function otRecover() {
       if (e < 5) n += 1 - e / 8;
     }
     if (n > bn) { bn = n; best = Q; }
+    if (P.R && n > 0.35 * O.length / 2) top.push([n, Q]);
+  }
+  if (P.R) {                                   // 有力な場所を5つまで詳しく調べ、表面の色の並びまで合う所を選ぶ
+    top.sort((p, q) => q[0] - p[0]); const seen = []; let b = null;
+    for (const [, Q] of top) {
+      if (seen.some((q) => Math.hypot(q.x - Q.x, q.y - Q.y) < 9 * mf.k)) continue;
+      seen.push(Q); const c = q3Solve(Q, 8, Q.R) || q3Solve(Q, 14, Q.R); if (c && !tgBad(c) && (!b || c.sc > b.sc)) b = c;
+      if (seen.length >= 5) break;
+    }
+    return b;
   }
   if (!best || bn < 0.4 * O.length / 2) return null;         // 4割ほどが重なる位置がなければ、まだ見つかっていない
-  if (best.R) return q3Fit(best, 10, best.R) || q3Fit(best, 16, best.R);
   return otFit(best, 10) || otFit(best, 16);
 }
 
@@ -2588,12 +2602,63 @@ function otStep() {                           // 1コマ分：輪かくをさが
   return ok ? 'ok' : ot.lost > 8 ? 'lost' : 'ok';
 }
 
+/* ---------- 塗る相手（チップか、自分の爪か） ---------- */
+// ふだんはチップ。チップのときは、まわりを肌に囲まれた物（自分の爪）を、枠合わせでも追いかけでも相手にしない。
+const tg = { v: 'chip', t: 0 };
+try { if (localStorage.getItem('nazori.tg') === 'nail') tg.v = 'nail'; } catch (e) { /* 読めなければチップにする */ }
+const tgW = () => (tg.v === 'nail' ? '爪' : 'チップ');
+function tgSet(v) {
+  if (tg.v === v) return;
+  tg.v = v; tg.t = 0; try { localStorage.setItem('nazori.tg', v); } catch (e) { /* 覚えられなくても動作は続ける */ }
+  hd.show = false; hd.fol = false; hd.msg = ''; hd.fmsg = ''; hdDraw(); render();
+}
+$('tgC').onclick = () => tgSet('chip');
+$('tgN').onclick = () => tgSet('nail');
+const isSkin = () => cL > 30 && cR > 0.14 && cR < 0.95 && cB < 0.06 && cB > -0.36;      // 直前に調べた色が、肌（または塗っていない爪）らしいか。金色の台は黄色が強いので外れる
+// 枠のまわりが肌か（0〜1）。遠くの色とも違う場合だけ数えるので、木の机のような肌に近い色の台では数えない
+function tgAt(o, P) { const l = ot.l0; ot.l0 = P.l; const q = otPlace(o, P); ot.l0 = l; return q; }      // 枠そのものの大きさのまま、調べる位置を求める
+function tgFar(F) {                            // 枠から少し離れた所の、代表の色（机や台の色）
+  const P = { x: F.x, y: F.y, l: F.l, r: F.r }, far = [[], [], []];
+  for (const o of otOutline(F)) { const q = tgAt(o, P); for (const d of [48, 58]) if (mcol(q[0] + d * q[2], q[1] + d * q[3])) { far[0].push(cL); far[1].push(cR); far[2].push(cB); } }
+  return far[0].length < 20 ? null : far.map((a) => a.sort((p, q) => p - q)[a.length >> 1]);
+}
+const offBg = (g) => !g || Math.hypot(cR - g[1], cB - g[2]) > 0.07 || Math.abs(cL / g[0] - 1) > 0.3;
+function tgRing(F) {
+  const P = { x: F.x, y: F.y, l: F.l, r: F.r }, g = tgFar(F); let n = 0, k = 0;
+  if (!g) return 0;
+  for (const o of otOutline(F)) { const q = tgAt(o, P); for (const d of [6, 10]) { if (!mcol(q[0] + d * q[2], q[1] + d * q[3])) continue; n++; if (isSkin() && offBg(g)) k++; } }
+  return n ? k / n : 0;
+}
+// 追っている最中の答えが、自分の指に乗っているか（0〜1）。始めに覚えた外側の色とも違う肌の色が、ふちのまわりをどれだけ占めるか
+function tgOwn(P) {
+  let n = 0, k = 0;
+  for (const it of ot.pts) { if (!it.m) continue; const q = otPlace(it.o, P); for (const d of [5, 9]) { if (!mcol(q[0] + (it.off + d) * q[2], q[1] + (it.off + d) * q[3])) continue; n++; if (isSkin() && offBg([it.m.l, it.m.cr, it.m.cb]) && offBg(ot.bg) && (!ot.fc || Math.hypot(cR - ot.fc[0], cB - ot.fc[1]) > 0.07)) k++; } }
+  return n ? k / n : 0;
+}
+function tgBad(c) {                            // チップを追っているとき、この答えを捨てるべきか
+  if (tg.v !== 'chip') return false;
+  const own = tgOwn(c), fa = c.fa === null || c.fa === undefined ? 1 : c.fa; c.own = own;
+  if (own > 0.2) ot.near = 1;                  // 自分の指が近くにある。この印は、チップを確かに追えている状態に戻ったら消す
+  if (own > 0.5 || own > TGO && (ot.lost || fa < 0.6)) { ot.own = true; return true; }
+  if (!ot.near) return false;                  // 指がないときは、ふだんどおりに追う
+  if (fa < 0.25) return true;                  // 表面の色がほとんど合わない（手などでかくれている）ときは、止まって待つ
+  return ot.lost > 0 && (fa < 0.5 || Math.abs(Math.log(c.l / ot.pose.l)) > 0.22);      // 見失ったあとは、表面の色と大きさもチップと合うときだけ再開する
+}
+const TGO = 0.35, TGR = 0.35;
+function tgAsk(F) {                            // 始める前の確認。枠が自分の爪に乗っていそうなら知らせ、もう一度押されたら進める
+  if (tg.v !== 'chip' || tgRing(F) < TGR) return false;
+  if (performance.now() - tg.t < 15000) { tg.t = 0; return false; }
+  tg.t = performance.now(); return true;
+}
+const TGM = '枠のまわりが肌の色です。自分の爪に重なっていませんか。塗るチップに枠を合わせてください。このままでよければ、もう一度押してください。';
+
 // nf.snap：自動で合わせる前の枠（from）と、合わせた直後の枠（to）。合わせたあと枠に触っていなければ、元に戻せる
 function snapBack() { return !!nf.snap && Object.keys(nf.snap.to).every((q) => Math.abs((nf.snap.to[q] || 0) - (nf[q] || 0)) < 1e-6); }
 $('snapBtn').onclick = () => {                // 枠を、映っているチップ（爪）の形にぴったり合わせる
   if (snapBack()) { Object.assign(nf, nf.snap.from); nf.snap = null; saveNail(); drawNail(); render(); toast('合わせる前の枠に戻しました。'); return; }
   if (!otGrab()) { toast('カメラの映像がまだ出ていません。'); return; }
   const S = otSnap(nf);
+  if (S.sc > 0.85 && tgAsk(S)) { toast(TGM); return; }
   if (S.sc <= 0.85) { toast('チップのふちを確かに見分けられず、枠は動かしていません。手で合わせてください。絵を描く前のチップで、下に違う色の紙を敷くと見分けやすくなります。'); return; }
   const pick = (a) => ({ x: a.x, y: a.y, w: a.w, l: a.l, r: a.r, t: a.t, c: a.c, k: a.k || 0 }), from = pick(nf), to = pick(S);
   Object.assign(nf, to); nf.q3 = false; nf.snap = { from, to };
@@ -2609,6 +2674,8 @@ function otRun(scan) {                         // 追い始める。scan：先�
   // 追うための形は、枠をもとにチップへ自動で合わせ直した形にする（枠の置き方が少し雑でも追えるように）。確かに見分けられないときは、枠の形をそのまま使う
   if (q3.on) q3End();
   const S = nf.q3 ? { sc: 0 } : otSnap(nf), old = { ...nf };
+  if (S.sc > OTS && tg.v === 'chip' && tgRing(S) >= TGR && tgRing(nf) < TGR) S.sc = 0;      // となりの自分の爪へ吸い付いた答えは使わない
+  if (tgAsk(S.sc > OTS ? S : nf)) { ot.on = false; ot.msg = TGM; toast(TGM); render(); return; }
   if (S.sc > OTS) Object.assign(nf, { x: S.x, y: S.y, w: S.w, l: S.l, r: S.r, t: S.t, c: S.c, k: S.k });
   if (!q3Start(scan)) {
     ot.on = false; Object.assign(nf, old); drawNail();
@@ -2769,7 +2836,7 @@ const q3Gap = (A, B) => Math.hypot(...m3log(m3mul(A.R, m3t(B.R))));
 function q3Step() {                            // 1コマ分：輪かくをさがし、爪の位置と傾きを求めて、枠と絵の形を変える
   // 輪かくだけでは、右への傾きと左への傾きのように、よく似て見える答えがある。1つに決めつけず、有力な答えを3つまで同時に追い続け、
   // 数コマ分の合い具合を積み重ねて（av）、いちばん確かなものを使う。
-  const P = ot.pose; let b = null;
+  const P = ot.pose; let b = null; ot.own = false;
   if (!ot.hy || !ot.hy.length) ot.hy = [{ x: P.x, y: P.y, l: P.l, R: P.R, v: null, av: 0.8 }];
   const next = [];
   if (!ot.lost) for (const h of ot.hy) {
@@ -2782,8 +2849,8 @@ function q3Step() {                            // 1コマ分：輪かくをさ�
     if (!c) continue;
     const w = m3log(m3mul(c.R, m3t(h.R))); c.v = [0.7 * (c.x - h.x), 0.7 * (c.y - h.y), 0.7 * w[0], 0.7 * w[1], 0.7 * w[2]]; c.av = 0.75 * h.av + 0.25 * c.sc; next.push(c);
   }
-  if (!next.length) { const c = q3Solve(P, Math.min(40, 12 + ot.lost * 2), P.R); if (c) { c.av = c.sc; next.push(c); } }
-  if (!next.length && ot.lost > 3 && ot.lost % 3 === 0) { const a = otRecover(), c = a && q3Solve(a, 6, a.R); if (c) { c.av = c.sc; next.push(c); } }
+  if (!next.length) { const c = q3Solve(P, Math.min(40, 12 + ot.lost * 2), P.R); if (c && !tgBad(c)) { c.av = c.sc; next.push(c); } }
+  if (!next.length && ot.lost > 3 && ot.lost % (ot.lost < 30 ? 3 : 6) === 0) { const a = otRecover(), c = a && q3Solve(a, 6, a.R); if (c) { c.av = c.sc; next.push(c); } }
   // 別の傾きから始めた答えを、新しい候補として加える
   ot.alt = (ot.alt || 0) + 1;
   if (next.length) {
@@ -2793,6 +2860,7 @@ function q3Step() {                            // 1コマ分：輪かくをさ�
       if (R[8] > 0.6) { const c = q3Solve({ x: B.x, y: B.y, l: B.l, R }, 8, R); if (c) { c.av = c.sc - 0.04; next.push(c); } }
     }
   }
+  for (let i = next.length - 1; i >= 0; i--) if (tgBad(next[i])) { if (next[i].own > 0.5) { next.length = 0; break; } next.splice(i, 1); }      // 1つでも自分の指に囲まれていたら、少しずれた答えへ逃げないよう、このコマは止まって待つ
   next.sort((p, q) => q.av - p.av);
   const keep = [];
   for (const c of next) if (c.av > next[0].av - 0.2 && keep.length < 3 && !keep.some((k) => q3Gap(k, c) < 0.1 && Math.hypot(k.x - c.x, k.y - c.y) < 6 * mf.k)) keep.push(c);
@@ -2801,16 +2869,16 @@ function q3Step() {                            // 1コマ分：輪かくをさ�
   }
   ot.hy = keep; b = keep[0] || null;
   if (b && b.l > ot.l0 * 0.4 && b.l < ot.l0 * 2.5) {
-    ot.sc = b.sc; ot.lost = 0;
+    ot.sc = b.sc; ot.lost = 0; if (b.sc > 0.8 && tgOwn(b) < 0.1) ot.near = 0; if (b.sc > 0.8) ot.gd = { x: b.x, y: b.y, l: b.l, r: b.r, R: b.R };
     ot.pose = { x: b.x, y: b.y, l: b.l, r: b.r, R: b.R };
-    q3Learn(b.good, b.sc); if (b.sc > 0.62) q3FaceLearn(ot.pose, b.sc > 0.8 ? 0.1 : 0.04);
+    q3Learn(b.good, b.sc); if (b.sc > 0.62 && (tg.v !== 'chip' || tgOwn(ot.pose) < 0.2)) q3FaceLearn(ot.pose, b.sc > 0.8 ? 0.1 : 0.04);
     for (const it of b.good) {                 // 外側の色の変化（照明や、傾いて見えてきた物）に、ゆっくり合わせる
       if (!it.m) continue;
       const q = otPlace(it.o, ot.pose);
       if (mcol(q[0] + (it.off + 6) * q[2], q[1] + (it.off + 6) * q[3]) && otD(it.m) < 1) { it.m.l += 0.05 * (cL - it.m.l); it.m.cr += 0.05 * (cR - it.m.cr); it.m.cb += 0.05 * (cB - it.m.cb); }
     }
     q3Show(ot.pose, false);
-  } else { ot.lost++; ot.hy = null; }
+  } else { ot.lost++; ot.hy = null; if (ot.lost === 3 && ot.gd) ot.pose = { ...ot.gd }; }      // 隠れる直前の乱れた答えではなく、最後に確かだった位置と形からさがし直す
   if (q3.scan) q3ScanStep();
   ot.low = !b || b.sc < 0.5 ? Math.min(30, (ot.low || 0) + 1) : Math.max(0, (ot.low || 0) - 2);      // 合い具合の低い状態が続いたら、正しくない角度の可能性があると知らせる
   return ot.lost > 8 ? 'lost' : ot.low > 15 ? 'weak' : 'ok';
@@ -2941,10 +3009,11 @@ function q3Go(S, V, scan) {
   mf = V.mf; q3.S = S; ot.l0 = S.l;
   const L = otLearn(S, V.P);
   if (L.use < 0.35 * ot.M) return false;
-  ot.pts = L.pts; ot.use = L.use; ot.face = null; ot.msg = ''; ot.lost = 0; ot.v = null; ot.alt = 0; ot.low = 0; ot.hy = null; ot.sc = 1;
+  ot.pts = L.pts; ot.use = L.use; ot.face = null; ot.msg = ''; ot.lost = 0; ot.v = null; ot.alt = 0; ot.low = 0; ot.near = 0; ot.gd = null; ot.bg = tgFar({ x: V.P.x, y: V.P.y, w: S.w, l: V.P.l, r: q3Roll(V.P.R), t: S.t, c: S.c, k: S.k }); ot.hy = null; ot.sc = 1;
   ot.pose = { x: V.P.x, y: V.P.y, l: V.P.l, R: V.P.R, r: q3Roll(V.P.R) };
   q3.scan = scan ? { step: 1, views: [V], hold: 0, t: 0 } : null;
   q3Learn(ot.pts.filter((it) => it.ok), 1); ot.face = q3Pts(S); q3FaceLearn(ot.pose, 1);
+  ot.fc = [1, 2].map((j) => { const a = ot.face.filter((g) => g.m).map((g) => { const [r, v, b] = g.m, l = Math.max(1, (r + 2 * v + b) / 4); return j < 2 ? (r - v) / l : (b - v) / l; }).sort((p, q) => p - q); return a.length ? a[a.length >> 1] : 9; });      // チップ自身の代表の色合い。肌色に近いチップを、自分の指と数えないために使う
   if (!scan) {                                 // 今の傾きを、いくつかの傾きから始めてさがす。正面とほとんど変わらなければ正面とみなす
     let b = q3Solve(ot.pose, 6, ot.pose.R), bs = b ? b.sc + 0.06 : 0;
     if (nf.q3) for (const [u, v] of [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]]) { const R = m3mul(m3exp(u, v, 0), V.P.R), c = q3Solve({ x: V.P.x, y: V.P.y, l: V.P.l, R }, 9, R); if (c && c.sc > bs) { b = c; bs = c.sc; } }
@@ -3023,7 +3092,7 @@ function q3FigDraw() {                         // 手順の図：正面・横・
 }
 function q3Tip() {                             // 手順の案内。今の傾きも数字で出す
   const C = q3.scan; if (!C) return;
-  const a = Math.min(Q3A, Math.round(C.a || 0)), s = `${C.step + 1}／3　${C.step === 1 ? '爪の面が右を向くように' : 'いったん正面に戻し、爪の先が奥へ行くように'}、ゆっくり傾けてください。今 ${a}度（${Q3A}度で自動で覚えます）` + (ot.lost > 8 ? '　※爪を見失っています。枠の近くに戻してください。' : '');
+  const a = Math.min(Q3A, Math.round(C.a || 0)), s = `${C.step + 1}／3　${C.step === 1 ? tgW() + 'の面が右を向くように' : 'いったん正面に戻し、' + tgW() + 'の先が奥へ行くように'}、ゆっくり傾けてください。今 ${a}度（${Q3A}度で自動で覚えます）` + (ot.lost > 8 ? '　※爪を見失っています。枠の近くに戻してください。' : '');
   if (C.txt !== s) { C.txt = s; $('tipT').textContent = s; $('q3Bar').style.width = Math.round(100 * a / Q3A) + '%'; }
 }
 $('q3Btn').onclick = () => {
