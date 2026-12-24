@@ -68,6 +68,10 @@
   #top .ic { width:17px; height:17px; }
   #top button.on { background:var(--acc); }
   #top .gap { flex:1; pointer-events:none; }
+  #tip.scan #tipDone svg{display:none}
+#q3Row { display:none; margin:6px auto 0; width:min(230px,80%); } #tip.scan #q3Row { display:block; }
+  #q3Row svg { display:block; width:100%; height:62px; }
+  #q3Track { height:8px; border-radius:4px; background:rgba(255,255,255,.18); overflow:hidden; } #q3Bar { display:block; height:100%; width:0; background:var(--acc); }
   #tip button { pointer-events:auto; display:block; margin:6px auto 2px; min-width:8em; background:var(--acc); color:var(--accfg); border-color:var(--acc); font-weight:600; }
 
   #pick { font-weight:600; }
@@ -105,6 +109,7 @@
   details { margin:4px 0; border:1px solid var(--line); border-radius:10px; padding:0 10px; }
   summary { min-height:40px; display:flex; align-items:center; font-size:13px; color:var(--sub); }
   #clipW { position:absolute; inset:0; }
+  #pic3 { position:absolute; left:0; top:0; display:none; pointer-events:none; }
   #nail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; overflow:visible; filter:drop-shadow(0 0 1px #000); }
   #nail path { fill:none; stroke:var(--acc); stroke-width:calc(2px / var(--z, 1)); }
   .ph { position:absolute; width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; display:none; touch-action:none;
@@ -205,7 +210,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.6 8L20 18M8.6 16L20 6"/></symbol><symbol id="i-nail" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10"/><path d="M9.5 15.5V11.5a2.5 2.5 0 0 1 5 0v4a2.5 1.2 0 0 1-5 0z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><circle cx="16.5" cy="16.5" r="3.5"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></symbol><symbol id="i-selrect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" stroke-dasharray="3 2.5"/></symbol><symbol id="i-lasso" viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.6 8 5.6S16.5 15 12 15s-8-2.4-8-5.4S7 4 12 4z" stroke-dasharray="3 2.5"/><path d="M9 15c-1.5 2.5 0 5 2.5 5"/></symbol><symbol id="i-oval" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></symbol><symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" opacity=".45"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7l-5 5 5 5z"/><path d="M15 7l5 5-5 5z" fill="currentColor"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></symbol><symbol id="i-torch" viewBox="0 0 24 24"><path d="M8.5 3h7v4l-2 3v10h-3V10l-2-3z"/><path d="M8.5 7h7"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 0 1 13-2.5L20 8M20 4v4h-4M19 15a7.5 7.5 0 0 1-13 2.5L4 16M4 20v-4h4"/></symbol><symbol id="i-dropper" viewBox="0 0 24 24"><path d="M14 4l6 6-2.5 2.5-6-6zM13 9l-8 8v3h3l8-8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol><symbol id="i-track" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10" stroke-dasharray="3 2.5"/><path d="M15 5l5-2-1.5 5M20 3l-5 5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="13" r="2.6" fill="currentColor" stroke="none"/><circle cx="17.5" cy="7" r="2.6" fill="currentColor" stroke="none"/><circle cx="15.5" cy="18" r="2.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z"/><path d="M12 9v9M9 13l3-4 3 4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" fill="currentColor" stroke="none"/><rect x="2.5" y="3" width="19" height="19" rx="1.5" opacity=".45" stroke-dasharray="3 2.5"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 18c2-9 5-9 7-3s5 3 9-9"/></symbol><symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" stroke-dasharray="3 2.5"/></symbol><symbol id="i-fingers" viewBox="0 0 24 24"><path d="M7 21v-6l-2.2-3.2a1.4 1.4 0 0 1 2.3-1.6L8.5 12V5.5a1.4 1.4 0 0 1 2.8 0V10V4.2a1.4 1.4 0 0 1 2.8 0V10V5.2a1.4 1.4 0 0 1 2.8 0V11V7.5a1.4 1.4 0 0 1 2.8 0V15c0 3-1.5 4.5-2.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.2 5.6h1.4M12 4.3h1.4M14.8 5.3h1.4M17.6 7.6H19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11M12 11V7.5a1.5 1.5 0 0 1 3 0V12M15 12v-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.3-2.4L4 14.5a1.5 1.5 0 0 1 2.5-1.6L9 15"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-corner" viewBox="0 0 24 24"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></defs></svg>
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
-  <div id="clipW"><div id="paper"><canvas id="pic"></canvas></div></div>
+  <div id="clipW"><div id="paper"><canvas id="pic"></canvas></div><canvas id="pic3"></canvas></div>
   <svg id="nail"><path id="nailP"></path><path id="nailG"></path></svg>
   <svg id="mkS"></svg>
   <svg id="hdS"></svg>
@@ -222,7 +227,7 @@
   <button id="hide" disabled><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span class="t">絵をかくす</span></button>
 </div>
 
-<div id="tip"><div class="topv" id="plTopA" style="display:none"><canvas></canvas>真上から見た図</div><div><span id="tipT"></span><button id="tipDone"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="t">終わる</span></button></div></div>
+<div id="tip"><div class="topv" id="plTopA" style="display:none"><canvas></canvas>真上から見た図</div><div><span id="tipT"></span><div id="q3Row"><svg viewBox="0 0 150 46" aria-hidden="true"><g id="q3Fig"></g></svg><div id="q3Track"><i id="q3Bar"></i></div></div><button id="tipDone"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="t">終わる</span></button></div></div>
 <div class="topv" id="plTopB"><canvas></canvas>真上から見た図</div>
 <canvas id="loupe" width="248" height="248"></canvas>
 
@@ -341,7 +346,8 @@
         <div class="row"><label for="op2">絵の濃さ</label><span class="ends"><i class="e-op0"></i><input id="op2" type="range" min="0" max="100" value="50"><i class="e-op1"></i></span><output id="op2V"></output></div>
       </div>
       <div class="nsec" data-nsec="3">
-        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M10 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.3)"/><path d="M30 42V18a9 9 0 0 1 18 0v24" fill="rgba(226,178,150,.6)"/><path d="M33 27v-9a6 6 0 0 1 12 0v9a6 2.6 0 0 1-12 0z" fill="#f5d6d0" stroke="#f2b63c" stroke-width="1.6"/><path d="M17 8h14" stroke="#f2b63c" stroke-width="1.8"/><path d="M28 4.5l4 3.5-4 3.5" fill="none" stroke="#f2b63c" stroke-width="1.8"/><circle cx="52" cy="30" r="2.6" fill="#5ac8fa"/><circle cx="27" cy="33" r="2.6" fill="#5ac8fa"/></svg><p class="lead">爪が動いても、絵と枠が付いていくようにします。どちらか一方を使います。</p></div>
+        <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M10 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.3)"/><path d="M30 42V18a9 9 0 0 1 18 0v24" fill="rgba(226,178,150,.6)"/><path d="M33 27v-9a6 6 0 0 1 12 0v9a6 2.6 0 0 1-12 0z" fill="#f5d6d0" stroke="#f2b63c" stroke-width="1.6"/><path d="M17 8h14" stroke="#f2b63c" stroke-width="1.8"/><path d="M28 4.5l4 3.5-4 3.5" fill="none" stroke="#f2b63c" stroke-width="1.8"/><circle cx="52" cy="30" r="2.6" fill="#5ac8fa"/><circle cx="27" cy="33" r="2.6" fill="#5ac8fa"/></svg><p class="lead">爪が動いても、絵と枠が付いていくようにします。どれか1つを使います。</p></div>
+        <div class="btns"><button id="q3Btn" disabled><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">3つの角度を覚えて追う</span></button></div>
         <div class="btns"><button id="otBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">爪の輪かくを追う</span></button><button id="hdFol" disabled><svg class="ic" aria-hidden="true"><use href="#i-fingers"/></svg><span class="t">指の形で追う</span></button></div>
         <div class="btns"><button id="mkReg"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg><span class="t">色の点を目印にする</span></button><button id="mkClr" disabled><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="t">目印を消す</span></button></div>
         <p class="note" id="mkMsg"></p>
@@ -444,16 +450,17 @@ function placePic() {                         // 絵を、今の位置・大き�
 }
 function render() {
   if (mk.on) mkRebase();                       // 手で動かした結果を、目印の追いかけの新しい基準にする
-  if (ot.on) otRebase();
-  if (hd.fol) hdRebase();
+  if (q3.on && !ot.on && !hd.fol) q3End();     // 追うのをやめたら、絵を平らな表示に戻す
+  if (ot.on && !q3.on) otRebase();
   placePic();
-  const showH = st.pin && !st.lock && !st.hide && !nf.edit && !mk.reg && !pl.on;   // 紙の面に置いている間は、絵の形を手でゆがめない
+  const showH = st.pin && !st.lock && !st.hide && !nf.edit && !mk.reg && !pl.on && !q3.on;   // 紙の面に置いている間は、絵の形を手でゆがめない
   paper.classList.toggle('quiet', !showH);
   for (const h of handles) h.style.display = showH ? 'block' : 'none';
-  $('tip').style.display = showH || nf.edit || mk.reg || hd.show ? 'block' : 'none';
+  $('tip').style.display = showH || nf.edit || mk.reg || hd.show || q3.scan ? 'block' : 'none';
+  $('tip').classList.toggle('scan', !!q3.scan);
   hint.classList.toggle('off', hd.show || nf.edit || mk.reg);     // 爪や目印を合わせている間は、初めの案内で映像をかくさない
   const allLost = mk.on && mk.list.every((m) => !m.ok);
-  const otLost = ot.on && ot.lost > 8;
+  const otLost = ot.on && (ot.lost > 8 || ot.low > 15);
   const hdLost = hd.fol && hd.lost > 8;
   $('mkDot').className = mk.on ? (allLost ? 'on lost' : 'on') : ot.on ? (otLost ? 'on lost' : 'on') : hd.fol ? (hdLost ? 'on lost' : 'on') : '';
   $('hdBtn').classList.toggle('on', hd.show);  $('hdBtn').disabled = st.lock || hd.wait;
@@ -461,6 +468,7 @@ function render() {
   $('hdMsg').textContent = hd.msg;
   $('hdFol').classList.toggle('on', hd.fol);   $('hdFol').disabled = !nf.on || st.lock || hd.wait;
   setT('hdFol', hd.fol ? '指で追うのをやめる' : '指の形で追う');
+  $('q3Btn').disabled = !nf.on || st.lock;    setT('q3Btn', nf.q3 ? '角度を覚え直して追う' : '3つの角度を覚えて追う');
   $('otBtn').classList.toggle('on', ot.on);  $('otBtn').disabled = !nf.on || st.lock;
   setT('otBtn', ot.on ? '輪かくを追うのをやめる' : '爪の輪かくを追う');
   $('mkReg').classList.toggle('on', mk.reg);  $('mkReg').disabled = st.lock;
@@ -469,10 +477,10 @@ function render() {
     ? (hdLost ? '指を見失っています。手全体が映るようにすると、自動で再開します。' : `${hd.key.right ? '右手' : '左手'}の${HFN[hd.key.i]}を、指の形で追いかけています。手全体（手首から指先）が映っている必要があります。`)
     : hd.fmsg ? hd.fmsg
     : ot.on
-    ? (otLost ? '爪を見失っています。爪を枠の近くに戻すと、自動で再開します。' : `爪の輪かくを追いかけています（輪かくの ${Math.round(100 * ot.use / ot.M)}% を手がかりにしています）。`)
+    ? (otLost ? ot.lost > 8 ? '爪を見失っています。爪を枠の近くに戻すと、自動で再開します。' : '角度がはっきり読めていません。爪を正面に戻すか、筆や手をどけてください。直らなければ「3つの角度を覚えて追う」をやり直してください。' : `爪の輪かくを追いかけています（輪かくの ${Math.round(100 * ot.use / ot.M)}% を手がかりにしています）。`)
     : ot.msg ? ot.msg
     : !mk.list.length
-    ? '輪かく・指の形：枠を爪に合わせてから押します。色の点：青や緑の点を2〜3個付け、押してから画面でさわります。'
+    ? '枠を爪に合わせてから押します。いちばん正確なのは「3つの角度を覚えて追う」です。色の点：青や緑の点を2〜3個付け、押してから画面でさわります。'
     : allLost ? '目印を見失っています。目印が映るようにしてください。見つかれば自動で再開します。'
     : `目印 ${mk.list.length} 個を追いかけています（上の緑の点が目印です）。${mk.list.length === 1 ? '1個のときは、移動だけに付いていきます。' : ''}`;
   const plE = pl.on && pl.edit && !st.lock;
@@ -492,7 +500,8 @@ function render() {
   $('plTopB').style.display = pl.on && !plE && !st.lock && !st.hide && !nf.edit && !mk.reg ? 'block' : 'none';
   if (pl.on) plTopDraw();
   if (plE) $('tip').style.display = 'block';
-  $('tipDone').style.display = nf.edit || mk.reg || plE || hd.show ? '' : 'none';
+  $('tipDone').style.display = nf.edit || mk.reg || plE || hd.show || q3.scan ? '' : 'none';
+  setT('tipDone', q3.scan ? 'やめる' : '終わる');
   $('tipT').textContent = plE
     ? '水色の丸を、映っている紙の四すみに合わせてください。絵は紙の上に、本来の形のまま置かれます。'
     : hd.show
@@ -502,6 +511,7 @@ function render() {
     : nf.edit
     ? '枠を指1本で動かし、指2本で大きさと向きを変えて、爪の形に合わせます。'
     : '丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。';
+  if (q3.scan) { q3.scan.txt = ''; q3FigDraw(); q3Tip(); }
   $('nailOn').classList.toggle('on', nf.on);    setT('nailOn', nf.on ? '爪の枠を消す' : '爪の枠を出す');
   $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock || ot.on || hd.fol;
   $('snapBtn').disabled = !nf.on || st.lock || ot.on || mk.on || hd.fol; setT('snapBtn', nf.on && snapBack() ? '合わせる前の枠に戻す' : '枠をチップの形に合わせる');
@@ -527,6 +537,7 @@ function render() {
     ? '丸を動かすと絵の形が変わります。指1本で全体の移動、指2本で全体の大きさと回転ができます。'
     : '指1本で移動、指2本で大きさと回転を変えられます。';
   pic.style.opacity = st.hide ? 0 : st.op;
+  if (q3.on) { if (src) q3Tex(); q3Draw(); }
   $('op').value = Math.round(st.op * 100);            $('opV').textContent = Math.round(st.op * 100) + '%';
   const vs = pl.on ? pl.s : st.s, vr = pl.on ? pl.r : st.r;        // 紙の面に置いている間は、紙の上での大きさと回転を表す
   $('size').value = Math.log(vs) / Math.log(4) * 100; $('sizeV').textContent = Math.round(vs * 100) + '%';
@@ -716,6 +727,7 @@ function getGray() {                          // 明るさを求め、細かい�
 
 function draw() {                             // 絵を描き、範囲を選んでいるときは、その範囲の外をすき通らせる
   if (!src) return;
+  q3.dirty = true; if (q3.on) requestAnimationFrame(() => q3Draw());
   drawBase();
   if (!sel.on || !sel.shapes.length) return;
   const m = document.createElement('canvas');
@@ -1953,16 +1965,16 @@ function sxy(e) {                             // 指の位置を、拡大する�
 /* ---------- 爪の枠（小さく動く物に描くための目印） ---------- */
 // 画面の上に置く、爪の形の線。爪に合わせておくと、指がずれたときに元の位置へ戻す目印になる。
 // x・y は中心、w は太さ（横幅）、l は長さ、r は向き（度）、t は先の丸み（0〜1）。
-const nf = { on: false, edit: false, clip: false, x: 0, y: 0, w: 0, l: 0, r: 0, t: 0.6, c: 0.25, k: 0 };   // c は根元の丸み（0〜1）、k は先細り（0：先まで同じ太さ、0.9：とがる）
+const nf = { on: false, edit: false, clip: false, x: 0, y: 0, w: 0, l: 0, r: 0, t: 0.6, c: 0.25, k: 0, q: 0.45, p: 0.07, q3: false };   // q・p は丸みの深さ、q3 は角度を覚え済みか。 c は根元の丸み（0〜1）、k は先細り（0：先まで同じ太さ、0.9：とがる）
 function saveNail() {                         // 画面の大きさが変わっても合うよう、画面の幅・高さに対する割合で覚える
   const W = stage.clientWidth, H = stage.clientHeight;
-  try { localStorage.setItem('nazori.nail', JSON.stringify({ fx: nf.x / W, fy: nf.y / H, fw: nf.w / W, fl: nf.l / W, r: nf.r, t: nf.t, c: nf.c, k: nf.k })); } catch (e) { /* 覚えられなくても動作は続ける */ }
+  try { localStorage.setItem('nazori.nail', JSON.stringify({ fx: nf.x / W, fy: nf.y / H, fw: nf.w / W, fl: nf.l / W, r: nf.r, t: nf.t, c: nf.c, k: nf.k, q: nf.q, p: nf.p, q3: nf.q3 })); } catch (e) { /* 覚えられなくても動作は続ける */ }
 }
 function initNail() {                         // 前に合わせた枠があればそれを使い、なければ画面の中心に置く
   const W = stage.clientWidth, H = stage.clientHeight;
   let v = null;
   try { v = JSON.parse(localStorage.getItem('nazori.nail')); } catch (e) { /* 読めなければ初めの形にする */ }
-  if (v && v.fw > 0 && v.fl > 0) Object.assign(nf, { x: clamp(v.fx, 0, 1) * W, y: clamp(v.fy, 0, 1) * H, w: v.fw * W, l: v.fl * W, r: +v.r || 0, t: clamp(+v.t || 0, 0, 1), c: v.c === undefined ? 0.25 : clamp(+v.c || 0, 0, 1), k: clamp(+v.k || 0, 0, 0.9) });
+  if (v && v.fw > 0 && v.fl > 0) Object.assign(nf, { x: clamp(v.fx, 0, 1) * W, y: clamp(v.fy, 0, 1) * H, w: v.fw * W, l: v.fl * W, r: +v.r || 0, t: clamp(+v.t || 0, 0, 1), c: v.c === undefined ? 0.25 : clamp(+v.c || 0, 0, 1), k: clamp(+v.k || 0, 0, 0.9), q: clamp(+v.q || 0.45, 0.1, 0.95), p: clamp(+v.p || 0, 0, 0.18), q3: !!v.q3 });
   else Object.assign(nf, { x: W / 2, y: H * 0.42, w: W * 0.26, l: W * 0.37, r: 0, t: 0.6, c: 0.25, k: 0 });
 }
 function nailPath(nf = nfSelf()) {             // 爪の形：両わきはまっすぐ、先と根元は丸い線でつなぐ
@@ -1982,9 +1994,9 @@ function drawNail() {
   svg.classList.toggle('edit', nf.edit);
   let clip = 'none';
   if (nf.on) {
-    const p = nailPath();
+    const p = q3.on ? q3Path() : nailPath();
     $('nailP').setAttribute('d', p.outline); $('nailG').setAttribute('d', p.guide);
-    if (nf.clip) clip = `path('${p.outline}')`;          // 絵を、枠の中だけに見せる
+    if (nf.clip && !(q3.on && q3.gl)) clip = `path('${p.outline}')`;          // 絵を、枠の中だけに見せる
   }
   cw.style.webkitClipPath = clip; cw.style.clipPath = clip;
 }
@@ -2000,10 +2012,10 @@ $('nailEdit').onclick = () => {
   drawNail(); render();
 };
 $('nailClip').onclick = () => { nf.clip = !nf.clip; drawNail(); render(); };
-$('nailW').oninput = (e) => { nf.w = nf.l * e.target.value / 100; drawNail(); saveNail(); render(); };
-$('nailT').oninput = (e) => { nf.t = e.target.value / 100; drawNail(); saveNail(); render(); };
-$('nailK').oninput = (e) => { nf.k = e.target.value / 100; drawNail(); saveNail(); render(); };
-$('nailC').oninput = (e) => { nf.c = e.target.value / 100; drawNail(); saveNail(); render(); };
+$('nailW').oninput = (e) => { nf.q3 = false; nf.w = nf.l * e.target.value / 100; drawNail(); saveNail(); render(); };
+$('nailT').oninput = (e) => { nf.q3 = false; nf.t = e.target.value / 100; drawNail(); saveNail(); render(); };
+$('nailK').oninput = (e) => { nf.q3 = false; nf.k = e.target.value / 100; drawNail(); saveNail(); render(); };
+$('nailC').oninput = (e) => { nf.q3 = false; nf.c = e.target.value / 100; drawNail(); saveNail(); render(); };
 $('nailFit').onclick = () => {                // 絵を、枠の中心・向きに合わせ、枠をおおう大きさにする
   const W = stage.clientWidth, H = stage.clientHeight;
   st.pin = false; st.tx = 0; st.ty = 0; st.r = nf.r; pl.on = false; pl.edit = false;
@@ -2246,7 +2258,7 @@ $('mkReg').onclick = () => {
   if (mk.reg) setFold(true);                   // 映像が見えるように操作らんを閉じる
   drawNail(); render();
 };
-$('tipDone').onclick = () => { if (pl.edit) plCommit(); nf.edit = false; mk.reg = false; pl.edit = false; hd.show = false; hdDraw(); pts.clear(); drawNail(); render(); };   // 枠の調整や目印の登録を終える
+$('tipDone').onclick = () => { if (q3.scan) { ot.on = false; mkState = ''; render(); return; } if (pl.edit) plCommit(); nf.edit = false; mk.reg = false; pl.edit = false; hd.show = false; hdDraw(); pts.clear(); drawNail(); render(); };   // 枠の調整や目印の登録を終える
 $('mkClr').onclick = () => { mk.list = []; mk.on = false; mk.reg = false; mkState = ''; mkRings(); render(); };
 
 /* ---------- 爪の輪かくを追う（目印なし） ---------- */
@@ -2312,6 +2324,7 @@ function otOutline(nf) {                        // 枠の線の上に点を並�
   return out;
 }
 function otPlace(o, P) {                      // 枠の上の点を、調べる映像の上の位置と向きに直す
+  if (P.R) { const q = q3Place(o, P), p = s2p([q[0], q[1]]); return [p[0], p[1], q[2], q[3]]; }
   const c = Math.cos(P.r * Math.PI / 180), sn = Math.sin(P.r * Math.PI / 180), k = P.l / ot.l0;   // k：覚えたときの大きさに対する今の大きさ
   const p = s2p([P.x + k * (o[0] * c - o[1] * sn), P.y + k * (o[0] * sn + o[1] * c)]);
   return [p[0], p[1], o[2] * c - o[3] * sn, o[2] * sn + o[3] * c];
@@ -2351,8 +2364,8 @@ function otE(V, k) {                          // k 番目の位置の、色の�
   return e >= 0 ? e / 3 : 0;
 }
 
-function otLearn(F) {                          // 今の枠のまわりで、外側の色と輪かくの位置を点ごとに覚える
-  const O = otOutline(F), P = { x: F.x, y: F.y, l: F.l, r: F.r }, pts = [], resL = [], resC = [];
+function otLearn(F, P3) {                          // 今の枠のまわりで、外側の色と輪かくの位置を点ごとに覚える
+  const O = otOutline(F), P = P3 || { x: F.x, y: F.y, l: F.l, r: F.r }, pts = [], resL = [], resC = [];
   for (const o of O) {                         // 1回目：枠の少し外側の色を点ごとに集め、色のばらつき（背景のざらつき）も測る
     const q = otPlace(o, P), it = { o, q, ok: false, et: 5, off: 0 }, sm = [];
     for (const d of [5, 7, 9, 11]) if (mcol(q[0] + d * q[2], q[1] + d * q[3])) sm.push([cL, cR, cB]);
@@ -2521,9 +2534,10 @@ function otFit(P, R) {                        // 輪かくの候補の集まり�
 // 見失ったときの探し直し：枠を上下左右に少しずつずらした位置を順に試し、輪かくにいちばん多く重なる位置をさがす
 function otRecover() {
   const P = ot.pose, lim = Math.min(80, 30 + ot.lost), step = 5, O = ot.pts.filter((it) => it.ok);
+  const RR = {}; if (P.R) for (const dr of [0, -6, 6]) RR[dr] = m3mul(m3exp(0, 0, dr * Math.PI / 180), P.R);
   let best = null, bn = 0;
   for (const dr of [0, -6, 6]) for (let dy = -lim; dy <= lim; dy += step) for (let dx = -lim; dx <= lim; dx += step) {   // 向きも少し変えて試す
-    const Q = { x: P.x + dx * mf.k, y: P.y + dy * mf.k, l: P.l, r: P.r + dr };
+    const Q = { x: P.x + dx * mf.k, y: P.y + dy * mf.k, l: P.l, r: P.r + dr, R: P.R && RR[dr] };
     let n = 0;
     for (let i = 0; i < O.length; i += 2) {      // 1つおきの点で、ざっと数える
       const it = O[i], q = otPlace(it.o, Q);
@@ -2533,6 +2547,7 @@ function otRecover() {
     if (n > bn) { bn = n; best = Q; }
   }
   if (!best || bn < 0.4 * O.length / 2) return null;         // 4割ほどが重なる位置がなければ、まだ見つかっていない
+  if (best.R) return q3Fit(best, 10, best.R) || q3Fit(best, 16, best.R);
   return otFit(best, 10) || otFit(best, 16);
 }
 
@@ -2545,6 +2560,7 @@ function otShow() {                           // 追っている形の今の位�
   return { x: P.x + P.l * (R.dx * c - R.dy * s), y: P.y + P.l * (R.dx * s + R.dy * c), l: P.l * R.l, r: P.r + R.r };
 }
 function otStep() {                           // 1コマ分：輪かくをさがし、枠と絵を動かす
+  if (q3.on) return q3Step();
   const P = ot.pose, V = ot.v;
   let ok = false, b = null;
   const go = (Q, R) => { const a = otFit(Q, R), c = a && otFit(a, 5); if (c && (!b || c.sc > b.sc)) b = c; };
@@ -2580,39 +2596,448 @@ $('snapBtn').onclick = () => {                // 枠を、映っているチッ�
   const S = otSnap(nf);
   if (S.sc <= 0.85) { toast('チップのふちを確かに見分けられず、枠は動かしていません。手で合わせてください。絵を描く前のチップで、下に違う色の紙を敷くと見分けやすくなります。'); return; }
   const pick = (a) => ({ x: a.x, y: a.y, w: a.w, l: a.l, r: a.r, t: a.t, c: a.c, k: a.k || 0 }), from = pick(nf), to = pick(S);
-  Object.assign(nf, to); nf.snap = { from, to };
+  Object.assign(nf, to); nf.q3 = false; nf.snap = { from, to };
   saveNail(); drawNail(); render();
   toast('枠をチップの形に合わせました。違っていたら、同じボタンで元に戻せます。');
 };
 $('otBtn').onclick = () => {
   if (ot.on) { ot.on = false; ot.msg = ''; mkState = ''; render(); return; }
   if (!otGrab()) { ot.msg = 'カメラの映像がまだ出ていません。'; render(); return; }
-  // 追うための形は、枠をもとにチップへ自動で合わせ直した形にする（枠の置き方が少し雑でも追えるように）。画面の枠と絵は動かさない
-  const S = otSnap(nf), F = S.sc > OTS ? S : nf;
-  ot.l0 = F.l;                                 // 覚えるときの長さ（大きさの基準）
-  const L = otLearn(F);
-  if (L.use < 0.35 * ot.M) {
+  otRun(false);
+};
+function otRun(scan) {                         // 追い始める。scan：先に3つの角度を覚える
+  // 追うための形は、枠をもとにチップへ自動で合わせ直した形にする（枠の置き方が少し雑でも追えるように）。確かに見分けられないときは、枠の形をそのまま使う
+  if (q3.on) q3End();
+  const S = nf.q3 ? { sc: 0 } : otSnap(nf), old = { ...nf };
+  if (S.sc > OTS) Object.assign(nf, { x: S.x, y: S.y, w: S.w, l: S.l, r: S.r, t: S.t, c: S.c, k: S.k });
+  if (!q3Start(scan)) {
+    ot.on = false; Object.assign(nf, old); drawNail();
     ot.msg = '爪とまわりの色の差が小さく、輪かくを追えません。枠を爪に合わせ直すか、爪とちがう色の台や布の上で試してください。色の点を目印にする方法も使えます。';
     render(); return;
   }
   mk.list = []; mk.on = false; mk.reg = false; nf.edit = false; mkRings();       // 色の点と輪かくは、どちらか一方だけを使う
-  hd.fol = false; hd.fmsg = '';
-  ot.pts = L.pts; ot.use = L.use; ot.msg = ''; ot.lost = 0; ot.v = null;
-  ot.pose = { x: F.x, y: F.y, l: F.l, r: F.r };
-  // 覚えた形（太さ・丸み）は、追っている間は変えない。大きさは長さ l で表し、太さは同じ割合で変える
-  // 同じ1コマで一度追ってみて、測り方のくせによる小さな片寄りを先に取り込んでおく
-  for (let i = 0; i < 3; i++) { const b = otFit(ot.pose, 5); if (b) ot.pose = { x: b.x, y: b.y, l: b.l, r: b.r }; }
-  { const G = ot.pose, a = G.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = (nf.x - G.x) / G.l, dy = (nf.y - G.y) / G.l; ot.rel = { dx: dx * c + dy * s, dy: -dx * s + dy * c, l: nf.l / G.l, r: wrap(nf.r - G.r) }; }
-  ot.on = true; mkState = 'ok';
-  otRebase(); render();
+  hd.fol = false; hd.fmsg = ''; hd.show = false; hdDraw(); mkState = 'ok';
+  Object.assign(nf, { t: q3.S.t, c: q3.S.c, k: q3.S.k });
+  q3Begin(q3.S, ot.pose);
+  if (scan) setFold(true);
+  render();
   if (!mk.run) { mk.run = true; mkSchedule(); }
+}
+
+/* ---------- 爪を立体として追う（傾きに合わせて、枠と絵の形を変える） ---------- */
+// 爪の表面を「横に丸く、縦にも少し反った面」として表し、位置・大きさと3方向の傾きを毎コマ求める。
+// 面の上の位置 (x, y) は、真正面から見たときの枠の中心からの位置。高さは中心で0、ふちへ行くほど低くなる。
+// q：横の丸みの深さ（太さの半分に対する割合）、p：縦の反りの深さ（長さに対する割合）。
+// 傾き R は3×3の回転の表。x は右、y は下、z は手前を正とする。
+const Q3Q = 0.45, Q3P = 0.07, Q3I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+const q3 = { on: false, S: null, P: null, D: null, f: 0, ref: null, scan: null, gl: undefined, dirty: true, H: null };
+const m3mul = (A, B) => { const o = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]; return o; };
+const m3t = (A) => [A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]];
+function m3exp(x, y, z) {                      // 回転の軸と角度から、回転の表を作る
+  const a = Math.hypot(x, y, z); if (a < 1e-9) return Q3I.slice();
+  const c = Math.cos(a), s = Math.sin(a), t = 1 - c; x /= a; y /= a; z /= a;
+  return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c];
+}
+function m3log(R) {                            // 回転の表から、軸と角度を求める
+  const c = clamp((R[0] + R[4] + R[8] - 1) / 2, -1, 1), a = Math.acos(c), k = a < 1e-5 ? 0.5 : a / (2 * Math.sin(a));
+  return [(R[7] - R[5]) * k, (R[2] - R[6]) * k, (R[3] - R[1]) * k];
+}
+const m3fix = (R) => { const x = v3norm([R[0], R[3], R[6]]), y0 = [R[1], R[4], R[7]], d = v3dot(x, y0), y = v3norm([y0[0] - d * x[0], y0[1] - d * x[1], y0[2] - d * x[2]]), z = v3cross(x, y); return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]; };   // 計算の積み重ねでくずれた分を直す
+const q3Roll = (R) => Math.atan2(R[3] - R[1], R[0] + R[4]) * 180 / Math.PI;                     // 画面の上での向き
+const q3Tilt = (R) => { const r = -q3Roll(R) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), nx = R[2] * c - R[5] * s, ny = R[2] * s + R[5] * c; return [Math.atan2(nx, R[8]) * 180 / Math.PI, Math.atan2(-ny, R[8]) * 180 / Math.PI]; };   // 爪から見た、横の傾きと縦の傾き（度）
+const q3Z = (x, y, S) => { const a = S.w / 2, u = Math.abs(x) / a, v = 2 * Math.abs(y) / S.l; return -S.q * a * (u <= 1 ? u * u : 2 * u - 1) - S.p * S.l * (v <= 1 ? v * v : 2 * v - 1); };      // ふちより外は、まっすぐのばす
+const q3F = () => (plFocal() || 0.8) * plScale();       // カメラの画角（分からなければ、よくある値）
+function q3Pt(x, y, P, S) {                    // 面の上の位置 → 画面の位置（近い所ほど大きく映ることも計算に入れる）
+  const R = P.R, z = q3Z(x, y, S), s = P.l / S.l, X = R[0] * x + R[1] * y + R[2] * z, Y = R[3] * x + R[4] * y + R[5] * z, Z = R[6] * x + R[7] * y + R[8] * z;
+  const cx = stage.clientWidth / 2, cy = stage.clientHeight / 2, k = 1 / Math.max(0.2, 1 - Z * s / q3.f);
+  return [cx + (P.x - cx + s * X) * k, cy + (P.y - cy + s * Y) * k];
+}
+function q3Rim(o, P, S) {                      // 枠の線の上の点が、傾いて裏側にかくれるときは、見える端（丸みの頂上）まで寄せる。[x, y, 寄せたか]
+  const R = P.R, a = S.w / 2, x = o[0], y = o[1], s = P.l / S.l, cx = stage.clientWidth / 2, cy = stage.clientHeight / 2;
+  const vx = -(P.x - cx) / s, vy = -(P.y - cy) / s, vz3 = q3.f / s;                              // 爪の中心からカメラへの向き
+  const Vx = R[0] * vx + R[3] * vy + R[6] * vz3, Vy = R[1] * vx + R[4] * vy + R[7] * vz3, Vz = R[2] * vx + R[5] * vy + R[8] * vz3;
+  const ny = 8 * S.p * y / S.l * Vy + Vz, nx = 2 * S.q / a * Vx;
+  if (nx * x + ny >= 0 || Math.abs(nx) < 1e-9) return [x, y, false];
+  const r = -ny / nx; return r * x > 0 && Math.abs(r) < Math.abs(x) ? [r, y, true] : [x, y, false];
+}
+function q3Place(o, P, S = q3.S) {             // 枠の線の上の点を、画面の位置と、外向きの向きに直す
+  const [x, y, rim] = q3Rim(o, P, S), A = q3Pt(x, y, P, S);
+  let nx, ny;
+  if (rim) {                                   // 見える端では、面の向きがそのまま外向きになる
+    const a = S.w / 2, gx = 2 * S.q * x / a, gy = 8 * S.p * y / S.l, R = P.R;
+    nx = R[0] * gx + R[1] * gy + R[2]; ny = R[3] * gx + R[4] * gy + R[5];
+  } else { const e = S.l * 0.004, B = q3Pt(x - o[3] * e, y + o[2] * e, P, S); nx = B[1] - A[1]; ny = A[0] - B[0]; }
+  const n = Math.hypot(nx, ny) || 1;
+  return [A[0], A[1], nx / n, ny / n];
+}
+const HOLD = 0.008;                            // かくれているときに、傾きを引き止める強さ
+const Q3U = 60;                                // 大きさと回転の変化を、点の動きと同じくらいの量にそろえるための値
+function q3Move(P, d, k) { return { x: P.x + d[0] * k, y: P.y + d[1] * k, l: P.l * Math.exp(d[2] / Q3U), R: m3mul(m3exp(d[3] / Q3U, d[4] / Q3U, d[5] / Q3U), P.R) }; }
+function q3Jac(o, P, q, S) {                   // 位置・大きさ・傾きを少し変えたとき、線が外向きにどれだけ動くか
+  const r = new Array(6), h = 0.5;
+  for (let j = 0; j < 6; j++) {
+    if (j < 2) { r[j] = q[2 + j] / (1); continue; }
+    const d = [0, 0, 0, 0, 0, 0]; d[j] = h;
+    const Q = q3Move(P, d, mf.k), t = q3Rim(o, Q, S), A = q3Pt(t[0], t[1], Q, S);
+    r[j] = ((A[0] - q[0]) * q[2] + (A[1] - q[1]) * q[3]) / mf.k / h;
+  }
+  return r;
+}
+function q3Ins(p, q, d) {                      // ふちの候補の、すぐ内側（3〜5点）の平均の色
+  let r = 0, g = 0, b = 0; for (const e of [3, 4, 5]) { if (!mcol(p[0] + (d - e) * q[2], p[1] + (d - e) * q[3])) return null; r += c0; g += c1; b += c2; }
+  return [r / 3, g / 3, b / 3];
+}
+function q3Dif(a, b) {                         // 色 a と、覚えた内側の色 b のちがい。明るさは傾きで変わるので半分だけ見る。つやで白く光った所は、同じ色とみなす
+  const la = a[0] + a[1] + a[2], lb = b[0] + b[1] + b[2], d1 = a[0] - a[1], d2 = a[2] - a[1], e1 = b[0] - b[1], e2 = b[2] - b[1];
+  if (la > lb && Math.min(a[0], a[1], a[2]) > 215) return Math.max(0, (Math.abs(d1) - Math.abs(e1)) / 2, (Math.abs(d2) - Math.abs(e2)) / 2);
+  return (Math.abs(la - lb) * 0.5 + Math.abs(d1 - e1) + Math.abs(d2 - e2)) / 2;
+}
+function q3Scan(P, R) {                        // すべての点で、輪かくの候補を集める
+  const rows = [];
+  for (const it of ot.pts) {
+    if (!it.ok) continue;
+    const q = q3Place(it.o, P), p = s2p([q[0], q[1]]), et = it.et; it.et = Math.min(et, 8);        // 傾くと、となりに見える物（皮膚や台）が変わり、段差が弱くなることがある
+    const cs = otScan([p[0], p[1], q[2], q[3]], it, R); it.et = et;
+    if (!cs.length) continue;
+    // 同じ点に候補がいくつもあるときは、すぐ内側の色が、これまでの爪のふちの色に近いものを重く見る（傾くと下から出てくる台や指の端に、引っかからないように）
+    let g = null, D = null;
+    if (it.i3) { let m = 1e9; D = cs.map((c) => { const d = q3Ins(p, q, c[0]), v = d ? q3Dif(d, it.i3) : 200; m = Math.min(m, v); return v; }); g = D.map((v) => (v > m + 14 ? 0.12 : v > 40 ? 0.25 : 1)); }
+    rows.push({ J: q3Jac(it.o, P, q, q3.S), it, c: cs.map((c, i) => [c[0] - (c[1] ? it.oe : it.off), g ? c[2] * g[i] : c[2], D ? D[i] : 0]), e: 0, w: 0, d: 0 });
+  }
+  return rows;
+}
+function q3Fit(P, R, C) {                      // 輪かくの候補から、位置・大きさ・傾きを求める。C：直前の傾き（手がかりの弱い向きを、ここへ引き止める）
+  const rows = q3Scan(P, R);
+  if (rows.length < Math.max(8, 0.3 * ot.use)) return null;
+  const seg = [0, 0, 0, 0]; for (const r of rows) seg[r.it.o[4]]++;
+  const full = seg.filter((v) => v >= 3).length >= 3, NI = 8, n = rows.length;
+  const back = C ? m3log(m3mul(C, m3t(P.R))).map((v) => v * Q3U) : [0, 0, 0];
+  let x = [0, 0, 0, 0, 0, 0];
+  for (let iter = 0; iter < NI; iter++) {
+    const lim = Math.max(2.5, (R * 0.9) * (1 - iter / (NI - 3))), nU = iter < 2 ? 2 : !full ? 2 : 6;
+    for (const r of rows) {
+      let p = 0; for (let u = 0; u < 6; u++) p += r.J[u] * x[u];
+      let be = 1e9, bw = 0, d = 0;
+      for (const c of r.c) { d = Math.abs(c[0] - p) + (c[1] < 0.5 ? 2 : c[1] < 1 ? 0.5 : 0); if (d < be) { be = d; bw = c[1]; r.e = c[0]; r.d = c[2]; } }
+      const g = Math.abs(r.e - p); r.w = g < 1 ? bw : g < lim ? bw / g : 0;
+    }
+    const A = [], b = [];
+    for (let u = 0; u < nU; u++) { A.push(new Array(nU).fill(0)); b.push(0); }
+    for (const r of rows) for (let u = 0; u < nU; u++) { b[u] += r.w * r.J[u] * r.e; for (let v = 0; v < nU; v++) A[u][v] += r.w * r.J[u] * r.J[v]; }
+    let sure = 0; for (const r of rows) if (r.w > 0.5 && r.d < 22) sure++;
+    const hid = clamp((0.8 - sure / ot.use) / 0.35, 0, 1);      // 0：ほぼ全部見えている、1：半分ほどかくれている
+    for (let u = 0; u < nU; u++) { const k = ((u < 2 ? 0.01 : u === 2 || u === 5 ? 0.01 + 0.05 * hid : 0.02 + HOLD * hid)) * n; A[u][u] += k; if (u > 2) b[u] += k * back[u - 3]; }
+    const sol = solve(A, b); if (!sol) return null;
+    x = [0, 0, 0, 0, 0, 0]; for (let u = 0; u < nU; u++) x[u] = sol[u];
+    const m = Math.hypot(x[3], x[4], x[5]), mm = 0.25 * Q3U; if (m > mm) for (let u = 3; u < 6; u++) x[u] *= mm / m;      // 一度に大きく傾けない
+    x[2] = clamp(x[2], -0.12 * Q3U, 0.12 * Q3U);
+  }
+  let inl = 0, fit = 0; const good = [];       // fit：線が合い、しかも内側の色も爪らしい点の数。合い具合の点数に使う
+  for (const r of rows) { let p = 0; for (let u = 0; u < 6; u++) p += r.J[u] * x[u]; const e = Math.abs(p - r.e); if (e < 2.2) { fit += (1 - (e / 2.2) ** 2) * (r.d < 22 ? 1 : 0.4); if (e < 1.6) { inl++; if (r.d < 40) good.push(r.it); } } }
+  if (inl < Math.max(8, 0.3 * ot.use)) return null;
+  const Q = q3Move(P, x, mf.k); Q.R = m3fix(Q.R);
+  if (Q.R[8] < 0.5) return null;               // 60度より大きく傾いた答えは使わない
+  if (q3.scan) {                               // 覚えている間は、案内した向きと反対へ傾いた答えを使わない（輪かくだけでは、反対向きの傾きと見分けにくいため）
+    const t = q3Tilt(Q.R), t0 = q3Tilt(q3.scan.views[0].P.R), i = q3.scan.step - 1;
+    if (t[i] - t0[i] < -7) return null;
+  }
+  Q.r = q3Roll(Q.R); Q.good = good; Q.sc = fit / ot.use - 0.12 * Math.max(0, 0.72 - Q.R[8]) / 0.22;
+  return Q;
+}
+function q3Solve(P, R, C) {
+  const a = q3Fit(P, R, C), b = a && q3Fit(a, 5, C); if (!b) return null;
+  const c = q3Fit(b, 4, C) || b; c.ed = c.sc; c.fa = q3Face(c); if (c.fa !== null) c.sc = 0.55 * c.ed + 0.45 * c.fa;      // 輪かくの合い具合と、表面の色の並びの合い具合を合わせて点数にする
+  return c;
+}
+// 爪の表面の色の並び。面の上の決まった点（たて11×よこ7）の色を覚えておき、答えの姿勢で見える色と同じかを確かめる。
+// 輪かくだけでは区別できない傾きの取り違えや、皮膚・台まで枠が広がった答えを見分けるために使う。塗り進めた絵にも、少しずつ合わせる。
+function q3Pts(S) { const o = []; for (let j = -5; j <= 5; j++) { const y = j / 5 * 0.42 * S.l, w = q3Wid(y, S) * 0.86; for (let i = -3; i <= 3; i++) o.push({ x: i / 3 * w, y, m: null }); } return o; }
+function q3See(g, P) {                         // その点が見えていれば色を返す
+  const S = q3.S, R = P.R, nx = 4 * S.q * g.x / S.w, ny = 8 * S.p * g.y / S.l;
+  if ((R[6] * nx + R[7] * ny + R[8]) / Math.hypot(nx, ny, 1) < 0.25) return null;
+  const a = q3Pt(g.x, g.y, P, S), p = s2p(a); return mcol(p[0], p[1]) ? [c0, c1, c2] : null;
+}
+function q3Face(P) {
+  if (!ot.face) return null;
+  let n = 0, k = 0; for (const g of ot.face) { if (!g.m) continue; const c = q3See(g, P); if (!c) continue; n++; const d = q3Dif(c, g.m); k += d < 14 ? 1 : d < 30 ? (30 - d) / 16 : 0; }
+  return n > 20 ? k / n : null;
+}
+function q3FaceLearn(P, a) { for (const g of ot.face) { const c = q3See(g, P); if (c) g.m = g.m ? g.m.map((v, i) => v + a * (c[i] - v)) : c; } }
+
+const Q3ALT = [[0, 0.24, 1], [0, 0.45], [0, -0.24, 1], [0, -0.45], [0.24, 0, 1], [0.45, 0], [-0.24, 0, 1], [-0.45, 0], [0, 0], [0.35, 0.35], [-0.35, 0.35], [0.35, -0.35], [-0.35, -0.35]];
+const q3Gap = (A, B) => Math.hypot(...m3log(m3mul(A.R, m3t(B.R))));
+function q3Step() {                            // 1コマ分：輪かくをさがし、爪の位置と傾きを求めて、枠と絵の形を変える
+  // 輪かくだけでは、右への傾きと左への傾きのように、よく似て見える答えがある。1つに決めつけず、有力な答えを3つまで同時に追い続け、
+  // 数コマ分の合い具合を積み重ねて（av）、いちばん確かなものを使う。
+  const P = ot.pose; let b = null;
+  if (!ot.hy || !ot.hy.length) ot.hy = [{ x: P.x, y: P.y, l: P.l, R: P.R, v: null, av: 0.8 }];
+  const next = [];
+  if (!ot.lost) for (const h of ot.hy) {
+    const v = h.v, R = v ? m3mul(m3exp(v[2], v[3], v[4]), h.R) : h.R;
+    let c = q3Solve({ x: h.x + (v ? v[0] : 0), y: h.y + (v ? v[1] : 0), l: h.l, R }, 8, R);
+    if (h === ot.hy[0] && (!c || c.sc < 0.6)) {      // 動きが急なときは、広くさがす
+      const d = q3Solve(h, 14, h.R); if (d && (!c || d.sc > c.sc + 0.02)) c = d;
+      if (!c || c.sc < 0.5) { const [ux, uy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][(ot.alt || 0) % 4], e = q3Solve({ x: h.x + ux * 9 * mf.k, y: h.y + uy * 9 * mf.k, l: h.l, R: h.R }, 9, h.R); if (e && (!c || e.sc > c.sc + 0.02)) c = e; }
+    }
+    if (!c) continue;
+    const w = m3log(m3mul(c.R, m3t(h.R))); c.v = [0.7 * (c.x - h.x), 0.7 * (c.y - h.y), 0.7 * w[0], 0.7 * w[1], 0.7 * w[2]]; c.av = 0.75 * h.av + 0.25 * c.sc; next.push(c);
+  }
+  if (!next.length) { const c = q3Solve(P, Math.min(40, 12 + ot.lost * 2), P.R); if (c) { c.av = c.sc; next.push(c); } }
+  if (!next.length && ot.lost > 3 && ot.lost % 3 === 0) { const a = otRecover(), c = a && q3Solve(a, 6, a.R); if (c) { c.av = c.sc; next.push(c); } }
+  // 別の傾きから始めた答えを、新しい候補として加える
+  ot.alt = (ot.alt || 0) + 1;
+  if (next.length) {
+    const B = next[0], r = q3Roll(B.R) * Math.PI / 180, poor = B.sc < 0.85;
+    if (poor || ot.alt % 3 === 0) {
+      const t = Q3ALT[ot.ai = ((ot.ai || 0) + 1) % Q3ALT.length], R0 = m3exp(t[0], t[1], 0), R = t[2] ? m3mul(B.R, R0) : m3mul(m3exp(0, 0, r), R0);
+      if (R[8] > 0.6) { const c = q3Solve({ x: B.x, y: B.y, l: B.l, R }, 8, R); if (c) { c.av = c.sc - 0.04; next.push(c); } }
+    }
+  }
+  next.sort((p, q) => q.av - p.av);
+  const keep = [];
+  for (const c of next) if (c.av > next[0].av - 0.2 && keep.length < 3 && !keep.some((k) => q3Gap(k, c) < 0.1 && Math.hypot(k.x - c.x, k.y - c.y) < 6 * mf.k)) keep.push(c);
+  if (keep.length > 1 && !ot.lost) {            // 今使っている答えから乗り換えるのは、差がはっきりしたときだけ
+    const i = keep.findIndex((c) => q3Gap(c, P) < 0.22); if (i > 0 && keep[0].av < keep[i].av + 0.03) keep.unshift(keep.splice(i, 1)[0]);
+  }
+  ot.hy = keep; b = keep[0] || null;
+  if (b && b.l > ot.l0 * 0.4 && b.l < ot.l0 * 2.5) {
+    ot.sc = b.sc; ot.lost = 0;
+    ot.pose = { x: b.x, y: b.y, l: b.l, r: b.r, R: b.R };
+    q3Learn(b.good, b.sc); if (b.sc > 0.62) q3FaceLearn(ot.pose, b.sc > 0.8 ? 0.1 : 0.04);
+    for (const it of b.good) {                 // 外側の色の変化（照明や、傾いて見えてきた物）に、ゆっくり合わせる
+      if (!it.m) continue;
+      const q = otPlace(it.o, ot.pose);
+      if (mcol(q[0] + (it.off + 6) * q[2], q[1] + (it.off + 6) * q[3]) && otD(it.m) < 1) { it.m.l += 0.05 * (cL - it.m.l); it.m.cr += 0.05 * (cR - it.m.cr); it.m.cb += 0.05 * (cB - it.m.cb); }
+    }
+    q3Show(ot.pose, false);
+  } else { ot.lost++; ot.hy = null; }
+  if (q3.scan) q3ScanStep();
+  ot.low = !b || b.sc < 0.5 ? Math.min(30, (ot.low || 0) + 1) : Math.max(0, (ot.low || 0) - 2);      // 合い具合の低い状態が続いたら、正しくない角度の可能性があると知らせる
+  return ot.lost > 8 ? 'lost' : ot.low > 15 ? 'weak' : 'ok';
+}
+function q3Learn(list, sc) {                   // ふちのすぐ内側の色を覚える。絵の具を塗って変わった分にも、少しずつ合わせる
+  const a = sc > 0.8 ? 0.08 : sc > 0.65 ? 0.03 : 0; if (!a) return;      // 合い具合が悪いときは、取り違えた色を覚えないように止める
+  for (const it of list) { const q = q3Place(it.o, ot.pose), p = s2p([q[0], q[1]]), d = q3Ins(p, q, it.off); if (!d) continue; it.i3 = it.i3 ? it.i3.map((v, i) => v + a * (d[i] - v)) : d; }
+}
+function q3Show(P, now) {                      // 画面に出す形。止まっているときの細かいゆれはおさえ、動いたらすぐ付いていく
+  const D = q3.D;
+  if (!D || now) q3.D = { x: P.x, y: P.y, l: P.l, R: P.R.slice() };
+  else {
+    const al = clamp((Math.hypot(P.x - D.x, P.y - D.y) * vz - 0.3) / 3, 0.25, 1), w = m3log(m3mul(P.R, m3t(D.R))), an = Math.hypot(w[0], w[1], w[2]) * 180 / Math.PI, ar = clamp((an - 0.8) / 5, 0.2, 1);
+    q3.D = { x: D.x + al * (P.x - D.x), y: D.y + al * (P.y - D.y), l: D.l + Math.max(al, ar) * (P.l - D.l), R: m3fix(m3mul(m3exp(w[0] * ar, w[1] * ar, w[2] * ar), D.R)) };
+  }
+  const d = q3.D; q3.P = d;
+  Object.assign(nf, { x: d.x, y: d.y, l: d.l, w: q3.S.w * d.l / q3.S.l, r: wrap(q3Roll(d.R)) });
+  drawNail(); q3Draw();
+}
+function q3Begin(S, P) {                       // 立体で追い始める。今見えている絵の置き方を、そのまま爪の表面に貼り付ける
+  q3.S = S; q3.f = q3F(); q3.on = true; q3.D = null;
+  q3.ref = { P: { x: P.x, y: P.y, l: P.l, R: P.R.slice() }, nf: { x: P.x, y: P.y, l: P.l, r: wrap(q3Roll(P.R)) } };
+  q3.dirty = true; q3Show(P, true);
+}
+function q3End() {                             // 追うのをやめたら、絵を今の爪の位置・向き・大きさへ平らなまま移す
+  const B = q3.ref.nf, sc = nf.l / B.l, da = (nf.r - B.r) * Math.PI / 180, mr = sc * Math.cos(da), mi = sc * Math.sin(da);
+  q3.on = false; q3.scan = null; $('pic3').style.display = 'none'; paper.style.visibility = '';
+  followApply({ pin: st.pin, st: { x: st.x, y: st.y, s: st.s, r: st.r }, corners: corners.map((p) => p.slice()), nf: B, plq: pl.on ? pl.q.map((p) => p.slice()) : null }, mr, mi, nf.x - (mr * B.x - mi * B.y), nf.y - (mi * B.x + mr * B.y), false);
+  drawNail();
+}
+// 追い始めたときの画面の位置 → 爪の表面の位置（少しずつ近づけて求める）
+function q3Inv(p, P, S) {
+  let x = 0, y = 0; const h = S.l * 0.01;
+  for (let i = 0; i < 12; i++) {
+    const a = q3Pt(x, y, P, S), u = q3Pt(x + h, y, P, S), v = q3Pt(x, y + h, P, S), a1 = (u[0] - a[0]) / h, a2 = (v[0] - a[0]) / h, b1 = (u[1] - a[1]) / h, b2 = (v[1] - a[1]) / h, D = a1 * b2 - a2 * b1, ex = p[0] - a[0], ey = p[1] - a[1];
+    if (Math.abs(D) < 1e-6) break;
+    const m = S.l * 0.4; x += clamp((ex * b2 - ey * a2) / D, -m, m); y += clamp((a1 * ey - b1 * ex) / D, -m, m);
+  }
+  return [x, y];
+}
+const q3Map = (p) => { const m = q3Inv(p, q3.ref.P, q3.S); return q3Pt(m[0], m[1], q3.P, q3.S); };
+const q3Back = (p) => { const m = q3Inv(p, q3.P, q3.S); return q3Pt(m[0], m[1], q3.ref.P, q3.S); };   // 今の画面の位置 → 追い始めたときの画面の位置（指で絵を動かすとき用）
+
+function q3Path() {                            // 傾いた爪の枠の線（画面の位置）
+  const S = q3.S, P = q3.P, M = ot.M; ot.M = 96; const O = otOutline(S); ot.M = M;
+  const L = (a) => a.map((p, i) => (i ? 'L ' : 'M ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '), g = (f) => { const a = []; for (let i = -6; i <= 6; i++) { const m = f(i / 6), t = q3Rim([m[0], m[1]], P, S); a.push(q3Pt(t[0], t[1], P, S)); } return L(a); };
+  return { outline: L(O.map((o) => { const t = q3Rim(o, P, S); return q3Pt(t[0], t[1], P, S); })) + ' Z', guide: g((u) => [0, u * S.l / 2]) + ' ' + g((u) => [u * S.w / 2 * (1 - (S.k || 0) / 2), 0]) };
+}
+
+// 絵を爪の曲面に貼って描く。細かい網の目に分け、絵の点が面の同じ場所にとどまるように映す（画像処理用の回路 WebGL を使う）
+function q3GL() {
+  if (q3.gl !== undefined) return q3.gl;
+  q3.gl = null;
+  const cv = $('pic3'), gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); return o; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec4 a;attribute vec3 t;varying vec3 v;void main(){gl_Position=a;v=t;}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision highp float;varying vec3 v;uniform sampler2D s;void main(){vec2 u=v.xy/v.z;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)discard;vec4 c=texture2D(s,u);if(c.a<.004)discard;gl_FragColor=c;}'));
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const G = { gl, cv, vb: gl.createBuffer(), ib: gl.createBuffer(), a: gl.getAttribLocation(pr, 'a'), t: gl.getAttribLocation(pr, 't'), tex: gl.createTexture(), nx: 24, ny: 36, tc: document.createElement('canvas') };
+  const ix = []; for (let j = 0; j < G.ny; j++) for (let i = 0; i < G.nx; i++) { const o = j * (G.nx + 1) + i; ix.push(o, o + 1, o + G.nx + 1, o + 1, o + G.nx + 2, o + G.nx + 1); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); G.n = ix.length; G.v = new Float32Array((G.nx + 1) * (G.ny + 1) * 7);
+  cv.addEventListener('webglcontextlost', () => { q3.gl = undefined; q3.dirty = true; });
+  return q3.gl = G;
+}
+function q3Wid(y, S) {                         // 枠の中の、ある高さでの横幅の半分
+  const a = S.w / 2, at = a * (1 - (S.k || 0)), hl = S.l / 2, cd = Math.min((0.12 + 0.95 * S.c) * a, S.l * 0.45), td = Math.min((0.15 + 0.95 * S.t) * at, S.l - cd - 2);
+  if (y < -hl + td) { const v = (y + hl - td) / td; return at * Math.sqrt(Math.max(0, 1 - v * v)); }
+  if (y > hl - cd) { const v = (y - hl + cd) / cd; return a * Math.sqrt(Math.max(0, 1 - v * v)); }
+  return at + (a - at) * (y + hl - td) / Math.max(1, S.l - td - cd);
+}
+function q3Tex() {                             // 絵のどこを面のどこに貼るかを決める（追い始めたときの見え方をもとにする）
+  const c = st.pin && corners.length === 4 ? corners : cornersFromState();
+  q3.H = homog(c, st.flip ? [[1, 0], [0, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]]);
+}
+function q3Draw() {
+  const cv = $('pic3');
+  if (!src || !q3.H || !q3.on) { cv.style.display = 'none'; paper.style.visibility = ''; return; }
+  const G = q3GL(), S = q3.S, P = q3.P, W = stage.clientWidth, H = stage.clientHeight;
+  if (!G) { q3Flat(); return; }
+  paper.style.visibility = 'hidden'; cv.style.display = 'block'; cv.style.opacity = st.hide ? 0 : st.op;
+  const gl = G.gl, wide = nf.clip ? 1.7 : 3.4, side = Math.ceil(P.l * wide / 40) * 40, dpr = Math.min(3, window.devicePixelRatio || 1), px = clamp(Math.ceil(side * dpr * vz / 128) * 128, 128, 1536), x0 = P.x - side / 2, y0 = P.y - side / 2;
+  if (cv.width !== px) { cv.width = px; cv.height = px; }
+  cv.style.width = side + 'px'; cv.style.height = side + 'px'; cv.style.transform = `translate(${x0}px,${y0}px)`;
+  if (q3.dirty) {                              // 絵の中身が変わったときだけ、送り直す
+    q3.dirty = false; const n = Math.max(src.width, src.height) > 1024 ? 2048 : 1024, tc = G.tc; tc.width = n; tc.height = n;
+    const tx = tc.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(pic, 0, 0, n, n);
+    gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  const h = q3.H, V = G.v, R = P.R, s = P.l / S.l, cx = W / 2, cy = H / 2; let o = 0;
+  for (let j = 0; j <= G.ny; j++) {
+    const v = j / G.ny, y = nf.clip ? -S.l / 2 * Math.cos(Math.PI * v) : (v - 0.5) * 2.6 * S.l, a = nf.clip ? q3Wid(y, S) : S.w * 1.6;
+    for (let i = 0; i <= G.nx; i++) {
+      const x = (2 * i / G.nx - 1) * a, z = q3Z(x, y, S), Z = R[6] * x + R[7] * y + R[8] * z, w = Math.max(0.2, 1 - Z * s / q3.f), A = q3Pt(x, y, P, S), B = q3Pt(x, y, q3.ref.P, S);
+      V[o++] = ((A[0] - x0) / side * 2 - 1) * w; V[o++] = (1 - (A[1] - y0) / side * 2) * w; V[o++] = clamp(-Z / (3 * S.l), -0.99, 0.99) * w; V[o++] = w;
+      V[o++] = h[0] * B[0] + h[1] * B[1] + h[2]; V[o++] = h[3] * B[0] + h[4] * B[1] + h[5]; V[o++] = h[6] * B[0] + h[7] * B[1] + 1;
+    }
+  }
+  gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.vb); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(G.a); gl.vertexAttribPointer(G.a, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(G.t); gl.vertexAttribPointer(G.t, 3, gl.FLOAT, false, 28, 16);
+  gl.drawElements(gl.TRIANGLES, G.n, gl.UNSIGNED_SHORT, 0);
+}
+function q3Flat() {                            // 曲面に貼れない機種では、傾きに合わせた平らな変形で代用する
+  const S = q3.S, a = S.w * 0.35, b = S.l * 0.35, m = [[-a, -b], [a, -b], [a, b], [-a, b]], uv = m.map((p) => { const r = hap(q3.H, q3Pt(p[0], p[1], q3.ref.P, S)); return [(st.flip ? 1 - r[0] : r[0]) * src.width, r[1] * src.height]; });
+  const h = homog(uv, m.map((p) => q3Pt(p[0], p[1], q3.P, S))); if (!h) return;
+  paper.classList.add('pin'); paper.style.width = src.width + 'px'; paper.style.height = src.height + 'px';
+  pic.style.transform = `translate(-50%,-50%) scale(${st.flip ? -1 : 1},1)`; pic.style.width = src.width + 'px'; pic.style.height = src.height + 'px';
+  paper.style.transform = `matrix3d(${h[0]},${h[3]},0,${h[6]}, ${h[1]},${h[4]},0,${h[7]}, 0,0,1,0, ${h[2]},${h[5]},0,1)`;
+}
+
+/* ---------- 角度を3回覚える ---------- */
+// 正面・横に傾けた所・先を傾けた所の3回の映像から、爪の丸みの深さと本当の形を求める。
+// 傾けると、ふちと先の位置のずれ方が丸みの深さで変わる。これを3回分まとめて、いちばんつじつまの合う形をさがす。
+const Q3A = 18;                                // この角度（度）まで傾いたら、自動で覚える
+function q3Start(scan) {                       // 立体で追い始める。scan：角度を覚える手順も行う
+  const S0 = { w: nf.w, l: nf.l, t: nf.t, c: nf.c, k: nf.k || 0, q: nf.q3 ? nf.q : Q3Q, p: nf.q3 ? nf.p : Q3P };
+  const P = { x: nf.x, y: nf.y, l: nf.l, R: m3exp(0, 0, nf.r * Math.PI / 180) };
+  q3.f = q3F();
+  const V = { mf, P };
+  let S = S0;
+  if (scan) { const r = q3Shape([V], S0); if (r) { S = r.S; V.P = r.P[0]; } }
+  return q3Go(S, V, scan);
+}
+function q3Go(S, V, scan) {
+  mf = V.mf; q3.S = S; ot.l0 = S.l;
+  const L = otLearn(S, V.P);
+  if (L.use < 0.35 * ot.M) return false;
+  ot.pts = L.pts; ot.use = L.use; ot.face = null; ot.msg = ''; ot.lost = 0; ot.v = null; ot.alt = 0; ot.low = 0; ot.hy = null; ot.sc = 1;
+  ot.pose = { x: V.P.x, y: V.P.y, l: V.P.l, R: V.P.R, r: q3Roll(V.P.R) };
+  q3.scan = scan ? { step: 1, views: [V], hold: 0, t: 0 } : null;
+  q3Learn(ot.pts.filter((it) => it.ok), 1); ot.face = q3Pts(S); q3FaceLearn(ot.pose, 1);
+  if (!scan) {                                 // 今の傾きを、いくつかの傾きから始めてさがす。正面とほとんど変わらなければ正面とみなす
+    let b = q3Solve(ot.pose, 6, ot.pose.R), bs = b ? b.sc + 0.06 : 0;
+    if (nf.q3) for (const [u, v] of [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]]) { const R = m3mul(m3exp(u, v, 0), V.P.R), c = q3Solve({ x: V.P.x, y: V.P.y, l: V.P.l, R }, 9, R); if (c && c.sc > bs) { b = c; bs = c.sc; } }
+    for (let n = 0; b && n < 8; n++) { const c = q3Solve(b, 4, b.R); if (!c || c.sc < b.sc - 0.05) break; b = c; }      // 絵を貼る前に、答えが落ち着くまでくり返す
+    if (b) ot.pose = { x: b.x, y: b.y, l: b.l, r: b.r, R: b.R };
+  }
+  ot.on = true; return true;
+}
+function q3Shape(views, S0) {                  // 覚えた映像すべてに合う、爪の形と、映像ごとの傾きを求める
+  const K = ['w', 'l', 't', 'c', 'k', 'q', 'p'], SG = [0.05, 0.05, 0.35, 0.35, 0.15, 0.2, 0.04], keep = mf;
+  const add = (S, i, d) => { const o = { ...S }; o[K[i]] = i < 2 ? S[K[i]] * Math.exp(d) : S[K[i]] + d; return o; };
+  const lim = (S) => { S.t = clamp(S.t, 0, 1); S.c = clamp(S.c, 0, 1); S.k = clamp(S.k, 0, 0.9); S.q = clamp(S.q, 0.1, 0.95); S.p = clamp(S.p, 0, 0.18); return S; };
+  let S = { ...S0 }, P = views.map((v) => ({ ...v.P })), n = 7 + 6 * views.length, inl = 0, tot = 0;
+  const l0 = S.l;
+  for (let it = 0; it < 14; it++) {
+    const A = [], b = new Array(n).fill(0), R = it < 3 ? 9 : it < 7 ? 6 : 4, O = otOutline(S), OS = K.map((_, i) => otOutline(lim(add(S, i, 0.02)))); inl = 0; tot = 0;
+    for (let i = 0; i < n; i++) A.push(new Array(n).fill(0));
+    views.forEach((v, vi) => {
+      mf = v.mf; const Q = P[vi], rows = [];
+      O.forEach((o, i) => {
+        const q = q3Place(o, Q, S), p = s2p([q[0], q[1]]), cs = otScan([p[0], p[1], q[2], q[3]], { et: 4 }, R).map((c) => [c[0], Math.min(3, c[3] / 12)]);
+        rows.push({ o, q, i, cs, sel: null });
+      });
+      const M = rows.length, sm = new Array(M).fill(0);     // となりの点とつながる段差を選ぶ
+      for (let pass = 0; pass < 4; pass++) {
+        rows.forEach((r, i) => { r.sel = null; let bs = 1e9; for (const c of r.cs) { const e = Math.abs(c[0] - sm[i]) - c[1]; if (e < bs) { bs = e; r.sel = c; } } });
+        for (let i = 0; i < M; i++) { const a = []; for (let j = -3; j <= 3; j++) { const c = rows[(i + j + M) % M].sel; if (c) a.push(c[0]); } a.sort((x, y) => x - y); sm[i] = a.length ? a[a.length >> 1] : 0; }
+      }
+      rows.forEach((r, i) => {
+        tot++; if (!r.sel) return;
+        const e = r.sel[0], g = Math.abs(e - sm[i]); if (g > 3) return;
+        if (Math.abs(e) < 1.6) inl++;
+        const w = 1 / (1 + (e / 2.5) ** 2) / (1 + g * g), J = new Array(n).fill(0), jp = q3Jac(r.o, Q, r.q, S);
+        for (let u = 0; u < 6; u++) J[7 + vi * 6 + u] = jp[u];
+        for (let u = 0; u < 7; u++) { const S2 = lim(add(S, u, 0.02)), o2 = OS[u][r.i], Q2 = u === 1 ? { ...Q, l: Q.l * S2.l / S.l } : Q, t = q3Rim(o2, Q2, S2), a = q3Pt(t[0], t[1], Q2, S2); J[u] = ((a[0] - r.q[0]) * r.q[2] + (a[1] - r.q[1]) * r.q[3]) / mf.k / 0.02; }
+        for (let u = 0; u < n; u++) if (J[u]) { b[u] += w * J[u] * e; for (let x = 0; x < n; x++) A[u][x] += w * J[u] * J[x]; }
+      });
+    });
+    for (let u = 0; u < 7; u++) { const k = 2 / SG[u] ** 2, d = u < 2 ? Math.log(S[K[u]] / S0[K[u]]) : S[K[u]] - S0[K[u]]; A[u][u] += k; b[u] -= k * d; }       // 大きくかけ離れた形にはしない
+    { const w = m3log(m3mul(P[0].R, m3t(views[0].P.R))), k = 6 / (0.07 * Q3U) ** 2; for (let u = 0; u < 2; u++) { A[10 + u][10 + u] += k; b[10 + u] -= k * w[u] * Q3U; } }        // 1回目は、ほぼ正面とみなす
+    for (let u = 7; u < n; u++) A[u][u] += 0.05;
+    const x = solve(A, b); if (!x) break;
+    for (let u = 0; u < 7; u++) x[u] = clamp(x[u], u < 2 ? -0.06 : -0.15, u < 2 ? 0.06 : 0.15);
+    const l1 = S.l; for (let u = 0; u < 7; u++) S = add(S, u, x[u]); lim(S);
+    P = P.map((Q, vi) => { mf = views[vi].mf; const d = x.slice(7 + vi * 6, 13 + vi * 6), m = Math.hypot(d[3], d[4], d[5]) / Q3U; if (m > 0.2) for (let u = 3; u < 6; u++) d[u] *= 0.2 / m; const o = q3Move(Q, d, mf.k); o.l *= S.l / l1; o.R = m3fix(o.R); return o; });
+  }
+  mf = keep;
+  if (!(S.w > 0) || Math.abs(Math.log(S.l / l0)) > 0.4) return null;
+  return { S, P, sc: inl / Math.max(1, tot) };
+}
+const Q3T = ['', '横へ傾ける', '先を傾ける'];
+function q3ScanStep() {                        // 角度を覚える手順を、1コマ分進める
+  const C = q3.scan, P = ot.pose, T = q3Tilt(P.R), T0 = q3Tilt(C.views[0].P.R), a = T.map((v, i) => Math.abs(v - T0[i])); C.a = Math.max(0, T[C.step - 1] - T0[C.step - 1]);
+  C.t++;
+  const ok = !ot.lost && ot.sc > 0.6 && C.a > Q3A && a[2 - C.step] < 22 && T.every((v) => Math.abs(v) < 48);
+  C.hold = ok ? C.hold + 1 : 0;
+  if (C.hold < 3) { q3Tip(); return; }          // 3コマ続けて条件に合ったら覚える
+  C.hold = 0; C.views.push({ mf, P: { x: P.x, y: P.y, l: P.l, R: P.R } });
+  const base = { ...q3.S, q: Q3Q, p: Q3P }, now = mf, r = q3Shape(C.views, base);
+  if (!r || r.sc < 0.5) { C.views.pop(); C.bad = (C.bad || 0) + 1; q3Tip(); return; }
+  // 新しく分かった形で、手がかりを覚え直す。絵の貼り付け位置は、追い始めたときの見え方のまま変えない
+  C.views.forEach((v, i) => { v.P = r.P[i]; });
+  const step = C.step + 1, views = C.views, refP = r.P[0], last = r.P[r.P.length - 1];
+  if (!q3Go(r.S, views[0], false)) { ot.on = true; }
+  ot.pose = { x: last.x, y: last.y, l: last.l, R: last.R, r: q3Roll(last.R) }; ot.hy = null; mf = now;
+  q3.ref.P = refP; q3.ref.nf = { x: refP.x, y: refP.y, l: refP.l, r: wrap(q3Roll(refP.R)) }; q3Show(ot.pose, true);
+  if (step > 2) {
+    q3.scan = null; Object.assign(nf, { t: r.S.t, c: r.S.c, k: r.S.k, q: r.S.q, p: r.S.p, q3: true }); saveNail();
+    toast('角度を覚えました。傾けても、枠と絵が爪の形に付いていきます。');
+  } else q3.scan = { step, views, hold: 0, t: 0 };
+  render();
+}
+function q3FigDraw() {                         // 手順の図：正面・横・先の3つを並べ、終わったものに印を付ける
+  const k = q3.scan.step, one = (x, i, t) => `<g transform="translate(${x} 22)" opacity="${i > k ? 0.45 : 1}"><g transform="${t}"><path d="M-9 13V-5a9 9 0 0 1 18 0V13a9 4 0 0 1-18 0z" fill="#f5d6d0" stroke="${i === k ? '#f2b63c' : '#c9ccd2'}" stroke-width="2"/><path d="M0-14V17" stroke="#8a6d66" stroke-dasharray="2 2"/></g>${i < k ? '<path d="M8 8l5 5 9-11" fill="none" stroke="#19d34a" stroke-width="3.5"/>' : ''}</g>`;
+  $('q3Fig').innerHTML = one(22, 0, '') + one(75, 1, 'skewY(-12) scale(.62 1)') + one(128, 2, 'scale(1 .62)') + '<path d="M58 42q17 6 34 0M62 38l-5 4 6 3M88 38l5 4-6 3" fill="none" stroke="#a8adb5" stroke-width="1.5"/><path d="M147 8q5 14 0 28M143 12l4-5 3 6M143 32l4 5 3-6" fill="none" stroke="#a8adb5" stroke-width="1.5"/>';
+}
+function q3Tip() {                             // 手順の案内。今の傾きも数字で出す
+  const C = q3.scan; if (!C) return;
+  const a = Math.min(Q3A, Math.round(C.a || 0)), s = `${C.step + 1}／3　${C.step === 1 ? '爪の面が右を向くように' : 'いったん正面に戻し、爪の先が奥へ行くように'}、ゆっくり傾けてください。今 ${a}度（${Q3A}度で自動で覚えます）` + (ot.lost > 8 ? '　※爪を見失っています。枠の近くに戻してください。' : '');
+  if (C.txt !== s) { C.txt = s; $('tipT').textContent = s; $('q3Bar').style.width = Math.round(100 * a / Q3A) + '%'; }
+}
+$('q3Btn').onclick = () => {
+  if (q3.scan) { ot.on = false; mkState = ''; render(); return; }
+  if (ot.on || hd.fol) { ot.on = false; hd.fol = false; render(); }
+  if (!otGrab()) { ot.msg = 'カメラの映像がまだ出ていません。'; render(); return; }
+  otRun(true);
 };
 
 /* ---------- 指と爪を自動で見つける ---------- */
 // 手の関節21か所を見つける公開の仕組み（MediaPipe の Hand Landmarker、Apache License 2.0。mp フォルダに同こん）を、使うときにだけ読み込む。
 // 関節の並びから、指ごとの爪の位置・向き・大きさと、爪がカメラの方を向いているかを計算する。
 // 手の判定には、画面を拡大していても、カメラに映っている全体を使う（爪だけを大きく映していても、手全体から指を見分けるため）。
-const hd = { p: null, H: null, busy: false, cost: 0, t1: 0, wait: false, show: false, nails: [], hands: [], key: null, fol: false, rel: null, base: null, lost: 0, msg: '', fmsg: '' };
+const hd = { p: null, H: null, busy: false, cost: 0, t1: 0, wait: false, show: false, nails: [], hands: [], key: null, fol: false, rel: null, R0: null, lost: 0, msg: '', fmsg: '' };
 const HFN = ['親指', '人さし指', '中指', '薬指', '小指'], HFS = '親人中薬小';
 // 指ごとの関節の番号（付け根 → 指先）
 const HFJ = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
@@ -2650,7 +3075,9 @@ function hdNails(lm, wl, W, H, imgRight) {
       const q = wl.map((p) => [p.x, p.y, p.z]), bend = Math.acos(clamp(v3dot(v3norm(v3sub(q[a], q[0])), v3norm(v3sub(q[ti], q[di]))), -1, 1)) * 180 / Math.PI;
       seen = -n0[2] > 0.25 ? bend < 115 : -n0[2] < -0.25 ? bend > 130 : false;
     }
-    return { i, x: D[0] + HN.c * dx, y: D[1] + HN.c * dy, l: Math.max(HN.len * L2, 0.35 * ref), w: HN.wid[i] * ref, ref,
+    // 爪の立体の向き（右・指の根元の側・手前の3つの軸を並べた回転の表）
+    const Y = v3norm([D[0] - T[0], D[1] - T[1], -(D[2] - T[2])]), nz = [n[0], n[1], -n[2]], dn = v3dot(nz, Y), Z = v3norm([nz[0] - dn * Y[0], nz[1] - dn * Y[1], nz[2] - dn * Y[2]]), X = v3cross(Y, Z);
+    return { i, R: [X[0], Y[0], Z[0], X[1], Y[1], Z[1], X[2], Y[2], Z[2]], x: D[0] + HN.c * dx, y: D[1] + HN.c * dy, l: Math.max(HN.len * L2, 0.35 * ref), w: HN.wid[i] * ref, ref,
       r: Math.atan2(dx, -dy) * 180 / Math.PI, seen };
   });
 }
@@ -2695,7 +3122,7 @@ function hdDetect() {                   // 今の映像から手をさがし、�
     const imgRight = ((r.handedness[hi] || [])[0] || {}).categoryName === 'Right', right = g.mir ? !imgRight : imgRight;
     const sure = (((r.handedness[hi] || [])[0] || {}).score || 0) >= 0.8;      // 左右の答えの確からしさが低い手は、形を読みちがえていることが多い（写真での試験による）
     hands.push({ right, sure, x: lm[0].x * g.w * g.k, y: lm[0].y * g.h * g.k });
-    for (const n of hdNails(lm, (r.worldLandmarks || [])[hi], g.w, g.h, imgRight)) nails.push({ hand: hi, right, sure, i: n.i, x: n.x * g.k, y: n.y * g.k, w: n.w * g.k, l: n.l * g.k, ref: n.ref * g.k, r: n.r, seen: n.seen });
+    for (const n of hdNails(lm, (r.worldLandmarks || [])[hi], g.w, g.h, imgRight)) nails.push({ hand: hi, right, sure, i: n.i, x: n.x * g.k, y: n.y * g.k, w: n.w * g.k, l: n.l * g.k, ref: n.ref * g.k, r: n.r, R: n.R, seen: n.seen });
   });
   return { nails, hands };
 }
@@ -2727,16 +3154,13 @@ function hdTap(q) {                           // さわった所にいちばん�
   let best = null, bd = 1e9;
   for (const n of hd.nails) { const d = Math.hypot(n.x - q[0], n.y - q[1]); if (d < bd && d < Math.max(n.l, 26 / vz) * 1.3) { bd = d; best = n; } }
   if (!best) return;
-  Object.assign(nf, { on: true, x: best.x, y: best.y, w: best.w, l: best.l, r: best.r, k: 0 });
+  Object.assign(nf, { on: true, x: best.x, y: best.y, w: best.w, l: best.l, r: best.r, k: 0, q3: false });
   hd.key = { right: best.right, i: best.i };
   hd.show = false;
   hd.msg = `${best.right ? '右手' : '左手'}の${HFN[best.i]}の爪に枠を合わせました。ずれは「枠を動かす」で直せます。${!best.sure ? 'この手は形がはっきり読めていません。手を開いて全体を映すと確かになります。' : best.seen ? '' : 'この指は、爪が裏を向いているようです。'}`;
   saveNail(); hdDraw(); drawNail(); render();
 }
 
-function hdRebase() {                         // 今の絵と枠の状態を「基準」として覚え直す
-  hd.base = { pin: st.pin, st: { x: st.x, y: st.y, s: st.s, r: st.r }, corners: corners.map((p) => p.slice()), nf: { x: nf.x, y: nf.y, w: nf.w, l: nf.l, r: nf.r }, plq: pl.on ? pl.q.map((p) => p.slice()) : null };
-}
 function hdMatch(nails) {                     // 追っている指（同じ手・同じ指）を、今の枠にいちばん近い候補から選ぶ
   let best = null, bd = 1e9;
   for (const n of nails) {
@@ -2750,11 +3174,14 @@ function hdFollow(n) {                        // 見つけた指の位置から�
   const R = hd.rel, a = n.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
   const tx = n.x + (R.dx * c - R.dy * s) * n.ref, ty = n.y + (R.dx * s + R.dy * c) * n.ref, tl = n.ref * R.ds, tr = n.r + R.dr;
   const d = Math.hypot(tx - nf.x, ty - nf.y) * vz, al = hd.lost ? 1 : clamp((d - 0.5) / 5, 0.2, 1);   // 止まっている間は細かいゆれをおさえ、動いたらすぐ付いていく
-  const dr = wrap(tr - nf.r), ar = hd.lost ? 1 : clamp((Math.abs(dr) - 1.5) / 8, 0.1, 1), as = hd.lost ? 1 : clamp((Math.abs(tl / nf.l - 1) - 0.05) * 6, 0.06, 1);   // 向きと大きさは判定のゆれが大きいので、小さな変化はゆっくり取り入れる
-  nf.x += al * (tx - nf.x); nf.y += al * (ty - nf.y); nf.r = wrap(nf.r + ar * dr); nf.l += as * (tl - nf.l); nf.w = nf.l * R.wr;
-  drawNail();
-  const B = hd.base, sc = nf.l / B.nf.l, da = (nf.r - B.nf.r) * Math.PI / 180, mr = sc * Math.cos(da), mi = sc * Math.sin(da);
-  followApply(B, mr, mi, nf.x - (mr * B.nf.x - mi * B.nf.y), nf.y - (mi * B.nf.x + mr * B.nf.y), false);
+  const as = hd.lost ? 1 : clamp((Math.abs(tl / nf.l - 1) - 0.05) * 6, 0.06, 1);   // 向きと大きさは判定のゆれが大きいので、小さな変化はゆっくり取り入れる
+  // 傾き：追い始めたときから指の先の節がどれだけ回ったかを、爪の立体の向きに加える。関節からの奥行きはゆれが大きいので、強めにならす
+  const P = q3.P; let G = m3mul(n.R, hd.R0);
+  if (G[8] < 0.3) G = m3exp(0, 0, tr * Math.PI / 180);      // 横向きすぎる・裏返しの答えは、左右の取り違えのことが多いので使わない
+  const w = m3log(m3mul(G, m3t(P.R))), an = Math.hypot(w[0], w[1], w[2]) * 180 / Math.PI, aw = hd.lost ? 1 : clamp((an - 3) / 20, 0.08, 0.7);
+  q3.P = q3.D = { x: P.x + al * (tx - P.x), y: P.y + al * (ty - P.y), l: P.l + as * (tl - P.l), R: m3fix(m3mul(m3exp(w[0] * aw, w[1] * aw, w[2] * aw), P.R)) };
+  const d3 = q3.P; Object.assign(nf, { x: d3.x, y: d3.y, l: d3.l, w: d3.l * R.wr, r: wrap(q3Roll(d3.R)) });
+  drawNail(); q3Draw();
 }
 function hdRun() {                      // 1回分：手をさがし、印を出し直すか、追っている指に枠と絵を合わせる
   hd.busy = true;
@@ -2794,14 +3221,16 @@ $('hdFol').onclick = async () => {
   let snap = false;                            // 枠の近くに指がなくても、自動で選んだ指が映っていれば、その爪に枠を合わせ直して追う
   if (!best && r && hd.key) { for (const n of r.nails) if (n.i === hd.key.i && (!best || n.right === hd.key.right)) best = n; snap = !!best; }
   if (!best) { hd.fmsg = r ? '枠の近くに指が見つかりません。手全体（手首から指先）が映るようにし、枠を爪に合わせてから押してください。' : 'カメラの映像がまだ出ていません。'; render(); return; }
-  mk.list = []; mk.on = false; mk.reg = false; ot.on = false; ot.msg = ''; nf.edit = false; hd.show = false; mkRings(); hdDraw();   // 追い方は、どれか1つだけを使う
+  mk.list = []; mk.on = false; mk.reg = false; if (q3.on) q3End(); ot.on = false; ot.msg = ''; nf.edit = false; hd.show = false; mkRings(); hdDraw();   // 追い方は、どれか1つだけを使う
   const a = best.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = nf.x - best.x, dy = nf.y - best.y;
   // 枠が指に対してどこにあるかを覚える（手で直したずれも、そのまま保つ）
   hd.rel = snap ? { dx: 0, dy: 0, ds: best.l / best.ref, dr: 0, wr: best.w / best.l }
     : { dx: (dx * c + dy * s) / best.ref, dy: (-dx * s + dy * c) / best.ref, ds: nf.l / best.ref, dr: wrap(nf.r - best.r), wr: nf.w / nf.l };
   if (snap) Object.assign(nf, { x: best.x, y: best.y, w: best.w, l: best.l, r: best.r, k: 0 });
   hd.key = { right: best.right, i: best.i }; hd.lost = 0; hd.fmsg = ''; hd.fol = true; mkState = 'ok';
-  hdRebase(); render();
+  const R0 = m3exp(0, 0, nf.r * Math.PI / 180); hd.R0 = m3mul(m3t(best.R), R0);
+  q3Begin({ w: nf.w, l: nf.l, t: nf.t, c: nf.c, k: nf.k || 0, q: nf.q3 ? nf.q : Q3Q, p: nf.q3 ? nf.p : Q3P }, { x: nf.x, y: nf.y, l: nf.l, R: R0 });
+  render();
   if (!mk.run) { mk.run = true; mkSchedule(); }
 };
 
@@ -2815,13 +3244,13 @@ stage.addEventListener('pointerdown', (e) => {
   if (nf.edit ? st.lock : (!src || st.lock || st.hide)) return;      // 爪の枠を動かしている間は、絵がなくても枠を動かせる
   if (pts.size >= 2) return;
   stage.setPointerCapture(e.pointerId);
-  const q = sxy(e);
+  const q = q3.on ? q3Back(sxy(e)) : sxy(e);
   pts.set(e.pointerId, { x: q[0], y: q[1] });
 });
 stage.addEventListener('pointermove', (e) => {
   const p = pts.get(e.pointerId);
   if (!p) return;
-  const W = stage.clientWidth, H = stage.clientHeight, now = sxy(e), nail = nf.edit;
+  const W = stage.clientWidth, H = stage.clientHeight, now = q3.on ? q3Back(sxy(e)) : sxy(e), nail = nf.edit;
   if (pl.on && !nail) {                        // 紙の面に置いている間は、指の動きを紙の上の動きに直して絵を動かす
     let o = null; for (const [id, v] of pts) if (id !== e.pointerId) o = v;
     plGesture([p.x, p.y], now, o && [o.x, o.y]);
