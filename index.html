@@ -136,6 +136,12 @@
   #mkS { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
   #mkS circle { fill:none; stroke:#5ac8fa; stroke-width:calc(2px / var(--z, 1)); filter:drop-shadow(0 0 1px #000); }
   #mkS circle.lost { stroke:#ff5a4f; stroke-dasharray:calc(4px / var(--z, 1)); }
+  #hint.off { display:none !important; }
+  #hdS { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; display:none; filter:drop-shadow(0 0 1px #000); }
+  #hdS path { fill:rgba(242,182,60,.16); stroke:var(--acc); stroke-width:calc(2px / var(--z, 1)); }
+  #hdS path.far { fill:none; stroke:#c9ccd2; stroke-dasharray:calc(4px / var(--z, 1)); }
+  #hdS text { font-size:calc(13px / var(--z, 1)); font-weight:700; fill:#fff; text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:#000; stroke-width:calc(3px / var(--z, 1)); }
+  #hdS text.hl { fill:#5ac8fa; font-size:calc(14px / var(--z, 1)); }
   #mkDot { display:none; width:12px; height:12px; border-radius:50%; margin:0 auto; background:#3ddc84; box-shadow:0 0 0 2px rgba(0,0,0,.5); }
   #mkDot.on { display:block; } #mkDot.lost { background:#ff5a4f; }
   #nail #nailG { stroke-width:calc(1px / var(--z, 1)); stroke-dasharray:calc(5px / var(--z, 1)); opacity:.85; }
@@ -196,12 +202,13 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.6 8L20 18M8.6 16L20 6"/></symbol><symbol id="i-nail" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10"/><path d="M9.5 15.5V11.5a2.5 2.5 0 0 1 5 0v4a2.5 1.2 0 0 1-5 0z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><circle cx="16.5" cy="16.5" r="3.5"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></symbol><symbol id="i-selrect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" stroke-dasharray="3 2.5"/></symbol><symbol id="i-lasso" viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.6 8 5.6S16.5 15 12 15s-8-2.4-8-5.4S7 4 12 4z" stroke-dasharray="3 2.5"/><path d="M9 15c-1.5 2.5 0 5 2.5 5"/></symbol><symbol id="i-oval" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></symbol><symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" opacity=".45"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7l-5 5 5 5z"/><path d="M15 7l5 5-5 5z" fill="currentColor"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></symbol><symbol id="i-torch" viewBox="0 0 24 24"><path d="M8.5 3h7v4l-2 3v10h-3V10l-2-3z"/><path d="M8.5 7h7"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 0 1 13-2.5L20 8M20 4v4h-4M19 15a7.5 7.5 0 0 1-13 2.5L4 16M4 20v-4h4"/></symbol><symbol id="i-dropper" viewBox="0 0 24 24"><path d="M14 4l6 6-2.5 2.5-6-6zM13 9l-8 8v3h3l8-8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol><symbol id="i-track" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10" stroke-dasharray="3 2.5"/><path d="M15 5l5-2-1.5 5M20 3l-5 5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="13" r="2.6" fill="currentColor" stroke="none"/><circle cx="17.5" cy="7" r="2.6" fill="currentColor" stroke="none"/><circle cx="15.5" cy="18" r="2.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z"/><path d="M12 9v9M9 13l3-4 3 4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" fill="currentColor" stroke="none"/><rect x="2.5" y="3" width="19" height="19" rx="1.5" opacity=".45" stroke-dasharray="3 2.5"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 18c2-9 5-9 7-3s5 3 9-9"/></symbol><symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" stroke-dasharray="3 2.5"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11M12 11V7.5a1.5 1.5 0 0 1 3 0V12M15 12v-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.3-2.4L4 14.5a1.5 1.5 0 0 1 2.5-1.6L9 15"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-corner" viewBox="0 0 24 24"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.6 8L20 18M8.6 16L20 6"/></symbol><symbol id="i-nail" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10"/><path d="M9.5 15.5V11.5a2.5 2.5 0 0 1 5 0v4a2.5 1.2 0 0 1-5 0z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><circle cx="16.5" cy="16.5" r="3.5"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></symbol><symbol id="i-selrect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" stroke-dasharray="3 2.5"/></symbol><symbol id="i-lasso" viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.6 8 5.6S16.5 15 12 15s-8-2.4-8-5.4S7 4 12 4z" stroke-dasharray="3 2.5"/><path d="M9 15c-1.5 2.5 0 5 2.5 5"/></symbol><symbol id="i-oval" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></symbol><symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" opacity=".45"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7l-5 5 5 5z"/><path d="M15 7l5 5-5 5z" fill="currentColor"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></symbol><symbol id="i-torch" viewBox="0 0 24 24"><path d="M8.5 3h7v4l-2 3v10h-3V10l-2-3z"/><path d="M8.5 7h7"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 0 1 13-2.5L20 8M20 4v4h-4M19 15a7.5 7.5 0 0 1-13 2.5L4 16M4 20v-4h4"/></symbol><symbol id="i-dropper" viewBox="0 0 24 24"><path d="M14 4l6 6-2.5 2.5-6-6zM13 9l-8 8v3h3l8-8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol><symbol id="i-track" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10" stroke-dasharray="3 2.5"/><path d="M15 5l5-2-1.5 5M20 3l-5 5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="13" r="2.6" fill="currentColor" stroke="none"/><circle cx="17.5" cy="7" r="2.6" fill="currentColor" stroke="none"/><circle cx="15.5" cy="18" r="2.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z"/><path d="M12 9v9M9 13l3-4 3 4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" fill="currentColor" stroke="none"/><rect x="2.5" y="3" width="19" height="19" rx="1.5" opacity=".45" stroke-dasharray="3 2.5"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 18c2-9 5-9 7-3s5 3 9-9"/></symbol><symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 21V11a5 5 0 0 1 10 0v10z" stroke-dasharray="3 2.5"/></symbol><symbol id="i-fingers" viewBox="0 0 24 24"><path d="M7 21v-6l-2.2-3.2a1.4 1.4 0 0 1 2.3-1.6L8.5 12V5.5a1.4 1.4 0 0 1 2.8 0V10V4.2a1.4 1.4 0 0 1 2.8 0V10V5.2a1.4 1.4 0 0 1 2.8 0V11V7.5a1.4 1.4 0 0 1 2.8 0V15c0 3-1.5 4.5-2.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.2 5.6h1.4M12 4.3h1.4M14.8 5.3h1.4M17.6 7.6H19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11M12 11V7.5a1.5 1.5 0 0 1 3 0V12M15 12v-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.3-2.4L4 14.5a1.5 1.5 0 0 1 2.5-1.6L9 15"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-corner" viewBox="0 0 24 24"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></defs></svg>
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
   <div id="clipW"><div id="paper"><canvas id="pic"></canvas></div></div>
   <svg id="nail"><path id="nailP"></path><path id="nailG"></path></svg>
   <svg id="mkS"></svg>
+  <svg id="hdS"></svg>
   <svg id="plS"><path id="plG" d=""></path><polygon points=""></polygon></svg>
   <div class="ph"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div>
   <div class="h"></div><div class="h"></div><div class="h"></div><div class="h"></div>
@@ -314,6 +321,8 @@
       </div>
       <div class="nsec" data-nsec="1">
         <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M20 42V18a11 11 0 0 1 22 0v24" fill="rgba(226,178,150,.55)"/><path d="M24 28V18a7 7 0 0 1 14 0v10a7 3 0 0 1-14 0z" fill="#f5d6d0"/><path d="M22 30V17a9 9 0 0 1 18 0v13a9 4 0 0 1-18 0z" fill="none" stroke="#f2b63c" stroke-width="1.8" stroke-dasharray="4 3"/></svg><p class="lead">爪の形の枠を出し、指で動かして爪に重ねます。</p></div>
+        <div class="btns"><button id="hdBtn"><svg class="ic" aria-hidden="true"><use href="#i-fingers"/></svg><span class="t">指と爪を自動で見つける</span></button></div>
+        <p class="note" id="hdMsg"></p>
         <div class="btns"><button id="nailOn"><svg class="ic" aria-hidden="true"><use href="#i-frame"/></svg><span class="t">爪の枠を出す</span></button><button id="nailEdit" disabled><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg><span class="t">枠を動かす</span></button></div>
         <details>
           <summary>枠の形を変える（太さ・先と根元の丸み）</summary>
@@ -331,7 +340,7 @@
       </div>
       <div class="nsec" data-nsec="3">
         <div class="leadf"><svg viewBox="0 0 62 42" aria-hidden="true"><path d="M10 42V20a9 9 0 0 1 18 0v22" fill="rgba(226,178,150,.3)"/><path d="M30 42V18a9 9 0 0 1 18 0v24" fill="rgba(226,178,150,.6)"/><path d="M33 27v-9a6 6 0 0 1 12 0v9a6 2.6 0 0 1-12 0z" fill="#f5d6d0" stroke="#f2b63c" stroke-width="1.6"/><path d="M17 8h14" stroke="#f2b63c" stroke-width="1.8"/><path d="M28 4.5l4 3.5-4 3.5" fill="none" stroke="#f2b63c" stroke-width="1.8"/><circle cx="52" cy="30" r="2.6" fill="#5ac8fa"/><circle cx="27" cy="33" r="2.6" fill="#5ac8fa"/></svg><p class="lead">爪が動いても、絵と枠が付いていくようにします。どちらか一方を使います。</p></div>
-        <div class="btns"><button id="otBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">爪の輪かくを追う</span></button></div>
+        <div class="btns"><button id="otBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="t">爪の輪かくを追う</span></button><button id="hdFol" disabled><svg class="ic" aria-hidden="true"><use href="#i-fingers"/></svg><span class="t">指の形で追う</span></button></div>
         <div class="btns"><button id="mkReg"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg><span class="t">色の点を目印にする</span></button><button id="mkClr" disabled><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="t">目印を消す</span></button></div>
         <p class="note" id="mkMsg"></p>
       </div>
@@ -434,23 +443,34 @@ function placePic() {                         // 絵を、今の位置・大き�
 function render() {
   if (mk.on) mkRebase();                       // 手で動かした結果を、目印の追いかけの新しい基準にする
   if (ot.on) otRebase();
+  if (hd.fol) hdRebase();
   placePic();
   const showH = st.pin && !st.lock && !st.hide && !nf.edit && !mk.reg && !pl.on;   // 紙の面に置いている間は、絵の形を手でゆがめない
   paper.classList.toggle('quiet', !showH);
   for (const h of handles) h.style.display = showH ? 'block' : 'none';
-  $('tip').style.display = showH || nf.edit || mk.reg ? 'block' : 'none';
+  $('tip').style.display = showH || nf.edit || mk.reg || hd.show ? 'block' : 'none';
+  hint.classList.toggle('off', hd.show || nf.edit || mk.reg);     // 爪や目印を合わせている間は、初めの案内で映像をかくさない
   const allLost = mk.on && mk.list.every((m) => !m.ok);
   const otLost = ot.on && ot.lost > 8;
-  $('mkDot').className = mk.on ? (allLost ? 'on lost' : 'on') : ot.on ? (otLost ? 'on lost' : 'on') : '';
+  const hdLost = hd.fol && hd.lost > 8;
+  $('mkDot').className = mk.on ? (allLost ? 'on lost' : 'on') : ot.on ? (otLost ? 'on lost' : 'on') : hd.fol ? (hdLost ? 'on lost' : 'on') : '';
+  $('hdBtn').classList.toggle('on', hd.show);  $('hdBtn').disabled = st.lock || hd.wait;
+  setT('hdBtn', hd.show ? '見つけるのをやめる' : '指と爪を自動で見つける');
+  $('hdMsg').textContent = hd.msg;
+  $('hdFol').classList.toggle('on', hd.fol);   $('hdFol').disabled = !nf.on || st.lock || hd.wait;
+  setT('hdFol', hd.fol ? '指で追うのをやめる' : '指の形で追う');
   $('otBtn').classList.toggle('on', ot.on);  $('otBtn').disabled = !nf.on || st.lock;
   setT('otBtn', ot.on ? '輪かくを追うのをやめる' : '爪の輪かくを追う');
   $('mkReg').classList.toggle('on', mk.reg);  $('mkReg').disabled = st.lock;
   $('mkClr').disabled = !mk.list.length;
-  $('mkMsg').textContent = ot.on
+  $('mkMsg').textContent = hd.fol
+    ? (hdLost ? '指を見失っています。手全体が映るようにすると、自動で再開します。' : `${hd.key.right ? '右手' : '左手'}の${HFN[hd.key.i]}を、指の形で追いかけています。手全体（手首から指先）が映っている必要があります。`)
+    : hd.fmsg ? hd.fmsg
+    : ot.on
     ? (otLost ? '爪を見失っています。爪を枠の近くに戻すと、自動で再開します。' : `爪の輪かくを追いかけています（輪かくの ${Math.round(100 * ot.use / ot.M)}% を手がかりにしています）。`)
     : ot.msg ? ot.msg
     : !mk.list.length
-    ? '輪かく：枠を爪に合わせてから押します。色の点：青や緑の点を2〜3個付け、押してから画面でさわります。'
+    ? '輪かく・指の形：枠を爪に合わせてから押します。色の点：青や緑の点を2〜3個付け、押してから画面でさわります。'
     : allLost ? '目印を見失っています。目印が映るようにしてください。見つかれば自動で再開します。'
     : `目印 ${mk.list.length} 個を追いかけています（上の緑の点が目印です）。${mk.list.length === 1 ? '1個のときは、移動だけに付いていきます。' : ''}`;
   const plE = pl.on && pl.edit && !st.lock;
@@ -470,19 +490,21 @@ function render() {
   $('plTopB').style.display = pl.on && !plE && !st.lock && !st.hide && !nf.edit && !mk.reg ? 'block' : 'none';
   if (pl.on) plTopDraw();
   if (plE) $('tip').style.display = 'block';
-  $('tipDone').style.display = nf.edit || mk.reg || plE ? '' : 'none';
+  $('tipDone').style.display = nf.edit || mk.reg || plE || hd.show ? '' : 'none';
   $('tipT').textContent = plE
     ? '水色の丸を、映っている紙の四すみに合わせてください。絵は紙の上に、本来の形のまま置かれます。'
+    : hd.show
+    ? (hd.nails.length ? '見つけた爪に印を付けました。枠を合わせたい爪をさわってください（点線は、爪が裏向きか、形がはっきり読めない指）。' : '手をさがしています。手全体（手首から指先）が映るようにしてください。')
     : mk.reg
     ? '指のそばに付けた色の点を、画面でさわってください（3個まで）。'
     : nf.edit
     ? '枠を指1本で動かし、指2本で大きさと向きを変えて、爪の形に合わせます。'
     : '丸は絵の四すみです。合わせたい位置まで動かし、終わったら「固定する」を押します。';
   $('nailOn').classList.toggle('on', nf.on);    setT('nailOn', nf.on ? '爪の枠を消す' : '爪の枠を出す');
-  $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock || ot.on;
+  $('nailEdit').classList.toggle('on', nf.edit); $('nailEdit').disabled = !nf.on || st.lock || ot.on || hd.fol;
   $('nailClip').classList.toggle('on', nf.clip); $('nailClip').disabled = !nf.on;
   $('nailFit').disabled = !nf.on || !src || st.lock;
-  $('nailW').disabled = $('nailT').disabled = $('nailC').disabled = !nf.on || st.lock || ot.on;   // 輪かくを追っている間は、枠の形を変えない
+  $('nailW').disabled = $('nailT').disabled = $('nailC').disabled = !nf.on || st.lock || ot.on || hd.fol;   // 輪かくを追っている間は、枠の形を変えない
   $('nailC').value = Math.round(nf.c * 100);        $('nailCV').textContent = Math.round(nf.c * 100) + '%';
   const nw = nf.l ? Math.round(100 * nf.w / nf.l) : 70;       // 枠の太さ：長さに対する横幅の割合
   $('nailW').value = nw; $('nailWV').textContent = nw + '%';
@@ -1939,7 +1961,7 @@ function initNail() {                         // 前に合わせた枠があれ�
   if (v && v.fw > 0 && v.fl > 0) Object.assign(nf, { x: clamp(v.fx, 0, 1) * W, y: clamp(v.fy, 0, 1) * H, w: v.fw * W, l: v.fl * W, r: +v.r || 0, t: clamp(+v.t || 0, 0, 1), c: v.c === undefined ? 0.25 : clamp(+v.c || 0, 0, 1) });
   else Object.assign(nf, { x: W / 2, y: H * 0.42, w: W * 0.26, l: W * 0.37, r: 0, t: 0.6, c: 0.25 });
 }
-function nailPath() {                         // 爪の形：両わきはまっすぐ、先と根元は丸い線でつなぐ
+function nailPath(nf = nfSelf()) {             // 爪の形：両わきはまっすぐ、先と根元は丸い線でつなぐ
   const a = nf.w / 2, hl = nf.l / 2, cd = Math.min((0.12 + 0.95 * nf.c) * a, nf.l * 0.45), td = Math.min((0.15 + 0.95 * nf.t) * a, nf.l - cd - 2);
   const c = Math.cos(nf.r * Math.PI / 180), sn = Math.sin(nf.r * Math.PI / 180);
   const T = (px, py) => (nf.x + px * c - py * sn).toFixed(1) + ' ' + (nf.y + px * sn + py * c).toFixed(1);
@@ -1949,6 +1971,7 @@ function nailPath() {                         // 爪の形：両わきはまっ�
     guide: `M ${T(0, -hl)} L ${T(0, hl)} M ${T(-a, 0)} L ${T(a, 0)}`,      // 中心を通る、たてと横の線
   };
 }
+function nfSelf() { return nf; }
 function drawNail() {
   const svg = $('nail'), cw = $('clipW');
   svg.style.display = nf.on ? 'block' : 'none';
@@ -1964,7 +1987,7 @@ function drawNail() {
 $('nailOn').onclick = () => {
   nf.on = !nf.on;
   if (nf.on && !nf.w) initNail();
-  if (!nf.on) { nf.edit = false; ot.on = false; }
+  if (!nf.on) { nf.edit = false; ot.on = false; hd.fol = false; }
   pts.clear(); drawNail(); render();
 };
 $('nailEdit').onclick = () => {
@@ -2200,11 +2223,13 @@ function mkStep() {                           // 1コマ分：目印をさがし
 function mkSchedule() { if (cam.requestVideoFrameCallback) cam.requestVideoFrameCallback(mkTick); else requestAnimationFrame(mkTick); }
 let mkState = '';
 function mkTick() {                           // 色の点か、爪の輪かくか、使っている方を1コマ分進める
-  if (!mk.on && !ot.on) { mk.run = false; return; }
+  if (!mk.on && !ot.on && !hd.fol && !hd.show) { mk.run = false; return; }
   mkSchedule();
   const now = performance.now();
   if (cs || se || mx || now - mk.last < 25) return;        // ほかの画面を開いている間は休む。調べるのは1秒に約30回まで
   mk.last = now;
+  if ((hd.fol || hd.show) && !hd.busy && now - hd.t1 >= Math.min(120, hd.cost)) hdRun();   // 手の判定は時間がかかるので、かかった時間と同じだけ間を空け、画面の動きが止まらないようにする
+  if (!mk.on && !ot.on) return;
   if (!mkGrab()) return;
   const state = mk.on ? mkStep() : otStep();
   if (state !== mkState) { mkState = state; render(); }     // 説明や上の点の色の切り替えは、状態が変わったときだけ行う
@@ -2212,10 +2237,11 @@ function mkTick() {                           // 色の点か、爪の輪かく�
 $('mkReg').onclick = () => {
   mk.reg = !mk.reg; nf.edit = false; pts.clear();
   if (mk.reg && ot.on) { ot.on = false; ot.msg = ''; }      // 色の点と輪かくは、どちらか一方だけを使う
+  if (mk.reg) { hd.fol = false; hd.show = false; hd.fmsg = ''; hdDraw(); }
   if (mk.reg) setFold(true);                   // 映像が見えるように操作らんを閉じる
   drawNail(); render();
 };
-$('tipDone').onclick = () => { if (pl.edit) plCommit(); nf.edit = false; mk.reg = false; pl.edit = false; pts.clear(); drawNail(); render(); };   // 枠の調整や目印の登録を終える
+$('tipDone').onclick = () => { if (pl.edit) plCommit(); nf.edit = false; mk.reg = false; pl.edit = false; hd.show = false; hdDraw(); pts.clear(); drawNail(); render(); };   // 枠の調整や目印の登録を終える
 $('mkClr').onclick = () => { mk.list = []; mk.on = false; mk.reg = false; mkState = ''; mkRings(); render(); };
 
 /* ---------- 爪の輪かくを追う（目印なし） ---------- */
@@ -2394,6 +2420,7 @@ $('otBtn').onclick = () => {
     render(); return;
   }
   mk.list = []; mk.on = false; mk.reg = false; nf.edit = false; mkRings();       // 色の点と輪かくは、どちらか一方だけを使う
+  hd.fol = false; hd.fmsg = '';
   ot.pts = L.pts; ot.use = L.use; ot.msg = ''; ot.lost = 0;
   ot.pose = { x: nf.x, y: nf.y, l: nf.l, r: nf.r };
   // 覚えた枠の形（太さ・丸み）は、追っている間は変えない。大きさは長さ l で表し、太さは同じ割合で変える
@@ -2402,11 +2429,209 @@ $('otBtn').onclick = () => {
   if (!mk.run) { mk.run = true; mkSchedule(); }
 };
 
+/* ---------- 指と爪を自動で見つける ---------- */
+// 手の関節21か所を見つける公開の仕組み（MediaPipe の Hand Landmarker、Apache License 2.0。mp フォルダに同こん）を、使うときにだけ読み込む。
+// 関節の並びから、指ごとの爪の位置・向き・大きさと、爪がカメラの方を向いているかを計算する。
+// 手の判定には、画面を拡大していても、カメラに映っている全体を使う（爪だけを大きく映していても、手全体から指を見分けるため）。
+const hd = { p: null, H: null, busy: false, cost: 0, t1: 0, wait: false, show: false, nails: [], hands: [], key: null, fol: false, rel: null, base: null, lost: 0, msg: '', fmsg: '' };
+const HFN = ['親指', '人さし指', '中指', '薬指', '小指'], HFS = '親人中薬小';
+// 指ごとの関節の番号（付け根 → 指先）
+const HFJ = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+// 爪の位置と大きさの決め方（多数の手の写真で合わせた値）。c：先の節のどこを中心にするか、len：長さ、wid：指ごとの太さ（どれも先の節の長さに対する割合）
+const HN = { c: 0.80, len: 0.74, wid: [0.74, 0.62, 0.62, 0.60, 0.56] };
+const hcv = document.createElement('canvas'), hcx = hcv.getContext('2d');
+
+const v3sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v3dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const v3cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const v3norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+// 向き a を向き b へ回すいちばん小さな回転を、向き n にも当てはめる（指の曲がりにそって、手の甲の向きを指先まで運ぶため）
+function v3carry(n, a, b) {
+  const ax = v3cross(a, b), s = Math.hypot(ax[0], ax[1], ax[2]), c = v3dot(a, b);
+  if (s < 1e-6) return n;
+  const k = [ax[0] / s, ax[1] / s, ax[2] / s], kn = v3cross(k, n), kd = v3dot(k, n);
+  return [n[0] * c + kn[0] * s + k[0] * kd * (1 - c), n[1] * c + kn[1] * s + k[1] * kd * (1 - c), n[2] * c + kn[2] * s + k[2] * kd * (1 - c)];
+}
+// 関節21か所（映像の横幅・高さに対する割合）から、5本の指の爪を求める。wl：同じ関節の立体の位置、imgRight：その映像の中で右手に見えるか
+function hdNails(lm, wl, W, H, imgRight) {
+  const P = lm.map((p) => [p.x * W, p.y * H, p.z * W]);
+  // 手の甲から外へ出る向き。手首・人さし指の付け根・小指の付け根の並び方と、右手か左手かで決まる
+  let n0 = v3norm(v3cross(v3sub(P[5], P[0]), v3sub(P[17], P[0])));
+  if (imgRight) n0 = [-n0[0], -n0[1], -n0[2]];
+  return HFJ.map(([a, b, di, ti], i) => {
+    const segs = [v3norm(v3sub(P[a], P[0])), v3norm(v3sub(P[b], P[a])), v3norm(v3sub(P[di], P[b])), v3norm(v3sub(P[ti], P[di]))];
+    let n = n0;
+    for (let s = 1; s < segs.length; s++) n = v3carry(n, segs[s - 1], segs[s]);
+    const D = P[di], T = P[ti], M = P[b], dx = T[0] - D[0], dy = T[1] - D[1], L2 = Math.hypot(dx, dy), L3 = Math.hypot(dx, dy, T[2] - D[2]);
+    const Lm = Math.hypot(D[0] - M[0], D[1] - M[1], D[2] - M[2]);
+    const ref = Math.max(L3, 0.8 * Lm * (i === 0 ? 0.95 : 1.05));     // 指がカメラの方を向いて短く映っても、太さの基準は保つ
+    // 爪がカメラの方を向いているか。手の甲が見えていて指がのびていれば見える。指を深く曲げる（にぎる）と、爪は手の甲と反対の側を向く。
+    // 曲がりは、立体の関節で「付け根の骨の向き」と「先の節の向き」のなす角として測る（写真での試験で、のびた指は約100度まで、にぎった指は約125度以上）
+    let seen = -n[2] > 0.25;
+    if (i > 0 && wl) {
+      const q = wl.map((p) => [p.x, p.y, p.z]), bend = Math.acos(clamp(v3dot(v3norm(v3sub(q[a], q[0])), v3norm(v3sub(q[ti], q[di]))), -1, 1)) * 180 / Math.PI;
+      seen = -n0[2] > 0.25 ? bend < 115 : -n0[2] < -0.25 ? bend > 130 : false;
+    }
+    return { i, x: D[0] + HN.c * dx, y: D[1] + HN.c * dy, l: Math.max(HN.len * L2, 0.35 * ref), w: HN.wid[i] * ref, ref,
+      r: Math.atan2(dx, -dy) * 180 / Math.PI, seen };
+  });
+}
+
+function hdLoad() {                           // 判定の仕組みを読み込む（初めて使うときだけ）
+  if (hd.p) return hd.p;
+  hd.p = import('./mp/vision_bundle.mjs').then(async (m) => {
+    hd.H = await m.HandLandmarker.createFromOptions(
+      { wasmLoaderPath: 'mp/vision_wasm_internal.js', wasmBinaryPath: 'mp/vision_wasm_internal.wasm' },
+      // 計算は、機種による差が出にくい方法（CPU）で行う。手は2つまで。見つける条件は、多数の写真で試して、ゆるめにしてある
+      { baseOptions: { modelAssetPath: 'mp/hand_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2,
+        minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4 });
+  });
+  hd.p.catch(() => { hd.p = null; });
+  return hd.p;
+}
+async function hdReady(set) {                 // 使える状態にする。読み込み中は、その旨を出す
+  if (hd.H) return true;
+  hd.wait = true; set('指を見分ける仕組みを読み込んでいます（初回だけ。約20MBあるので、少し時間がかかります）…'); render();
+  try { await hdLoad(); set(''); return true; }
+  catch (e) { set('読み込めませんでした。通信の状態を確かめて、もう一度押してください。'); return false; }
+  finally { hd.wait = false; }
+}
+
+function hdGrab() {                           // カメラに映っている全体（拡大する前の画面の範囲）を写し取る
+  const vw = cam.videoWidth, vh = cam.videoHeight, W = stage.clientWidth, H = stage.clientHeight;
+  if (!vw || !vh) return null;
+  const f = 720 / Math.max(W, H), pw = Math.round(W * f), ph = Math.round(H * f);
+  if (hcv.width !== pw || hcv.height !== ph) { hcv.width = pw; hcv.height = ph; }
+  const sc = Math.max(W / vw, H / vh), sw = W / sc, sh = H / sc, mir = cam.classList.contains('mirror');
+  if (mir) hcx.setTransform(-1, 0, 0, 1, pw, 0); else hcx.setTransform(1, 0, 0, 1, 0, 0);
+  hcx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, pw, ph);
+  return { w: pw, h: ph, k: W / pw, mir };
+}
+function hdDetect() {                   // 今の映像から手をさがし、見つけた爪を画面の位置で返す（映像がなければ null）
+  const g = hdGrab();
+  if (!g) return null;
+  const t0 = performance.now(), r = hd.H.detectForVideo(hcv, t0), nails = [], hands = [];
+  hd.cost = performance.now() - t0;            // 1回の判定にかかった時間（次の判定までの間を決めるのに使う）
+  (r.landmarks || []).forEach((lm, hi) => {
+    // 仕組みは「映像の中で右手に見えるか」を答える。内側カメラの映像は鏡のように左右を逆にして映しているので、左右を入れ替える
+    const imgRight = ((r.handedness[hi] || [])[0] || {}).categoryName === 'Right', right = g.mir ? !imgRight : imgRight;
+    const sure = (((r.handedness[hi] || [])[0] || {}).score || 0) >= 0.8;      // 左右の答えの確からしさが低い手は、形を読みちがえていることが多い（写真での試験による）
+    hands.push({ right, sure, x: lm[0].x * g.w * g.k, y: lm[0].y * g.h * g.k });
+    for (const n of hdNails(lm, (r.worldLandmarks || [])[hi], g.w, g.h, imgRight)) nails.push({ hand: hi, right, sure, i: n.i, x: n.x * g.k, y: n.y * g.k, w: n.w * g.k, l: n.l * g.k, ref: n.ref * g.k, r: n.r, seen: n.seen });
+  });
+  return { nails, hands };
+}
+
+function hdDraw() {                           // 見つけた爪に、枠と指の名前を出す
+  const svg = $('hdS'), NS = 'http://www.w3.org/2000/svg';
+  svg.style.display = hd.show ? 'block' : 'none';
+  if (!hd.show) return;
+  const need = hd.nails.length * 2 + hd.hands.length;
+  while (svg.childElementCount > need) svg.lastElementChild.remove();
+  let k = 0;
+  const el = (tag) => { let e = svg.children[k]; if (!e || e.tagName !== tag) { const n = document.createElementNS(NS, tag); if (e) svg.replaceChild(n, e); else svg.appendChild(n); e = n; } k++; return e; };
+  for (const n of hd.nails) {
+    const p = el('path'), a = n.r * Math.PI / 180, d = n.l / 2 + 11 / vz;
+    p.setAttribute('d', nailPath({ x: n.x, y: n.y, w: n.w, l: n.l, r: n.r, t: 0.6, c: 0.25 }).outline);
+    p.setAttribute('class', n.seen && n.sure ? '' : 'far');
+    const t = el('text');
+    t.setAttribute('x', (n.x + Math.sin(a) * d).toFixed(1)); t.setAttribute('y', (n.y - Math.cos(a) * d).toFixed(1));
+    t.setAttribute('class', ''); t.textContent = HFS[n.i];
+  }
+  for (const h of hd.hands) {
+    const t = el('text');
+    t.setAttribute('x', h.x.toFixed(1)); t.setAttribute('y', h.y.toFixed(1)); t.setAttribute('class', 'hl');
+    t.textContent = (h.right ? '右手' : '左手') + (h.sure ? '' : '？');
+  }
+}
+
+function hdTap(q) {                           // さわった所にいちばん近い爪に、枠を合わせる
+  let best = null, bd = 1e9;
+  for (const n of hd.nails) { const d = Math.hypot(n.x - q[0], n.y - q[1]); if (d < bd && d < Math.max(n.l, 26 / vz) * 1.3) { bd = d; best = n; } }
+  if (!best) return;
+  Object.assign(nf, { on: true, x: best.x, y: best.y, w: best.w, l: best.l, r: best.r });
+  hd.key = { right: best.right, i: best.i };
+  hd.show = false;
+  hd.msg = `${best.right ? '右手' : '左手'}の${HFN[best.i]}の爪に枠を合わせました。ずれは「枠を動かす」で直せます。${!best.sure ? 'この手は形がはっきり読めていません。手を開いて全体を映すと確かになります。' : best.seen ? '' : 'この指は、爪が裏を向いているようです。'}`;
+  saveNail(); hdDraw(); drawNail(); render();
+}
+
+function hdRebase() {                         // 今の絵と枠の状態を「基準」として覚え直す
+  hd.base = { pin: st.pin, st: { x: st.x, y: st.y, s: st.s, r: st.r }, corners: corners.map((p) => p.slice()), nf: { x: nf.x, y: nf.y, w: nf.w, l: nf.l, r: nf.r }, plq: pl.on ? pl.q.map((p) => p.slice()) : null };
+}
+function hdMatch(nails) {                     // 追っている指（同じ手・同じ指）を、今の枠にいちばん近い候補から選ぶ
+  let best = null, bd = 1e9;
+  for (const n of nails) {
+    if (n.i !== hd.key.i) continue;
+    const d = Math.hypot(n.x - nf.x, n.y - nf.y) + (n.right === hd.key.right ? 0 : 2 * nf.l);   // 左右の答えが一時的に変わっても、近くにあれば同じ指として扱う
+    if (d < bd) { bd = d; best = n; }
+  }
+  return best;
+}
+function hdFollow(n) {                        // 見つけた指の位置から枠の位置を求め、ゆれをおさえながら枠と絵を動かす
+  const R = hd.rel, a = n.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const tx = n.x + (R.dx * c - R.dy * s) * n.ref, ty = n.y + (R.dx * s + R.dy * c) * n.ref, tl = n.ref * R.ds, tr = n.r + R.dr;
+  const d = Math.hypot(tx - nf.x, ty - nf.y) * vz, al = hd.lost ? 1 : clamp((d - 0.5) / 5, 0.2, 1);   // 止まっている間は細かいゆれをおさえ、動いたらすぐ付いていく
+  const dr = wrap(tr - nf.r), ar = hd.lost ? 1 : clamp((Math.abs(dr) - 1.5) / 8, 0.1, 1), as = hd.lost ? 1 : clamp((Math.abs(tl / nf.l - 1) - 0.05) * 6, 0.06, 1);   // 向きと大きさは判定のゆれが大きいので、小さな変化はゆっくり取り入れる
+  nf.x += al * (tx - nf.x); nf.y += al * (ty - nf.y); nf.r = wrap(nf.r + ar * dr); nf.l += as * (tl - nf.l); nf.w = nf.l * R.wr;
+  drawNail();
+  const B = hd.base, sc = nf.l / B.nf.l, da = (nf.r - B.nf.r) * Math.PI / 180, mr = sc * Math.cos(da), mi = sc * Math.sin(da);
+  followApply(B, mr, mi, nf.x - (mr * B.nf.x - mi * B.nf.y), nf.y - (mi * B.nf.x + mr * B.nf.y), false);
+}
+function hdRun() {                      // 1回分：手をさがし、印を出し直すか、追っている指に枠と絵を合わせる
+  hd.busy = true;
+  let state = mkState;
+  try {
+    const r = hdDetect();
+    if (hd.show && r) { hd.nails = r.nails; hd.hands = r.hands; hdDraw(); if (!mk.on && !ot.on && !hd.fol) state = r.nails.length ? 'h1' : 'h0'; }
+    if (hd.fol) {
+      const n = r && hdMatch(r.nails);
+      if (n) { hdFollow(n); hd.lost = 0; } else hd.lost++;
+      state = hd.lost > 8 ? 'lost' : 'ok';
+    }
+  } catch (e) { if (hd.fol) hd.lost++; }
+  hd.busy = false; hd.t1 = performance.now();
+  if (state !== mkState) { mkState = state; render(); }
+}
+
+$('hdBtn').onclick = async () => {
+  if (hd.show) { hd.show = false; hdDraw(); render(); return; }
+  if (!(await hdReady((m) => { hd.msg = m; }))) { render(); return; }
+  let r = null;
+  try { r = hdDetect(); } catch (e) { r = null; }
+  if (!r) { hd.msg = 'カメラの映像がまだ出ていません。'; render(); return; }
+  hd.nails = r.nails; hd.hands = r.hands; hd.show = true; nf.edit = false; mk.reg = false; pts.clear();
+  hd.msg = '';
+  setFold(true);                               // 映像が見えるように操作らんを閉じる
+  hdDraw(); drawNail(); render();
+  if (!mk.run) { mk.run = true; mkSchedule(); }
+};
+$('hdFol').onclick = async () => {
+  if (hd.fol) { hd.fol = false; hd.fmsg = ''; mkState = ''; render(); return; }
+  if (!(await hdReady((m) => { hd.fmsg = m; }))) { render(); return; }
+  let r = null;
+  try { r = hdDetect(); } catch (e) { r = null; }
+  let best = null, bd = 1e9;                   // 枠にいちばん近い爪の指を、追う相手にする
+  for (const n of (r ? r.nails : [])) { const d = Math.hypot(n.x - nf.x, n.y - nf.y); if (d < bd && d < 1.2 * Math.max(nf.l, n.l)) { bd = d; best = n; } }
+  let snap = false;                            // 枠の近くに指がなくても、自動で選んだ指が映っていれば、その爪に枠を合わせ直して追う
+  if (!best && r && hd.key) { for (const n of r.nails) if (n.i === hd.key.i && (!best || n.right === hd.key.right)) best = n; snap = !!best; }
+  if (!best) { hd.fmsg = r ? '枠の近くに指が見つかりません。手全体（手首から指先）が映るようにし、枠を爪に合わせてから押してください。' : 'カメラの映像がまだ出ていません。'; render(); return; }
+  mk.list = []; mk.on = false; mk.reg = false; ot.on = false; ot.msg = ''; nf.edit = false; hd.show = false; mkRings(); hdDraw();   // 追い方は、どれか1つだけを使う
+  const a = best.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = nf.x - best.x, dy = nf.y - best.y;
+  // 枠が指に対してどこにあるかを覚える（手で直したずれも、そのまま保つ）
+  hd.rel = snap ? { dx: 0, dy: 0, ds: best.l / best.ref, dr: 0, wr: best.w / best.l }
+    : { dx: (dx * c + dy * s) / best.ref, dy: (-dx * s + dy * c) / best.ref, ds: nf.l / best.ref, dr: wrap(nf.r - best.r), wr: nf.w / nf.l };
+  if (snap) Object.assign(nf, { x: best.x, y: best.y, w: best.w, l: best.l, r: best.r });
+  hd.key = { right: best.right, i: best.i }; hd.lost = 0; hd.fmsg = ''; hd.fol = true; mkState = 'ok';
+  hdRebase(); render();
+  if (!mk.run) { mk.run = true; mkSchedule(); }
+};
+
 /* ---------- 指での操作 ---------- */
 const pts = new Map();
 const wrap = (deg) => ((deg + 180) % 360 + 360) % 360 - 180;
 
 stage.addEventListener('pointerdown', (e) => {
+  if (hd.show) { if (!st.lock) hdTap(sxy(e)); return; }               // 爪を見つけている間は、さわった爪に枠を合わせる
   if (mk.reg) { if (!st.lock) mkRegister(sxy(e)); return; }           // 目印を登録している間は、さわった所の色の点を登録する
   if (nf.edit ? st.lock : (!src || st.lock || st.hide)) return;      // 爪の枠を動かしている間は、絵がなくても枠を動かせる
   if (pts.size >= 2) return;
@@ -2465,7 +2690,7 @@ for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEvent
 /* ---------- 操作らん ---------- */
 $('pick').onclick = () => $('file').click();
 $('file').onchange = (e) => { const f = e.target.files[0]; if (f) loadImage(f); e.target.value = ''; };
-$('lock').onclick = () => { st.lock = !st.lock; if (st.lock) { if (pl.edit) plCommit(); nf.edit = false; mk.reg = false; pl.edit = false; } pts.clear(); drawNail(); render(); };
+$('lock').onclick = () => { st.lock = !st.lock; if (st.lock) { if (pl.edit) plCommit(); nf.edit = false; mk.reg = false; pl.edit = false; hd.show = false; hdDraw(); } pts.clear(); drawNail(); render(); };
 $('hide').onclick = () => { st.hide = !st.hide; pts.clear(); render(); };
 $('op').oninput = (e) => { st.op = e.target.value / 100; render(); };
 $('size').oninput = (e) => { const v = Math.pow(4, e.target.value / 100); if (pl.on) { pl.s = v; plCorners(); } else st.s = v; render(); };
