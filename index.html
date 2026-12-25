@@ -510,7 +510,7 @@ function render() {
   $('tipT').textContent = plE
     ? '水色の丸を、映っている紙の四すみに合わせてください。絵は紙の上に、本来の形のまま置かれます。'
     : hd.show
-    ? (hd.nails.length ? '見つけた爪に印を付けました。枠を合わせたい爪をさわってください（点線は、爪が裏向きか、形がはっきり読めない指）。' : '手をさがしています。手全体（手首から指先）が映るようにしてください。')
+    ? (hd.nails.some((n) => n.seen) ? '見つけた爪に印を付けました。枠を合わせたい爪をさわってください（爪が見えていない指には印が出ません。点線は、形がはっきり読めない手）。' : '手をさがしています。手全体（手首から指先）が映るようにしてください。')
     : mk.reg
     ? '指のそばに付けた色の点を、画面でさわってください（3個まで）。'
     : nf.edit
@@ -2248,9 +2248,10 @@ function mkTick() {                           // 色の点か、爪の輪かく�
   if (!mk.on && !ot.on && !hd.fol && !hd.show) { mk.run = false; return; }
   mkSchedule();
   const now = performance.now();
-  if (cs || se || mx || now - mk.last < 25) return;        // ほかの画面を開いている間は休む。調べるのは1秒に約30回まで
+  if (cs || se || mx) return;
+  if ((hd.fol || hd.show) && now - hd.tk >= Math.max(14, 2 * hd.tc)) hdTick(now);   // 指は、届いた映像の全部のコマで追う（計算が重い機種では間引く）
+  if (now - mk.last < 25) return;        // ほかの画面を開いている間は休む。調べるのは1秒に約30回まで
   mk.last = now;
-  if ((hd.fol || hd.show) && !hd.busy && now - hd.t1 >= Math.min(120, hd.cost)) hdRun();   // 手の判定は時間がかかるので、かかった時間と同じだけ間を空け、画面の動きが止まらないようにする
   if (!mk.on && !ot.on) return;
   if (!(mk.on ? mkGrab() : otGrab())) return;
   const state = mk.on ? mkStep() : otStep();
@@ -3106,12 +3107,12 @@ $('q3Btn').onclick = () => {
 // 手の関節21か所を見つける公開の仕組み（MediaPipe の Hand Landmarker、Apache License 2.0。mp フォルダに同こん）を、使うときにだけ読み込む。
 // 関節の並びから、指ごとの爪の位置・向き・大きさと、爪がカメラの方を向いているかを計算する。
 // 手の判定には、画面を拡大していても、カメラに映っている全体を使う（爪だけを大きく映していても、手全体から指を見分けるため）。
-const hd = { p: null, H: null, busy: false, cost: 0, t1: 0, wait: false, show: false, nails: [], hands: [], key: null, fol: false, rel: null, R0: null, lost: 0, msg: '', fmsg: '' };
+const hd = { p: null, H: null, wk: null, busy: false, cost: 0, tc: 0, tk: 0, t1: 0, tOk: 0, wait: false, show: false, nails: [], hands: [], key: null, fol: false, rel: null, R0: null, lost: 0, msg: '', fmsg: '' };
 const HFN = ['親指', '人さし指', '中指', '薬指', '小指'], HFS = '親人中薬小';
 // 指ごとの関節の番号（付け根 → 指先）
 const HFJ = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
-// 爪の位置と大きさの決め方（多数の手の写真で合わせた値）。c：先の節のどこを中心にするか、len：長さ、wid：指ごとの太さ（どれも先の節の長さに対する割合）
-const HN = { c: 0.80, len: 0.74, wid: [0.74, 0.62, 0.62, 0.60, 0.56] };
+// 爪の位置と大きさの決め方（手の写真と実際の録画から、爪の根元・先・両わきを読み取って合わせた値）。c：先の節のどこを中心にするか、len：長さ、wid：指ごとの太さ（どれも先の節の長さに対する割合）
+const HN = { c: 0.90, len: 0.56, wid: [0.50, 0.57, 0.54, 0.54, 0.49] };
 const hcv = document.createElement('canvas'), hcx = hcv.getContext('2d');
 
 const v3sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v3dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -3137,34 +3138,63 @@ function hdNails(lm, wl, W, H, imgRight) {
     const D = P[di], T = P[ti], M = P[b], dx = T[0] - D[0], dy = T[1] - D[1], L2 = Math.hypot(dx, dy), L3 = Math.hypot(dx, dy, T[2] - D[2]);
     const Lm = Math.hypot(D[0] - M[0], D[1] - M[1], D[2] - M[2]);
     const ref = Math.max(L3, 0.8 * Lm * (i === 0 ? 0.95 : 1.05));     // 指がカメラの方を向いて短く映っても、太さの基準は保つ
-    // 爪がカメラの方を向いているか。手の甲が見えていて指がのびていれば見える。指を深く曲げる（にぎる）と、爪は手の甲と反対の側を向く。
-    // 曲がりは、立体の関節で「付け根の骨の向き」と「先の節の向き」のなす角として測る（写真での試験で、のびた指は約100度まで、にぎった指は約125度以上）
-    let seen = -n[2] > 0.25;
-    if (i > 0 && wl) {
-      const q = wl.map((p) => [p.x, p.y, p.z]), bend = Math.acos(clamp(v3dot(v3norm(v3sub(q[a], q[0])), v3norm(v3sub(q[ti], q[di]))), -1, 1)) * 180 / Math.PI;
-      seen = -n0[2] > 0.25 ? bend < 115 : -n0[2] < -0.25 ? bend > 130 : false;
+    // 爪がカメラの方を向いているか（1以上で見えている）。向きに加えて、先の節が映像にどれだけ長く映っているかを見る。
+    // 指を曲げると、爪が見えなくなるより先に、先の節が短く映る（手のひらの長さとの比で、見える爪は0.11以上、かくれた爪は0.08以下だった）
+    let vis = -n[2] / 0.5;
+    if (i > 0) vis = Math.min(vis, L2 / (Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]) || 1) / 0.097);
+    else if (wl) {                             // 親指の爪は、手の甲の向きと人さし指の側の向きの、中間を向いている
+      const q = wl.map((p) => [p.x, p.y, p.z]), sg = imgRight ? 1 : -1, ax = v3norm(v3sub(q[17], q[5])), dd = v3norm(v3sub(q[ti], q[di]));
+      const bk = v3norm(v3cross(v3sub(q[5], q[0]), v3sub(q[17], q[0]))), v = [-sg * bk[0] - ax[0], -sg * bk[1] - ax[1], -sg * bk[2] - ax[2]], k = v3dot(v, dd);
+      vis = 1 - v3norm([v[0] - k * dd[0], v[1] - k * dd[1], v[2] - k * dd[2]])[2] / 0.5;
     }
     // 爪の立体の向き（右・指の根元の側・手前の3つの軸を並べた回転の表）
     const Y = v3norm([D[0] - T[0], D[1] - T[1], -(D[2] - T[2])]), nz = [n[0], n[1], -n[2]], dn = v3dot(nz, Y), Z = v3norm([nz[0] - dn * Y[0], nz[1] - dn * Y[1], nz[2] - dn * Y[2]]), X = v3cross(Y, Z);
-    return { i, R: [X[0], Y[0], Z[0], X[1], Y[1], Z[1], X[2], Y[2], Z[2]], x: D[0] + HN.c * dx, y: D[1] + HN.c * dy, l: Math.max(HN.len * L2, 0.35 * ref), w: HN.wid[i] * ref, ref,
-      r: Math.atan2(dx, -dy) * 180 / Math.PI, seen };
+    return { i, R: [X[0], Y[0], Z[0], X[1], Y[1], Z[1], X[2], Y[2], Z[2]], x: D[0] + HN.c * dx, y: D[1] + HN.c * dy, l: Math.max(HN.len * L2, 0.28 * ref), w: HN.wid[i] * ref, ref,
+      r: Math.atan2(dx, -dy) * 180 / Math.PI, vis, seen: vis >= 1, D, T };
   });
 }
 
+// 判定は、画面の動きを止めないように、別の処理（Worker）で行う。それが使えない機種では、これまでどおり画面と同じ処理の中で行う
+const HDO = (b) => [{ wasmLoaderPath: b + 'mp/vision_wasm_internal.js', wasmBinaryPath: b + 'mp/vision_wasm_internal.wasm' },
+  // 計算は、機種による差が出にくい方法（CPU）で行う。手は2つまで。見つける条件は、多数の写真で試して、ゆるめにしてある
+  { baseOptions: { modelAssetPath: b + 'mp/hand_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2,
+    minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4 }];
+const HDP = (r) => (r.landmarks || []).map((lm, i) => { const h = (r.handedness[i] || [])[0] || {}; return { lm: lm.map((p) => ({ x: p.x, y: p.y, z: p.z })), wl: ((r.worldLandmarks || [])[i] || lm).map((p) => ({ x: p.x, y: p.y, z: p.z })), right: h.categoryName === 'Right', score: h.score || 0 }; });
+const HDW = `const HDO=${HDO},HDP=${HDP};let H;onmessage=async(e)=>{const d=e.data;try{if(d.base){const m=await import(d.base+'mp/vision_bundle.mjs');H=await m.HandLandmarker.createFromOptions(...HDO(d.base));postMessage({ready:1});}else{const t=performance.now(),r=HDP(H.detectForVideo(d.img,d.t));postMessage({r,ms:performance.now()-t});}}catch(x){postMessage({err:String(x)});}};`;
+function hdWorker(base) {                     // 別の処理を始める。使えなければ失敗を返す
+  return new Promise((ok, ng) => {
+    const w = new Worker(URL.createObjectURL(new Blob([HDW], { type: 'text/javascript' }))), tm = setTimeout(() => { w.terminate(); ng(new Error('time')); }, 60000);
+    const bad = (e) => { clearTimeout(tm); w.terminate(); ng(e); };
+    w.onerror = bad;
+    w.onmessage = (e) => { if (!e.data.ready) { bad(e.data.err); return; } clearTimeout(tm); w.onerror = w.onmessage = null; ok(w); };
+    w.postMessage({ base });
+  });
+}
+async function hdMain() { const m = await import('./mp/vision_bundle.mjs'); hd.H = await m.HandLandmarker.createFromOptions(...HDO('')); }
 function hdLoad() {                           // 判定の仕組みを読み込む（初めて使うときだけ）
   if (hd.p) return hd.p;
-  hd.p = import('./mp/vision_bundle.mjs').then(async (m) => {
-    hd.H = await m.HandLandmarker.createFromOptions(
-      { wasmLoaderPath: 'mp/vision_wasm_internal.js', wasmBinaryPath: 'mp/vision_wasm_internal.wasm' },
-      // 計算は、機種による差が出にくい方法（CPU）で行う。手は2つまで。見つける条件は、多数の写真で試して、ゆるめにしてある
-      { baseOptions: { modelAssetPath: 'mp/hand_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2,
-        minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4 });
-  });
+  hd.p = hdWorker(new URL('.', location.href).href).then((w) => { hd.wk = w; }, () => hdMain());
   hd.p.catch(() => { hd.p = null; });
   return hd.p;
 }
+async function hdAsk(img, t) {                // 1枚の映像から手の関節を求める
+  if (hd.wk) {
+    const w = hd.wk;
+    try {
+      return await new Promise((ok, ng) => {
+        const tm = setTimeout(() => ng(new Error('time')), 4000);
+        w.onmessage = (e) => { clearTimeout(tm); if (e.data.r) { hd.cost = 0; ok(e.data.r); } else ng(new Error(e.data.err)); };
+        w.onerror = (e) => { clearTimeout(tm); ng(e); };
+        w.postMessage({ img, t });
+      });
+    } catch (e) { w.terminate(); hd.wk = null; await hdMain(); }   // 途中で動かなくなったら、画面と同じ処理に切りかえる
+  }
+  const t0 = performance.now(), r = HDP(hd.H.detectForVideo(img, Math.max(t, t0)));
+  hd.cost = performance.now() - t0;            // 1回の判定にかかった時間（次の判定までの間を決めるのに使う）
+  return r;
+}
 async function hdReady(set) {                 // 使える状態にする。読み込み中は、その旨を出す
-  if (hd.H) return true;
+  if (hd.H || hd.wk) return true;
   hd.wait = true; set('指を見分ける仕組みを読み込んでいます（初回だけ。約20MBあるので、少し時間がかかります）…'); render();
   try { await hdLoad(); set(''); return true; }
   catch (e) { set('読み込めませんでした。通信の状態を確かめて、もう一度押してください。'); return false; }
@@ -3181,33 +3211,229 @@ function hdGrab() {                           // カメラに映っている全�
   hcx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, pw, ph);
   return { w: pw, h: ph, k: W / pw, mir };
 }
-function hdDetect() {                   // 今の映像から手をさがし、見つけた爪を画面の位置で返す（映像がなければ null）
-  const g = hdGrab();
-  if (!g) return null;
-  const t0 = performance.now(), r = hd.H.detectForVideo(hcv, t0), nails = [], hands = [];
-  hd.cost = performance.now() - t0;            // 1回の判定にかかった時間（次の判定までの間を決めるのに使う）
-  (r.landmarks || []).forEach((lm, hi) => {
+/* 手の動きをコマごとに追う部分 */
+// 指の判定は1回に時間がかかり、答えが出たときには手が先へ動いている。そこで、映像の細かい模様の動きをコマごとに調べ、
+// (1) 答えが出るまでに動いた分を足し、(2) 次の答えが出るまでの間も、関節の位置を動かし続ける。
+const HT = { S: 480, N: 24, R: 6 };
+const HTE = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+const HTB = Array.from({ length: 21 }, (_, j) => HTE.filter((e) => e.includes(j)).map((e) => (e[0] === j ? e[1] : e[0])));
+const ht = { ring: [], seq: 0, hands: [], id: 0, mir: false };
+const tcv = document.createElement('canvas'), tcx = tcv.getContext('2d', { willReadFrequently: true });
+
+function htHalf(a) {                          // たて横を半分にした明るさの表
+  const w = a.w >> 1, h = a.h >> 1, d = new Uint8Array(w * h), s = a.d, W = a.w;
+  for (let y = 0, o = 0; y < h; y++) for (let x = 0, i = 2 * y * W; x < w; x++, i += 2) d[o++] = (s[i] + s[i + 1] + s[i + W] + s[i + W + 1] + 2) >> 2;
+  return { w, h, d };
+}
+function htPush(px, w, h, now) {              // 1コマ分の映像を、明るさの表（大・中・小・極小）にして覚える
+  const d = new Uint8Array(w * h);
+  for (let i = 0, j = 0; i < d.length; i++, j += 4) d[i] = (px[j] * 77 + px[j + 1] * 150 + px[j + 2] * 29) >> 8;
+  const L = [{ w, h, d }]; for (let l = 1; l < 4; l++) L.push(htHalf(L[l - 1]));
+  if (ht.ring.length && (ht.ring[0].L[0].w !== w || ht.ring[0].L[0].h !== h)) { ht.ring = []; ht.hands = []; }
+  ht.ring.push({ L, t: now, seq: ++ht.seq });
+  if (ht.ring.length > HT.N) ht.ring.shift();
+  return ht.seq;
+}
+const htT = new Float32Array(225), htX = new Float32Array(225), htY = new Float32Array(225);
+function htLK(A, B, x, y, gx, gy) {           // 点のまわりの模様が、次のコマでどこへ動いたか。模様のはっきりした向きの強さも返す
+  let u = gx, v = gy, G = null, res = 99;
+  const R = HT.R, n = 2 * R + 1;
+  for (let l = 3; l >= 0; l--) {
+    const a = A[l], b = B[l], k = 1 / (1 << l), cx = (x + .5) * k - .5, cy = (y + .5) * k - .5, w = a.w, h = a.h;
+    const r = l === 3 ? 4 : R, m = 2 * r + 1;
+    if (cx < 1 || cy < 1 || cx > w - 2 || cy > h - 2) return null;
+    const x0 = cx - r, y0 = cy - r, S = (I, X, Y) => {
+      X = X < 0 ? 0 : X > w - 1.001 ? w - 1.001 : X; Y = Y < 0 ? 0 : Y > h - 1.001 ? h - 1.001 : Y;
+      const i = X | 0, j = Y | 0, f = X - i, g = Y - j, o = j * w + i;
+      return (I[o] * (1 - f) + I[o + 1] * f) * (1 - g) + (I[o + w] * (1 - f) + I[o + w + 1] * f) * g;
+    };
+    let a11 = 1e-3, a12 = 0, a22 = 1e-3, mt = 0;
+    for (let j = 0, q = 0; j < m; j++) for (let i = 0; i < m; i++, q++) {
+      const X = x0 + i, Y = y0 + j, ix = (S(a.d, X + 1, Y) - S(a.d, X - 1, Y)) / 2, iy = (S(a.d, X, Y + 1) - S(a.d, X, Y - 1)) / 2;
+      htT[q] = S(a.d, X, Y); mt += htT[q]; htX[q] = ix; htY[q] = iy; a11 += ix * ix; a12 += ix * iy; a22 += iy * iy;
+    }
+    const N = m * m; mt /= N; const reg = 0.02 * (a11 + a22) + N * 0.4, d11 = a11 + reg, d22 = a22 + reg, det = d11 * d22 - a12 * a12;
+    let p = u * k, s = v * k;
+    for (let it = 0; it < 6; it++) {
+      let mb = 0, e1 = 0, e2 = 0, sx = 0, sy = 0, e = 0;
+      for (let j = 0, q = 0; j < m; j++) for (let i = 0; i < m; i++, q++) { const z = S(b.d, x0 + i + p, y0 + j + s) - htT[q]; mb += z; e1 += z * htX[q]; e2 += z * htY[q]; sx += htX[q]; sy += htY[q]; e += z * z; }
+      mb /= N; e1 -= mb * sx; e2 -= mb * sy; res = Math.sqrt(Math.max(0, e / N - mb * mb));   // 明るさ全体の変化は取り除いて比べる
+      const du = -(d22 * e1 - a12 * e2) / det, dv = -(d11 * e2 - a12 * e1) / det;
+      p += du; s += dv;
+      if (Math.hypot(p - gx * k, s - gy * k) > (l === 3 ? 5 : 1e9)) break;
+      if (du * du + dv * dv < 0.0009) break;
+    }
+    u = p / k; v = s / k; G = [a11, a12, a22];
+  }
+  return { u, v, G, res };
+}
+function htMove(h, A, B) {                    // 1つの手の関節21か所を、コマ A から B へ動かす
+  const W = A.L[0].w, H = A.L[0].h, P = h.lm, M = [], gx = h.v[0] * W, gy = h.v[1] * H;
+  let ok = 0, vis = 0;
+  for (const p of P) {
+    const m = htLK(A.L, B.L, p.x * W, p.y * H, gx, gy);
+    if (m) { vis++; const q = 1 / (1 + (m.res / 7) ** 2); m.q = q; if (q > 0.35) ok++; const s = q * q / 169; m.a = m.G[0] * s; m.b = m.G[1] * s; m.c = m.G[2] * s; }
+    M.push(m);
+  }
+  // 模様の弱い所や合わなかった所は、骨でつながったとなりの関節の動きで補う
+  const D = M.map((m) => (m ? [m.u, m.v] : [gx, gy])), lam = 9;
+  for (let it = 0; it < 14; it++) for (let j = 0; j < 21; j++) {
+    let sx = 0, sy = 0; const nb = HTB[j]; for (const k of nb) { sx += D[k][0]; sy += D[k][1]; }
+    const m = M[j], ln = lam * nb.length;
+    if (!m) { D[j][0] = sx / nb.length; D[j][1] = sy / nb.length; continue; }
+    const a = m.a + ln, c = m.c + ln, b = m.b, e = m.a * m.u + m.b * m.v + lam * sx, f = m.b * m.u + m.c * m.v + lam * sy, d = a * c - b * b;
+    D[j][0] = (c * e - b * f) / d; D[j][1] = (a * f - b * e) / d;
+  }
+  let mx = 0, my = 0;
+  P.forEach((p, j) => { p.x += D[j][0] / W; p.y += D[j][1] / H; mx += D[j][0] / W; my += D[j][1] / H; });
+  h.v = [mx / 21, my / 21]; h.good = vis ? ok / vis : 0;
+}
+function htStep() {                           // 新しいコマの分だけ、覚えている手を動かす
+  const r = ht.ring, n = r.length; if (n < 2) return;
+  for (const h of ht.hands) { htMove(h, r[n - 2], r[n - 1]); h.age = r[n - 1].t - h.t; }
+  ht.hands = ht.hands.filter((h) => h.age < (h.good > 0.5 ? 700 : 350));   // 判定の答えがしばらく出ない手は消す
+}
+const htSpan = (lm, W, H) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of lm) { a = Math.min(a, p.x * W); b = Math.max(b, p.x * W); c = Math.min(c, p.y * H); d = Math.max(d, p.y * H); } return Math.hypot(b - a, d - c); };
+function htGot(res, seq) {              // 判定の答え（コマ seq のときの関節）を、今のコマまで動かしてから、覚えている手に取り入れる
+  const r = ht.ring, i0 = r.findIndex((f) => f.seq === seq); if (i0 < 0) return;
+  const W = r[0].L[0].w, H = r[0].L[0].h, now = r[r.length - 1].t;
+  let N = res.map((q) => ({ lm: q.lm.map((p) => ({ x: p.x, y: p.y, z: p.z })), wl: q.wl, right: q.right, score: q.score, v: [0, 0], fit: q.fit, size: htSpan(q.lm, W, H), good: 1 }));
+  // 奥に小さく映ったほかの手や、同じ手を二重に見つけた答えは使わない
+  N.sort((a, b) => b.size - a.size);
+  N = N.filter((h, i) => N.slice(0, i).every((b) => {
+    if (h.size < 0.45 * b.size) return false;
+    let d = 0; for (const p of h.lm) { let m = 1e9; for (const q of b.lm) m = Math.min(m, Math.hypot((p.x - q.x) * W, (p.y - q.y) * H)); d += m; }
+    return d / 21 > 0.09 * b.size;
+  }));
+  for (const h of N) for (let i = i0; i < r.length - 1; i++) htMove(h, r[i], r[i + 1]);
+  const used = new Set();
+  for (const h of N) {
+    let best = null, bd = 0.35 * h.size;
+    for (const o of ht.hands) { if (used.has(o)) continue; let d = 0; for (let j = 0; j < 21; j++) d += Math.hypot((o.lm[j].x - h.lm[j].x) * W, (o.lm[j].y - h.lm[j].y) * H); d /= 21; if (d < bd) { bd = d; best = o; } }
+    const vote = (h.right ? 1 : -1) * Math.max(0, h.score - 0.4);
+    if (!best) { best = { id: ++ht.id, ...h, vote, sc: h.score, seen: [] }; ht.hands.push(best); }
+    else {
+      // 追っていた位置との差が小さいときは少しずつ、大きいときはすぐに直す（止まっているときのふるえを消し、動いたときの遅れを出さない）
+      const sz = h.size;
+      for (let j = 0; j < 21; j++) {
+        const o = best.lm[j], p = h.lm[j], e = Math.hypot((p.x - o.x) * W, (p.y - o.y) * H) / sz, g = clamp(0.18 + (e - 0.008) * 22, 0.18, 1);
+        o.x += g * (p.x - o.x); o.y += g * (p.y - o.y); o.z += Math.max(0.3, g * 0.7) * (p.z - o.z);
+        const a = best.wl[j], b = h.wl[j]; for (const c of ['x', 'y', 'z']) a[c] += 0.7 * (b[c] - a[c]);
+      }
+      // 爪の輪かくへの合わせは、1回ごとのゆれが残るので、ゆっくり取り入れる
+      if (h.fit) best.fit = h.fit.map((q, i) => { const o = best.fit && best.fit[i]; return !q ? o : !o ? q : o.map((v, k) => v + 0.2 * (q[k] - v)); });
+      best.vote = clamp(best.vote * 0.95 + vote, -2.5, 2.5); best.sc += 0.3 * (h.score - best.sc); best.size = sz;
+    }
+    best.right = best.vote >= 0; best.t = r[i0].t; best.age = now - best.t; used.add(best);
+  }
+}
+/* 爪の輪かくへの細かい合わせ */
+// 関節の位置は、人や角度によって爪から少しずれる。指の先のふちと、爪の根元・両わきのふちを映像からさがして、ずれと大きさを直す。
+// 座標は、横が太さの基準 ref、たてが先の節の長さを1とした割合（たての0が先の関節、1が関節の答えの指先）
+const HF = { tip: 1.22, k: 0.8, sv: 0.2, cap: 4, nu: 40, nv: 36 };
+const hfI = new Float32Array(HF.nu * HF.nv * 3), hfV = new Float32Array(hfI.length), hfU = new Float32Array(hfI.length);
+function hfFit(px, W, H, D, T, ref, i) {       // px：画素、D・T：先の節の両はし、ref：太さの基準（どれも画素の単位）。返す値は 根元・先・左・右
+  const dx = T[0] - D[0], dy = T[1] - D[1], L = Math.hypot(dx, dy); if (L < 0.4 * ref || ref < 12) return null;
+  const ux = dx / L, uy = dy / L, rx = -uy, ry = ux, nu = HF.nu, nv = HF.nv, wn = HN.wid[i], I = hfI;
+  // 指の先のふち：指のまん中を先へたどって、色が大きく変わる所
+  const nt = 40, ts = 0.9 / (nt - 1), B = new Float32Array(nt * 3); let out = 0;
+  for (let k = 0; k < nt; k++) for (let s = -2; s <= 2; s++) {
+    const u = 0.75 + k * ts, v = s * 0.07, X = Math.round(D[0] + ux * u * L + rx * v * ref), Y = Math.round(D[1] + uy * u * L + ry * v * ref);
+    if (X < 0 || Y < 0 || X >= W || Y >= H) { out = 1; continue; }
+    const q = (Y * W + X) * 4; B[k * 3] += px[q]; B[k * 3 + 1] += px[q + 1]; B[k * 3 + 2] += px[q + 2];
+  }
+  if (out) return null;                       // 画面の外にはみ出した指は、ふちがさがせない
+  const E = new Float32Array(nt); let sm = 0, bt = -1e9, tk = 0;
+  for (let k = 2; k < nt - 2; k++) { let d = 0; for (let c = 0; c < 3; c++) d += (B[(k - 2) * 3 + c] + B[(k - 1) * 3 + c] - B[(k + 1) * 3 + c] - B[(k + 2) * 3 + c]) ** 2; E[k] = Math.sqrt(d) / 10; sm += E[k]; }
+  sm = sm / nt + 1;
+  for (let k = 2; k < nt - 2; k++) { const s = Math.min(E[k] / sm, 4) - ((0.75 + k * ts - HF.tip) / 0.13) ** 2 / 2; if (s > bt) { bt = s; tk = k; } }
+  const t0 = (0.75 + tk * ts - HF.tip) * clamp((E[tk] / sm - 1) / 1.5, 0, 1) * 0.8;
+  // 指先のまわりを、指の向きにそろえて写し取り、横とたての色の変わり方を求める
+  const u0 = 0.2, us = 1.35 / (nu - 1), v0 = -0.8, vs = 1.6 / (nv - 1), h = ref * vs / 4;
+  for (let a = 0, o = 0; a < nu; a++) for (let b = 0; b < nv; b++, o += 3) {
+    let r = 0, g = 0, l = 0; const X0 = D[0] + ux * (u0 + a * us) * L + rx * (v0 + b * vs) * ref, Y0 = D[1] + uy * (u0 + a * us) * L + ry * (v0 + b * vs) * ref;
+    for (let q = 0; q < 4; q++) { const X = clamp(Math.round(X0 + (q & 1 ? h : -h)), 0, W - 1), Y = clamp(Math.round(Y0 + (q & 2 ? h : -h)), 0, H - 1), k = (Y * W + X) * 4; r += px[k]; g += px[k + 1]; l += px[k + 2]; }
+    I[o] = r / 4; I[o + 1] = g / 4; I[o + 2] = l / 4;
+  }
+  hfV.fill(0); hfU.fill(0); let sv = 0, su = 0;
+  for (let a = 1; a < nu - 1; a++) for (let b = 1; b < nv - 1; b++) { const o = (a * nv + b) * 3; for (let c = 0; c < 3; c++) { hfV[o + c] = clamp(I[o + 3 + c] - I[o - 3 + c], -30, 30); hfU[o + c] = clamp(I[o + nv * 3 + c] - I[o - nv * 3 + c], -30, 30); sv += Math.abs(hfV[o + c]); su += Math.abs(hfU[o + c]); } }
+  sv = sv / (nu * nv) + 1; su = su / (nu * nv) + 1;
+  const side = (v, ub, ut) => {               // 爪のわきの線にそった、横向きの色の変わり方
+    const b = Math.round((v - v0) / vs); if (b < 1 || b > nv - 2) return 0;
+    let r = 0, g = 0, l = 0, n = 0; for (let a = Math.max(1, Math.round((ub - u0) / us)), e = Math.min(nu - 2, (ut - u0) / us); a <= e; a++) { const o = (a * nv + b) * 3; r += hfV[o]; g += hfV[o + 1]; l += hfV[o + 2]; n++; }
+    return n ? Math.min(Math.hypot(r, g, l) / n / sv, HF.cap) : 0;
+  };
+  const arc = (v, w, ub) => {                 // 爪の根元の丸い線にそった、たて向きの色の変わり方
+    let r = 0, g = 0, l = 0, n = 0;
+    for (let k = -4; k <= 4; k++) { const f = k / 5, b = Math.round((v + f * w / 2 - v0) / vs), a = Math.round((ub + 0.16 * f * f - u0) / us); if (a < 1 || a > nu - 2 || b < 1 || b > nv - 2) continue; const o = (a * nv + b) * 3; r += hfU[o]; g += hfU[o + 1]; l += hfU[o + 2]; n++; }
+    return n > 5 ? Math.min(Math.hypot(r, g, l) / n / su, HF.cap) : 0;
+  };
+  let best = -1e9, R = null; const tp = HN.c + HN.len / 2 + t0, bp = tp - HN.len;
+  for (let v = -0.35; v <= 0.351; v += 0.05) for (let w = wn - 0.12; w <= wn + 0.121; w += 0.06) for (let ub = bp - 0.2; ub <= bp + 0.21; ub += 0.05) {
+    const s = HF.k * (1.2 * arc(v, w, ub) + side(v - w / 2, ub + 0.15, tp - 0.15) + side(v + w / 2, ub + 0.15, tp - 0.15)) - (v / HF.sv) ** 2 / 2 - ((w - wn) / 0.09) ** 2 / 2 - ((ub - bp) / 0.13) ** 2 / 2;
+    if (s > best) { best = s; R = [ub, tp, v - w / 2, v + w / 2]; }
+  }
+  return R;
+}
+
+function htFrame(now) {                       // 今の映像を、動きを追うために小さく写し取って覚える
+  const vw = cam.videoWidth, vh = cam.videoHeight, W = stage.clientWidth, H = stage.clientHeight;
+  if (!vw || !vh) return null;
+  const f = HT.S / Math.max(W, H), pw = Math.round(W * f), ph = Math.round(H * f);
+  if (tcv.width !== pw || tcv.height !== ph) { tcv.width = pw; tcv.height = ph; }
+  const sc = Math.max(W / vw, H / vh), sw = W / sc, sh = H / sc, mir = cam.classList.contains('mirror');
+  if (mir !== ht.mir) { ht.mir = mir; ht.ring = []; ht.hands = []; }          // 内側と外側のカメラを切り替えたら、覚えていた手は忘れる
+  if (mir) tcx.setTransform(-1, 0, 0, 1, pw, 0); else tcx.setTransform(1, 0, 0, 1, 0, 0);
+  tcx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, pw, ph);
+  return htPush(tcx.getImageData(0, 0, pw, ph).data, pw, ph, now);
+}
+function htSeen(h, N) {                       // 爪が見えている指を決める。見えるかどうかの境目で、枠が出たり消えたりをくり返さないように、前の答えも使う
+  const a = N.map((n) => { h.seen[n.i] = n.vis > (h.seen[n.i] ? 0.92 : 1.04); return h.seen[n.i]; });
+  for (const n of N) {                         // ほかの指のうしろにかくれた爪は、見えていないとする
+    if (!a[n.i]) continue;
+    const z = (n.D[2] + n.T[2]) / 2;
+    for (const o of N) {
+      if (o.i === n.i) continue;
+      const vx = o.T[0] - o.D[0], vy = o.T[1] - o.D[1], t = clamp(((n.x - o.D[0]) * vx + (n.y - o.D[1]) * vy) / (vx * vx + vy * vy + 1e-6), -1, 1.1);
+      if (Math.hypot(n.x - o.D[0] - t * vx, n.y - o.D[1] - t * vy) < 0.4 * o.ref && z > o.D[2] + t * (o.T[2] - o.D[2]) + 0.15 * o.ref) { a[n.i] = false; break; }
+    }
+  }
+  return a;
+}
+function htOut() {                            // 覚えている手から、5本の指の爪を画面の位置で返す
+  const f = ht.ring[ht.ring.length - 1], nails = [], hands = []; if (!f) return { nails, hands };
+  const W = f.L[0].w, H = f.L[0].h, k = stage.clientWidth / W;
+  ht.hands.forEach((h, hi) => {
     // 仕組みは「映像の中で右手に見えるか」を答える。内側カメラの映像は鏡のように左右を逆にして映しているので、左右を入れ替える
-    const imgRight = ((r.handedness[hi] || [])[0] || {}).categoryName === 'Right', right = g.mir ? !imgRight : imgRight;
-    const sure = (((r.handedness[hi] || [])[0] || {}).score || 0) >= 0.8;      // 左右の答えの確からしさが低い手は、形を読みちがえていることが多い（写真での試験による）
-    hands.push({ right, sure, x: lm[0].x * g.w * g.k, y: lm[0].y * g.h * g.k });
-    for (const n of hdNails(lm, (r.worldLandmarks || [])[hi], g.w, g.h, imgRight)) nails.push({ hand: hi, right, sure, i: n.i, x: n.x * g.k, y: n.y * g.k, w: n.w * g.k, l: n.l * g.k, ref: n.ref * g.k, r: n.r, R: n.R, seen: n.seen });
+    const right = ht.mir ? !h.right : h.right, sure = h.sc >= 0.75;            // 左右の答えの確からしさが低い手は、形を読みちがえていることが多い（写真での試験による）
+    const N = hdNails(h.lm, h.wl, W, H, h.right), a = htSeen(h, N);
+    hands.push({ right, sure, x: h.lm[0].x * W * k, y: h.lm[0].y * H * k });
+    for (const n of N) {
+      const q = h.fit && h.fit[n.i];
+      let { x, y, w, l } = n;
+      if (q) { const c = (q[0] + q[1]) / 2, v = (q[2] + q[3]) / 2, r = n.r * Math.PI / 180, dx = n.T[0] - n.D[0], dy = n.T[1] - n.D[1]; x = n.D[0] + c * dx + Math.cos(r) * v * n.ref; y = n.D[1] + c * dy + Math.sin(r) * v * n.ref; w = (q[3] - q[2]) * n.ref; l = Math.max((q[1] - q[0]) * Math.hypot(dx, dy), 0.28 * n.ref); }
+      nails.push({ hand: hi, right, sure, i: n.i, x: x * k, y: y * k, w: w * k, l: l * k, ref: n.ref * k, r: n.r, R: n.R, seen: a[n.i] });
+    }
   });
   return { nails, hands };
 }
-
+function htFit(res, px, W, H) {               // 判定に使った映像そのもので、それぞれの爪の輪かくに合わせる
+  for (const q of res) {
+    q.fit = hdNails(q.lm, q.wl, W, H, q.right).map((n) => (n.vis > 0.9 ? hfFit(px, W, H, n.D, n.T, n.ref, n.i) : null));
+  }
+}
 function hdDraw() {                           // 見つけた爪に、枠と指の名前を出す
   const svg = $('hdS'), NS = 'http://www.w3.org/2000/svg';
   svg.style.display = hd.show ? 'block' : 'none';
   if (!hd.show) return;
-  const need = hd.nails.length * 2 + hd.hands.length;
+  const list = hd.nails.filter((n) => n.seen), need = list.length * 2 + hd.hands.length;   // 爪が見えていない指には、印を出さない
   while (svg.childElementCount > need) svg.lastElementChild.remove();
   let k = 0;
   const el = (tag) => { let e = svg.children[k]; if (!e || e.tagName !== tag) { const n = document.createElementNS(NS, tag); if (e) svg.replaceChild(n, e); else svg.appendChild(n); e = n; } k++; return e; };
-  for (const n of hd.nails) {
+  for (const n of list) {
     const p = el('path'), a = n.r * Math.PI / 180, d = n.l / 2 + 11 / vz;
     p.setAttribute('d', nailPath({ x: n.x, y: n.y, w: n.w, l: n.l, r: n.r, t: 0.6, c: 0.25 }).outline);
-    p.setAttribute('class', n.seen && n.sure ? '' : 'far');
+    p.setAttribute('class', n.sure ? '' : 'far');
     const t = el('text');
     t.setAttribute('x', (n.x + Math.sin(a) * d).toFixed(1)); t.setAttribute('y', (n.y - Math.cos(a) * d).toFixed(1));
     t.setAttribute('class', ''); t.textContent = HFS[n.i];
@@ -3221,12 +3447,12 @@ function hdDraw() {                           // 見つけた爪に、枠と指�
 
 function hdTap(q) {                           // さわった所にいちばん近い爪に、枠を合わせる
   let best = null, bd = 1e9;
-  for (const n of hd.nails) { const d = Math.hypot(n.x - q[0], n.y - q[1]); if (d < bd && d < Math.max(n.l, 26 / vz) * 1.3) { bd = d; best = n; } }
+  for (const n of hd.nails) { if (!n.seen) continue; const d = Math.hypot(n.x - q[0], n.y - q[1]); if (d < bd && d < Math.max(n.l, 26 / vz) * 1.3) { bd = d; best = n; } }
   if (!best) return;
   Object.assign(nf, { on: true, x: best.x, y: best.y, w: best.w, l: best.l, r: best.r, k: 0, q3: false });
   hd.key = { right: best.right, i: best.i };
   hd.show = false;
-  hd.msg = `${best.right ? '右手' : '左手'}の${HFN[best.i]}の爪に枠を合わせました。ずれは「枠を動かす」で直せます。${!best.sure ? 'この手は形がはっきり読めていません。手を開いて全体を映すと確かになります。' : best.seen ? '' : 'この指は、爪が裏を向いているようです。'}`;
+  hd.msg = `${best.right ? '右手' : '左手'}の${HFN[best.i]}の爪に枠を合わせました。ずれは「枠を動かす」で直せます。${!best.sure ? 'この手は形がはっきり読めていません。手を開いて全体を映すと確かになります。' : ''}`;
   saveNail(); hdDraw(); drawNail(); render();
 }
 
@@ -3242,38 +3468,59 @@ function hdMatch(nails) {                     // 追っている指（同じ手�
 function hdFollow(n) {                        // 見つけた指の位置から枠の位置を求め、ゆれをおさえながら枠と絵を動かす
   const R = hd.rel, a = n.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
   const tx = n.x + (R.dx * c - R.dy * s) * n.ref, ty = n.y + (R.dx * s + R.dy * c) * n.ref, tl = n.ref * R.ds, tr = n.r + R.dr;
-  const d = Math.hypot(tx - nf.x, ty - nf.y) * vz, al = hd.lost ? 1 : clamp((d - 0.5) / 5, 0.2, 1);   // 止まっている間は細かいゆれをおさえ、動いたらすぐ付いていく
-  const as = hd.lost ? 1 : clamp((Math.abs(tl / nf.l - 1) - 0.05) * 6, 0.06, 1);   // 向きと大きさは判定のゆれが大きいので、小さな変化はゆっくり取り入れる
+  const d = Math.hypot(tx - nf.x, ty - nf.y) * vz, al = hd.lost ? 1 : clamp(d / 3, 0.25, 1);   // 止まっている間は細かいゆれをおさえ、動いたらすぐ付いていく
+  const as = hd.lost ? 1 : clamp((Math.abs(tl / nf.l - 1) - 0.05) * 3, 0.03, 0.6);   // 向きと大きさは判定のゆれが大きいので、小さな変化はゆっくり取り入れる
   // 傾き：追い始めたときから指の先の節がどれだけ回ったかを、爪の立体の向きに加える。関節からの奥行きはゆれが大きいので、強めにならす
   const P = q3.P; let G = m3mul(n.R, hd.R0);
   if (G[8] < 0.3) G = m3exp(0, 0, tr * Math.PI / 180);      // 横向きすぎる・裏返しの答えは、左右の取り違えのことが多いので使わない
-  const w = m3log(m3mul(G, m3t(P.R))), an = Math.hypot(w[0], w[1], w[2]) * 180 / Math.PI, aw = hd.lost ? 1 : clamp((an - 3) / 20, 0.08, 0.7);
+  const w = m3log(m3mul(G, m3t(P.R))), an = Math.hypot(w[0], w[1], w[2]) * 180 / Math.PI, aw = hd.lost ? 1 : clamp((an - 3) / 40, 0.03, 0.4);
   q3.P = q3.D = { x: P.x + al * (tx - P.x), y: P.y + al * (ty - P.y), l: P.l + as * (tl - P.l), R: m3fix(m3mul(m3exp(w[0] * aw, w[1] * aw, w[2] * aw), P.R)) };
   const d3 = q3.P; Object.assign(nf, { x: d3.x, y: d3.y, l: d3.l, w: d3.l * R.wr, r: wrap(q3Roll(d3.R)) });
   drawNail(); q3Draw();
 }
-function hdRun() {                      // 1回分：手をさがし、印を出し直すか、追っている指に枠と絵を合わせる
+async function hdRun(seq) {             // 今のコマで手の判定を始め、答えが出たら、それまでに動いた分を足して取り入れる
+  const g = hdGrab(); if (!g) return;
   hd.busy = true;
-  let state = mkState;
   try {
-    const r = hdDetect();
-    if (hd.show && r) { hd.nails = r.nails; hd.hands = r.hands; hdDraw(); if (!mk.on && !ot.on && !hd.fol) state = r.nails.length ? 'h1' : 'h0'; }
-    if (hd.fol) {
-      const n = r && hdMatch(r.nails);
-      if (n) { hdFollow(n); hd.lost = 0; } else hd.lost++;
-      state = hd.lost > 8 ? 'lost' : 'ok';
-    }
-  } catch (e) { if (hd.fol) hd.lost++; }
+    const img = hcx.getImageData(0, 0, g.w, g.h), res = await hdAsk(img, performance.now());
+    htFit(res, img.data, g.w, g.h); htGot(res, seq);
+  } catch (e) { /* 次のコマでもう一度行う */ }
   hd.busy = false; hd.t1 = performance.now();
+}
+function hdTick(now) {                  // 1コマ分：指の動きを追い、印を出し直すか、追っている指に枠と絵を合わせる
+  const t0 = performance.now(), seq = htFrame(now); hd.tk = now;
+  if (seq === null) return;
+  htStep();
+  const t1 = performance.now();
+  if (!hd.busy && !hd.wait && now - hd.t1 >= Math.min(120, hd.cost)) hdRun(seq);         // 別の処理で判定できるときは、続けて次の判定を始める
+  const skip = performance.now() - t1;           // 画面と同じ処理で判定したときの時間は、1コマの重さに数えない
+  let state = mkState; const r = htOut();
+  if (hd.show) { hd.nails = r.nails; hd.hands = r.hands; hdDraw(); if (!mk.on && !ot.on && !hd.fol) state = r.nails.some((n) => n.seen) ? 'h1' : 'h0'; }
+  if (hd.fol) {
+    const n = hdMatch(r.nails);
+    if (n) { hdFollow(n); hd.lost = 0; hd.tOk = now; } else hd.lost = Math.ceil((now - hd.tOk) / 120);
+    state = hd.lost > 8 ? 'lost' : 'ok';
+  }
+  hd.tc += 0.1 * (performance.now() - t0 - skip - hd.tc);
   if (state !== mkState) { mkState = state; render(); }
+}
+async function hdOnce() {                // ボタンを押したときの、1回目の判定（映像がなければ null）
+  hd.wait = true;
+  try {
+    for (let i = 0; hd.busy && i < 250; i++) await new Promise((ok) => setTimeout(ok, 20));      // 進んでいる判定があれば、終わるのを待つ
+    ht.ring = []; ht.hands = [];
+    const seq = htFrame(performance.now()); if (seq === null) return null;
+    await hdRun(seq);
+  } finally { hd.wait = false; }
+  return htOut();
 }
 
 $('hdBtn').onclick = async () => {
   if (hd.show) { hd.show = false; hdDraw(); render(); return; }
   if (!(await hdReady((m) => { hd.msg = m; }))) { render(); return; }
-  let r = null;
-  try { r = hdDetect(); } catch (e) { r = null; }
+  const r = await hdOnce();
   if (!r) { hd.msg = 'カメラの映像がまだ出ていません。'; render(); return; }
+  if (st.lock) { render(); return; }
   hd.nails = r.nails; hd.hands = r.hands; hd.show = true; nf.edit = false; mk.reg = false; pts.clear();
   hd.msg = '';
   setFold(true);                               // 映像が見えるように操作らんを閉じる
@@ -3283,8 +3530,7 @@ $('hdBtn').onclick = async () => {
 $('hdFol').onclick = async () => {
   if (hd.fol) { hd.fol = false; hd.fmsg = ''; mkState = ''; render(); return; }
   if (!(await hdReady((m) => { hd.fmsg = m; }))) { render(); return; }
-  let r = null;
-  try { r = hdDetect(); } catch (e) { r = null; }
+  const r = await hdOnce();
   let best = null, bd = 1e9;                   // 枠にいちばん近い爪の指を、追う相手にする
   for (const n of (r ? r.nails : [])) { const d = Math.hypot(n.x - nf.x, n.y - nf.y); if (d < bd && d < 1.2 * Math.max(nf.l, n.l)) { bd = d; best = n; } }
   let snap = false;                            // 枠の近くに指がなくても、自動で選んだ指が映っていれば、その爪に枠を合わせ直して追う
@@ -3296,7 +3542,7 @@ $('hdFol').onclick = async () => {
   hd.rel = snap ? { dx: 0, dy: 0, ds: best.l / best.ref, dr: 0, wr: best.w / best.l }
     : { dx: (dx * c + dy * s) / best.ref, dy: (-dx * s + dy * c) / best.ref, ds: nf.l / best.ref, dr: wrap(nf.r - best.r), wr: nf.w / nf.l };
   if (snap) Object.assign(nf, { x: best.x, y: best.y, w: best.w, l: best.l, r: best.r, k: 0 });
-  hd.key = { right: best.right, i: best.i }; hd.lost = 0; hd.fmsg = ''; hd.fol = true; mkState = 'ok';
+  hd.key = { right: best.right, i: best.i }; hd.lost = 0; hd.tOk = performance.now(); hd.fmsg = ''; hd.fol = true; mkState = 'ok';
   const R0 = m3exp(0, 0, nf.r * Math.PI / 180); hd.R0 = m3mul(m3t(best.R), R0);
   q3Begin({ w: nf.w, l: nf.l, t: nf.t, c: nf.c, k: nf.k || 0, q: nf.q3 ? nf.q : Q3Q, p: nf.q3 ? nf.p : Q3P }, { x: nf.x, y: nf.y, l: nf.l, R: R0 });
   render();
